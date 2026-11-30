@@ -5,10 +5,12 @@ description: "Reusable agent skills, supporting resources, task templates, and i
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-24"
+updated: "2026-11-30"
 ---
 
 # vc.Agentic
+
+[![Validate](https://github.com/visionarycoder/vc.Agentic/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/visionarycoder/vc.Agentic/actions/workflows/validate.yml)
 
 vc.Agentic is a reusable library of agent skills, supporting references, scripts and assets, task templates, and illustrative component scaffolds. It helps agents carry out assigned work through discovery, planning, implementation, review, and verification within the consuming project's accepted requirements and designs.
 
@@ -74,6 +76,6 @@ Original repository material uses the [MIT License](LICENSE). Imported skills an
 
 ## Maintenance
 
-Every skill uses the [extended metadata profile](tools/README.md). Run `python tools/skills.py check` to validate the library and `python tools/skills.py refresh` after changes (it also regenerates the solution). The maintenance guide covers safe scaffolding, renaming, removal, normalization, and overlap review.
+Every skill uses the [extended metadata profile](tools/README.md). Run `python tools/skills.py check` to validate the library and `python tools/skills.py refresh` after changes (it also regenerates the solution). The GitHub Actions validation workflow runs the frontmatter validator, repository check, and maintenance unit tests on pushes and pull requests across Python 3.10, 3.11, and 3.12.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled license evidence.
