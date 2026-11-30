@@ -11,7 +11,7 @@ permissions:
 jobs:
   validate:
     name: Validate skills and maintenance tooling
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
