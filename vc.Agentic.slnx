@@ -1349,6 +1349,9 @@
   <Folder Name="/.github/">
     <File Path=".github/copilot-instructions.md" />
   </Folder>
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/validate.yml" />
+  </Folder>
   <Folder Name="/.vscode/">
     <File Path=".vscode/settings.json" />
   </Folder>
