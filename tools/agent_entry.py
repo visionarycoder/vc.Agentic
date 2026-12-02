@@ -1,6 +1,8 @@
 """Print the repository entry point for agent harness session-start hooks."""
 from pathlib import Path
+import json
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADING = '## Start here'
@@ -18,4 +20,8 @@ def entry_text(root: Path = ROOT) -> str:
 
 
 if __name__ == '__main__':
-    print(entry_text())
+    text = entry_text()
+    if '--gemini' in sys.argv[1:]:
+        print(json.dumps({'hookSpecificOutput': {'additionalContext': text}}))
+    else:
+        print(text)

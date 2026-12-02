@@ -1343,6 +1343,9 @@
   <Folder Name="/.codex/">
     <File Path=".codex/hooks.json" />
   </Folder>
+  <Folder Name="/.gemini/">
+    <File Path=".gemini/settings.json" />
+  </Folder>
   <Folder Name="/.cursor/rules/">
     <File Path=".cursor/rules/vc-agentic.mdc" />
   </Folder>

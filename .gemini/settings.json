@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "name": "vc.Agentic entry point",
+            "type": "command",
+            "command": "python tools/agent_entry.py --gemini",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

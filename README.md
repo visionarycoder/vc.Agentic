@@ -33,10 +33,11 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 | Codex | [AGENTS.md](AGENTS.md) (read natively) and a `SessionStart` hook in [.codex/hooks.json](.codex/hooks.json); Codex asks you to review and trust the hook on first use |
 | Claude Code | [CLAUDE.md](CLAUDE.md) (imports `AGENTS.md`) and a `SessionStart` hook in [.claude/settings.json](.claude/settings.json) |
 | GitHub Copilot | [.github/copilot-instructions.md](.github/copilot-instructions.md); Copilot CLI also reads `CLAUDE.md` and the Claude hook |
-| Gemini CLI | [GEMINI.md](GEMINI.md) (imports `AGENTS.md`) |
+| Gemini CLI | [GEMINI.md](GEMINI.md) (imports `AGENTS.md`) and a `SessionStart` hook in [.gemini/settings.json](.gemini/settings.json) |
+| OpenCode | [AGENTS.md](AGENTS.md), loaded natively by OpenCode |
 | Cursor | [.cursor/rules/vc-agentic.mdc](.cursor/rules/vc-agentic.mdc) |
 
-The hooks run [tools/agent_entry.py](tools/agent_entry.py), which prints the "Start here" section of `AGENTS.md`, so the purpose and entry point have a single source. The hooks need Python on the path.
+The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), which prints the "Start here" section of `AGENTS.md`. The Gemini hook calls the same entry point in JSON-output mode. OpenCode loads `AGENTS.md` natively. The session hooks need Python on the path.
 
 ## Version
 
