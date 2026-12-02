@@ -2,7 +2,7 @@
 title: Engine Scaffold
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-02
 ---
 # Engine Scaffold
 

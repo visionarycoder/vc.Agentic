@@ -2,11 +2,11 @@
 title: Component Base
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-02
 ---
 # Component Base
 
-The real Service implementation, Simulator, and Emulator inherit the shared Ifx component base.
+The real Service implementation, Simulator, and Emulator inherit the shared Ifx component base. Managers, Engines, and Access components keep implementation handlers under their owning service project's `Internal/Handlers/` directory. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/project-design/service-implementation-handlers.md) for placement, DI creation, dispatch, component-specific responsibilities, and response semantics.
 
 Expected type:
 
