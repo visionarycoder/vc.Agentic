@@ -5,12 +5,22 @@ description: "Detailed patterns within the canonical component skill."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-02"
 ---
 
 # VBD Manager Authoring
 
-Agent keeps Managers orchestration-focused, stateless, and explicit about workflow ordering.
+Agent keeps Managers orchestration-focused, stateless, and explicit about workflow ordering. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/project-design/service-implementation-handlers.md); this skill describes its execution in Manager work.
+
+## Handler implementation
+
+- Before implementation, inspect the Surface Area and existing handlers/helpers for reuse. Keep internal handler entries discoverable, but never call another component's private handler. Route cross-component reuse candidates through the suite-local IFX Application Architect.
+- Implement each assigned workflow in a separate handler under `Manager.<Capability>.Service/Internal/Handlers/`; keep its body out of the component operation method.
+- Use sequential calls, assignments, returns, `if/else`, and loops as Manager control flow. Do not use `switch` for business decisions or put business rules, calculations, transformations, or complex predicates in the Manager.
+- Load data through Access contracts and delegate business rules and comparisons to Engine handlers. For multiple objects, loop and call the relevant Engine operation.
+- Branch stepwise on the returned `Success` property. Preserve/report `ErrorsCollection` and `FaultsCollection` according to the accepted workflow; neither collection's emptiness determines `Success`.
+- Constructor-inject workflow collaborators. The component's approved handler router may use DI to create its selected internal handler.
+- Name contract nouns, verbs, and handlers from the project ontology; use CRUD terms when those are business terms.
 
 ## When to Use
 
@@ -63,14 +73,14 @@ Pass: Zero compile errors. Zero new layer violations in changed scope.
 
 | Rule | Agent verifies | Detection pattern | Fix |
 |---|---|---|---|
-| MGR-001 | Manager code orchestrates instead of calculating | Domain formulas or policy branches in Manager methods | Move rule to Engine |
+| MGR-001 | Manager orchestrates instead of calculating or evaluating rules | Business formulas, policy evaluation, or complex predicates in Manager methods | Move rule to Engine; retain simple response-based `if/else` flow in Manager |
 | MGR-002 | Manager scope owns workflow ordering | Controller, handler, or job sequences Engines directly | Move workflow into Manager |
 | MGR-003 | Manager depends on Access contracts only | Direct `DbContext`, ORM entity, or storage SDK usage | Call contract interface |
 | MGR-004 | Transaction scope is explicit | Multi-write workflow with hidden repository transaction | Open transaction at Manager scope |
 | MGR-005 | Event publication follows durable persistence | Event emitted before commit or after failed save | Commit first, then publish |
 | MGR-006 | Manager state stays stateless | Mutable instance fields or cached request data | Keep state local to method |
 | MGR-007 | Naming exposes workflow intent | Utility-style names hide business operation | Rename to `<Capability>Manager` and explicit method name |
-| MGR-008 | Dependencies stay constructor-injected | Service location or manual collaborator construction | Inject dependencies through constructor |
+| MGR-008 | Workflow collaborators stay constructor-injected | Service location or manual collaborator construction in business logic | Inject collaborators; use DI resolution only at the approved handler-router boundary |
 
 ## Pattern Matrix
 

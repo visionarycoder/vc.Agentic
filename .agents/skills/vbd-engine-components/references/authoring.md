@@ -5,12 +5,20 @@ description: "Detailed patterns within the canonical component skill."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-02"
 ---
 
 # VBD Engine Authoring
 
-Agent keeps Engines focused on business rules, deterministic transforms, and stateless design.
+Agent keeps Engines focused on business rules, deterministic transforms, and stateless design. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/project-design/service-implementation-handlers.md); this skill describes its execution in Engine work.
+
+## Handler implementation
+
+- Inspect Surface Area and existing Engine handlers/helpers before implementation. Reuse within the owning component; route cross-component reuse candidates through the suite-local IFX Application Architect.
+- Implement the assigned small rule or transformation step in a separate handler under `Engine.<GerundCapability>.Service/Internal/Handlers/`. The component operation delegates to that DI-created handler.
+- Keep handlers stateless and deterministic. Do not access resources or orchestrate a workflow in an Engine.
+- Return the Ifx response shape: `Success`, `ErrorsCollection`, and `FaultsCollection`. Set `Success` from the operation outcome; do not derive it from collection emptiness. A nonfatal fault can accompany success; a fault that prevents the required outcome can accompany failure.
+- Use ontology terms for rule, transformation, request, and response names.
 
 ## When to Use
 
