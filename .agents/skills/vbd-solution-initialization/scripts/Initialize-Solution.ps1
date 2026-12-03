@@ -46,20 +46,20 @@ foreach ($item in $template.SelectNodes('/Solution/Folder')) {
     if (!$item.File) { continue }
     $marker = Join-Path $dir '.gitkeep'
     if ($relative -eq 'src/client/desktop') {
-        foreach ($obsolete in $folder.SelectNodes("File[@Path='src/$relative/.gitkeep']")) {
+        foreach ($obsolete in $folder.SelectNodes("File[translate(@Path,'\','/')='src/$relative/.gitkeep']")) {
             [void]$folder.RemoveChild($obsolete)
             $changed = $true
         }
     }
-    $entry = $folder.SelectSingleNode("File[@Path='$relative/.gitkeep']")
+    $entry = $folder.SelectSingleNode("File[translate(@Path,'\','/')='$relative/.gitkeep']")
     $content = Get-ChildItem -LiteralPath $dir -Force | Where-Object { $_.Name -ne '.gitkeep' -and (!$_.PSIsContainer -or "$relative/$($_.Name)" -notin $defaultDirs) }
     if ($content) {
         if ([IO.File]::Exists($marker) -and (Get-Item -Force -LiteralPath $marker).Length -ne 0) { continue }
         if ($entry) {
             [void]$folder.RemoveChild($entry)
             $changed = $true
-            if ([IO.File]::Exists($marker)) { $remove += $marker }
         }
+        if ([IO.File]::Exists($marker)) { $remove += $marker }
     } else {
         if (![IO.File]::Exists($marker)) { [IO.File]::Create($marker).Dispose() }
         if (!$entry) {

@@ -35,10 +35,21 @@ class SolutionInitialization(unittest.TestCase):
             run()
             self.assertNotIn(b"src/src/", solution.read_bytes())
             self.assertIn(desktop.encode(), solution.read_bytes())
+            solution.write_bytes(solution.read_bytes().replace(desktop.encode(), desktop.replace("/", "\\").encode()))
+            run()
+            entries = [n.get("Path").replace("\\", "/") for n in ET.parse(solution).findall(".//File")]
+            self.assertEqual(1, entries.count(desktop))
+            web = root / "src/client/web"
+            (web / "App.cs").touch()
+            tree = ET.parse(solution)
+            folder = tree.find("./Folder[@Name='/src/client/web/']")
+            folder.remove(folder.find("File"))
+            tree.write(solution, encoding="utf-8")
             docs = root / "docs/docs.csproj"
             docs.write_text("<Project />")
             (root / "src/client/desktop/View.cs").touch()
             run()
             self.assertEqual("<Project />", docs.read_text())
             self.assertFalse((root / desktop).exists())
-            self.assertNotIn(desktop.encode(), solution.read_bytes())
+            self.assertFalse((web / ".gitkeep").exists())
+            self.assertNotIn(desktop.encode(), solution.read_bytes().replace(b"\\", b"/"))
