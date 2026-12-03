@@ -5,7 +5,7 @@ description: "Specify the requested interface and primary-constructor shape."
 document-type: "template"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-03"
 ---
 
 # Component initialization template
@@ -23,7 +23,7 @@ public interface ICapabilityVaultType
 Implementation shape for the currently inspected Ifx base API:
 
 ```csharp
-using Ifx.Component;
+using vc.Ifx.Component;
 using Microsoft.Extensions.Logging;
 
 public class CapabilityVaultType(ILoggerFactory loggerFactory)
@@ -37,7 +37,7 @@ public class CapabilityVaultType(ILoggerFactory loggerFactory)
 
 Import System when implicit usings are disabled. Supply namespaces from the accepted design. The primary-constructor syntax requires C# 12 or later; follow the consuming project's approved baseline rather than changing its SDK or build settings.
 
-The user requested an ILoggerFactory constructor. The inspected Ifx.Component.ComponentBase<T> constructor takes ILogger<T>, so CreateLogger<T>() bridges the two APIs without changing Ifx. Recheck that API when consuming a different revision. The generic argument is the concrete component type.
+The user requested an ILoggerFactory constructor. The inspected vc.Ifx.Component.ComponentBase<T> constructor takes ILogger<T>, so CreateLogger<T>() bridges the two APIs without changing Ifx. Recheck that API when consuming a different revision. The generic argument is the concrete component type.
 
 The empty interface is an initialization skeleton. Add only reviewed contract operations and service metadata required by the consuming design. These samples do not choose transport or hosting.
 

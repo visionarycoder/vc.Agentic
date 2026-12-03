@@ -2,7 +2,7 @@
 title: Component Base
 doc_type: reference
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-03
 ---
 # Component Base
 
@@ -25,7 +25,7 @@ public abstract class ComponentBase<T>(ILogger<T> componentLogger)
 Preferred placement:
 
 ```text
-Ifx.Components
+vc.Ifx.Component
 ```
 
 The `logger` member is intentionally a field named exactly `logger`. Do not convert it to a property and do not prefix it with an underscore.
