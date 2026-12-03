@@ -1,0 +1,27 @@
+---
+name: "vbd-solution-initialization"
+description: "Initialize or reconcile a .NET application suite's .slnx, documentation project and VBD folders using the approved suite layout."
+metadata:
+  metadata-version: "1.0.0"
+  title: "VBD solution initialization"
+  document-type: "skill"
+  repository: "vc.Agentic"
+  language: "Standard Technical English"
+  updated: "2026-12-03"
+  collection: "vbd"
+---
+
+# VBD solution initialization
+
+Follow the adopted [solution organization standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/implementation-standards/architecture/solution-and-project-organization.md). Confirm the PM assignment, SA layout, EA framework and target repository. Use the designated solution writer and check the expected revision before running. Stop for unapproved layout conflicts or a different existing solution name.
+
+Run [Initialize-Solution.ps1](scripts/Initialize-Solution.ps1) from this skill directory with PowerShell 7. The framework below is illustrative.
+
+```powershell
+./scripts/Initialize-Solution.ps1 -SuiteName Example -RootPath C:\dev\Example -TargetFramework net11.0
+dotnet sln C:\dev\Example\Example.slnx list
+```
+
+The [solution template](assets/solution-template.slnx) defines the paths. Supply the framework for a missing [documentation project](assets/docs.csproj.template). Existing projects retain their settings. Rerun after adding projects to remove empty placeholders where direct content or additional directories now exist. Standard subfolders alone retain their parent's placeholder.
+
+Check that every referenced path exists, existing projects remain and a second run produces no diff. Return the resulting revision to the PM. Route Markdown changes through the Scribe. Use [component construction](../vbd-component-construction/SKILL.md) for approved component projects.

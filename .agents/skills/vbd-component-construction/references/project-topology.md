@@ -2,7 +2,7 @@
 title: Project Topology
 doc_type: reference
 status: active
-last_updated: 2026-11-09
+last_updated: 2026-12-03
 ---
 # Project Topology
 
@@ -12,21 +12,25 @@ Use the accepted component design and repository conventions. This example does
 not mandate project counts, hosting technology or a solution format.
 
 ```text
-src/
-  <VaultType>/
+src/component/
+  <access|engine|manager>/
     <Capability>/
       README.md
       <VaultType>.<Capability>.Contract/
       <VaultType>.<Capability>.Service/
-      <VaultType>.<Capability>.Host/                 # optional
       <VaultType>.<Capability>.Simulator/            # optional
       <VaultType>.<Capability>.Emulator/             # optional
       <VaultType>.<Capability>.Orm.<Resource>/       # Access only
 
-tests/
-  <VaultType>/
+src/hosting/<VaultType>.<Capability>.Host/          # optional
+
+tests/unit/component/
+  <access|engine|manager>/
     <Capability>/
       <VaultType>.<Capability>.Service.UnitTests/
+tests/integration/
+  <access|engine|manager>/
+    <Capability>/
       <VaultType>.<Capability>.Service.IntegrationTests/
       <VaultType>.<Capability>.Orm.<Resource>.IntegrationTests/  # Access ORM only
 ```
@@ -60,13 +64,7 @@ The following are illustrative names:
 
 Use the repository's accepted solution format; use `.slnx` when selected there.
 
-Mirror the physical hierarchy with solution folders:
-
-```text
-<VaultType>/
-  <Capability>/
-    <all component projects>
-```
+Mirror the physical paths above in solution folders. For a new suite use [VBD solution initialization](../../vbd-solution-initialization/SKILL.md). Coordinate edits through the assigned solution writer.
 
 Add every generated or reused project if it is missing from the selected `.slnx`.
 

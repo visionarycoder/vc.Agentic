@@ -1,0 +1,44 @@
+import shutil
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+@unittest.skipUnless(shutil.which("pwsh"), "requires PowerShell 7")
+class SolutionInitialization(unittest.TestCase):
+    def test_reconcile(self):
+        script = (Path(__file__).resolve().parents[1] / ".agents/skills"
+                  / "vbd-solution-initialization/scripts/Initialize-Solution.ps1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "Sample Suite"
+            solution = root / "Example.slnx"
+
+            def run():
+                subprocess.run(["pwsh", "-NoProfile", "-File", str(script),
+                                "-SuiteName", "Example", "-RootPath", str(root),
+                                "-TargetFramework", "net11.0"], check=True, capture_output=True)
+
+            run()
+            original = solution.read_bytes()
+            tree = ET.parse(solution)
+            self.assertEqual(18, len(tree.findall("Folder")))
+            for node in tree.findall(".//*[@Path]"):
+                self.assertTrue((root / node.get("Path")).is_file())
+            desktop = "src/client/desktop/.gitkeep"
+            self.assertTrue((root / desktop).is_file())
+            self.assertFalse((root / "src/src").exists())
+            run()
+            self.assertEqual(original, solution.read_bytes())
+            solution.write_bytes(original.replace(desktop.encode(), ("src/" + desktop).encode()))
+            run()
+            self.assertNotIn(b"src/src/", solution.read_bytes())
+            self.assertIn(desktop.encode(), solution.read_bytes())
+            docs = root / "docs/docs.csproj"
+            docs.write_text("<Project />")
+            (root / "src/client/desktop/View.cs").touch()
+            run()
+            self.assertEqual("<Project />", docs.read_text())
+            self.assertFalse((root / desktop).exists())
+            self.assertNotIn(desktop.encode(), solution.read_bytes())

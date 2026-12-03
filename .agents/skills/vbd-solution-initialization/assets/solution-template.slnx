@@ -1,0 +1,55 @@
+<Solution>
+  <Folder Name="/docs/">
+    <Project Path="docs/docs.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+  </Folder>
+  <Folder Name="/src/client/">
+    <File Path="src/client/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/client/desktop/">
+    <File Path="src/client/desktop/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/client/web/">
+    <File Path="src/client/web/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/component/">
+    <File Path="src/component/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/component/access/">
+    <File Path="src/component/access/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/component/engine/">
+    <File Path="src/component/engine/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/component/manager/">
+    <File Path="src/component/manager/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/hosting/">
+    <File Path="src/hosting/.gitkeep" />
+  </Folder>
+  <Folder Name="/src/ifx/">
+    <File Path="src/ifx/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/integration/">
+    <File Path="tests/integration/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/unit/">
+    <File Path="tests/unit/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/unit/client/">
+    <File Path="tests/unit/client/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/unit/component/">
+    <File Path="tests/unit/component/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/unit/hosting/">
+    <File Path="tests/unit/hosting/.gitkeep" />
+  </Folder>
+  <Folder Name="/tests/unit/ifx/">
+    <File Path="tests/unit/ifx/.gitkeep" />
+  </Folder>
+</Solution>
