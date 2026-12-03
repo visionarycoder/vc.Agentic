@@ -50,7 +50,7 @@ tests/integration/
 
 ## Required projects
 
-Create or reuse only the projects required by the assigned accepted design.
+Create or reuse only projects in the approved assignment. Reserve test project creation and changes for the independently assigned Test Developer.
 The following are illustrative names:
 
 ```text

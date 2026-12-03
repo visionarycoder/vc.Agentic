@@ -23,6 +23,8 @@ For every Markdown file in the application suite, submit creates, edits, renames
 
 Route all status changes through the Scribe, including Azure DevOps work items and SQLite records. Use the suite’s stable record address, current revision and PM-authorized transition. Read the authoritative source selected for that record type. Treat any generated text view as read-only.
 
+For governed suites, production Developers may read and run tests but must never create, generate, change, disable or delete tests for their own work. Apply this restriction to every skill, generator and subagent. Route test requirements to the TA. Only an independent Test Developer on a separate PM assignment with a TA-approved plan implements tests, test clients, fixtures and test infrastructure. See the [verification workflow](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/workflows/verification.md).
+
 Load the consuming project’s work item and the [Governance agent work procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/work/agent-work-procedure.md). Use the Governance revision adopted by the project. Resolve the permitted operations and current plan before invoking implementation skills. Submit the candidate and findings to the designated reviewers through the PM harness. If authority, scope, or observation is missing, use the work item’s blocked state and escalation route.
 
 ## Maintenance rules
