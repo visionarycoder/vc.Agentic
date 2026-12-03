@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-09"
+  updated: "2026-12-03"
   collection: "vbd"
 ---
 
@@ -17,8 +17,9 @@ Use to create one component's structural skeleton from an assigned scope and acc
 
 Record the capability-to-existing-code assessment in the accepted detailed design:
 examined Ifx package/API and version, suitability evidence, selection and any gap.
-Reuse suitable existing mechanisms before creating infrastructure. Construct the
-white-box test client with the component. Verify exact design inputs and expected
+Reuse suitable existing mechanisms before creating infrastructure. Coordinate separate PM assignments. The production Developer builds the component.
+An independent Test Developer builds the white-box test client and test projects
+under a TA-approved plan. Never generate test assets from the production assignment. Verify exact design inputs and expected
 dependencies through the consuming project's independently controlled integration
 checks. A self-generated snapshot cannot establish the approved baseline.
 

@@ -1235,6 +1235,16 @@
   <Folder Name="/.agents/skills/vbd-service-contracts/references/contexts/vbd-servicemodel-architecture-alternative-1/">
     <File Path=".agents/skills/vbd-service-contracts/references/contexts/vbd-servicemodel-architecture-alternative-1/guide.md" />
   </Folder>
+  <Folder Name="/.agents/skills/vbd-solution-initialization/">
+    <File Path=".agents/skills/vbd-solution-initialization/SKILL.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/vbd-solution-initialization/assets/">
+    <File Path=".agents/skills/vbd-solution-initialization/assets/docs.csproj.template" />
+    <File Path=".agents/skills/vbd-solution-initialization/assets/solution-template.slnx" />
+  </Folder>
+  <Folder Name="/.agents/skills/vbd-solution-initialization/scripts/">
+    <File Path=".agents/skills/vbd-solution-initialization/scripts/Initialize-Solution.ps1" />
+  </Folder>
   <Folder Name="/.agents/skills/vbd-symbolic-mapping/">
     <File Path=".agents/skills/vbd-symbolic-mapping/SKILL.md" />
   </Folder>
@@ -1385,6 +1395,7 @@
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
+    <File Path="tests/test_solution_initialization.py" />
   </Folder>
   <Folder Name="/tools/">
     <File Path="tools/agent_entry.py" />

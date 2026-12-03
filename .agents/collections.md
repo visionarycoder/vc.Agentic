@@ -5,7 +5,7 @@ description: "Select a small development core and optional stacks or domains."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-24"
+updated: "2026-12-03"
 ---
 
 # Skill collections
@@ -30,7 +30,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [verification-before-completion](skills/verification-before-completion/SKILL.md)
 - [writing-plans](skills/writing-plans/SKILL.md)
 
-## Volatility-based decomposition architecture (27)
+## Volatility-based decomposition architecture (28)
 
 - [vbd-access-components](skills/vbd-access-components/SKILL.md)
 - [vbd-advanced-design](skills/vbd-advanced-design/SKILL.md)
@@ -56,6 +56,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [vbd-phased-modernization](skills/vbd-phased-modernization/SKILL.md)
 - [vbd-rules](skills/vbd-rules/SKILL.md)
 - [vbd-service-contracts](skills/vbd-service-contracts/SKILL.md)
+- [vbd-solution-initialization](skills/vbd-solution-initialization/SKILL.md)
 - [vbd-symbolic-mapping](skills/vbd-symbolic-mapping/SKILL.md)
 - [vbd-system-design](skills/vbd-system-design/SKILL.md)
 - [vbd-use-case-reconstruction](skills/vbd-use-case-reconstruction/SKILL.md)

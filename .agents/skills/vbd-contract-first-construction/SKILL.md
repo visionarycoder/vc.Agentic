@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-09"
+  updated: "2026-12-03"
   collection: "vbd"
 ---
 
@@ -23,7 +23,10 @@ the detailed design. Reuse suitable mechanisms; do not regenerate Ifx, proxies,
 messaging or test helpers that already meet the accepted requirements. Route new
 reusable mechanisms to Ifx. Use only the approved technology baseline.
 
-Construct each component and its white-box test client together. The node list
+Schedule each component and its white-box test client together as separate assignments.
+The production Developer implements the component. An independent Test Developer
+implements its tests and client under a TA-approved plan. Production contributors
+cannot write their own tests, including through generators or subagents. The node list
 below describes dependencies, not permission to defer that client or impose a
 serial test-planning branch. Reviewed service requirements allow concurrent test
 planning and bounded exploration/detailed design. Full construction requires the

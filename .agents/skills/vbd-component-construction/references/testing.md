@@ -2,11 +2,11 @@
 title: Testing
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-03
 ---
 # Testing
 
-Create unit and integration test projects for every component by default.
+Only the independently assigned Test Developer creates or changes test projects, tests and infrastructure. Follow the TA-approved plan for unit and integration coverage. Production Developers may run existing tests and report gaps to the TA through the PM.
 
 ## Service test projects
 
@@ -44,7 +44,7 @@ Do not reference the Service project from ORM integration tests.
 
 Follow repository convention when it is clear.
 
-If the repository contains both legacy and modern test conventions, ask which one should be used for the new component.
+Route conflicting conventions to the TA. Escalate undecided technologies through the SA to the EA.
 
 ## Fakes in tests
 

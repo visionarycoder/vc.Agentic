@@ -5,17 +5,17 @@ description: "Locate agent-neutral skills by capability and collection."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-24"
+updated: "2026-12-03"
 ---
 
 # Skill catalog
 
-The library contains **208 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
+The library contains **209 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
 
 | Collection | Skills |
 | --- | --- |
 | Recommended development core | 15 |
-| Volatility-based decomposition architecture | 27 |
+| Volatility-based decomposition architecture | 28 |
 | Data analysis and visualization | 4 |
 | Additional workflows, integrations, and specialist utilities | 162 |
 
@@ -205,6 +205,7 @@ The library contains **208 skills**. All entrypoints are under `skills/<name>/SK
 | [vbd-phased-modernization](skills/vbd-phased-modernization/SKILL.md) | vbd | Orchestrate phased modernization from baseline evidence through candidate comparison, selected-plan construction, cutover, and governed artifact checkpoints. |
 | [vbd-rules](skills/vbd-rules/SKILL.md) | vbd | Canonical Juval Lowy volatility-based decomposition rules shared by analyzers, code fixes, generators, and human-authored components. |
 | [vbd-service-contracts](skills/vbd-service-contracts/SKILL.md) | vbd | Combined vbd service contracts guidance with task/provider-specific modes. Generate .NET components that follow Volatility-Based Decomposition (VBD) ServiceModel/RPC patterns with strict boundary e... |
+| [vbd-solution-initialization](skills/vbd-solution-initialization/SKILL.md) | vbd | Initialize or reconcile a .NET application suite's .slnx, documentation project and VBD folders using the approved suite layout. |
 | [vbd-symbolic-mapping](skills/vbd-symbolic-mapping/SKILL.md) | vbd | Build traceable symbol-level evidence that links code, resources, tests, effects, and change drivers. |
 | [vbd-system-design](skills/vbd-system-design/SKILL.md) | vbd | Design and review volatility-based decompositions using change evidence, owned authority, stable contracts, and repository manager-engine-access conventions. |
 | [vbd-use-case-reconstruction](skills/vbd-use-case-reconstruction/SKILL.md) | vbd | Reconstruct outcome-focused use cases from symbolic evidence and record conflicts, gaps, and confidence with stable `UC-*` links. |
