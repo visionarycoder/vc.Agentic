@@ -19,6 +19,8 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 
 ## Working on a governed assignment
 
+At project initialization the PM creates a [project ontology work package](.agents/skills/vbd-project-ontology/SKILL.md) for the PO alongside requirements gathering. Use the same process for later discoveries. The PO owns the entire ontology. The SA consumes it and submits proposals only.
+
 For every Markdown file in the application suite, submit creates, edits, renames, and deletes to the suite-hosted [Scribe](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md). Apply this rule to all skills, scripts, generated output, and subagents. The author drafts the content and the owner or an explicitly CEO-authorized delegate authorizes the requested change.
 
 Route all status changes through the Scribe, including Azure DevOps work items and SQLite records. Use the suite’s stable record address, current revision and PM-authorized transition. Read the authoritative source selected for that record type. Treat any generated text view as read-only.

@@ -30,7 +30,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [verification-before-completion](skills/verification-before-completion/SKILL.md)
 - [writing-plans](skills/writing-plans/SKILL.md)
 
-## Volatility-based decomposition architecture (28)
+## Volatility-based decomposition architecture (29)
 
 - [vbd-access-components](skills/vbd-access-components/SKILL.md)
 - [vbd-advanced-design](skills/vbd-advanced-design/SKILL.md)
@@ -54,6 +54,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [vbd-modernization-portfolio](skills/vbd-modernization-portfolio/SKILL.md)
 - [vbd-operational-contracts](skills/vbd-operational-contracts/SKILL.md)
 - [vbd-phased-modernization](skills/vbd-phased-modernization/SKILL.md)
+- [vbd-project-ontology](skills/vbd-project-ontology/SKILL.md)
 - [vbd-rules](skills/vbd-rules/SKILL.md)
 - [vbd-service-contracts](skills/vbd-service-contracts/SKILL.md)
 - [vbd-solution-initialization](skills/vbd-solution-initialization/SKILL.md)

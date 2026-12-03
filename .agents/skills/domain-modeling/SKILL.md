@@ -7,11 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-03"
   collection: "optional"
 ---
 
 # Domain Modeling
+
+For a vc.Governance suite, use [VBD project ontology](../vbd-project-ontology/SKILL.md) for all vocabulary and definition changes. Stop here for ontology work. The generic `CONTEXT.md` workflow below applies only outside that governed scope.
 
 Actively build and sharpen the project's domain model as you design. This is the *active* discipline — challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `CONTEXT.md` for vocabulary is not this skill — that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
