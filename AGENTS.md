@@ -20,6 +20,12 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 
 ## Working on a governed assignment
 
+For Governance 2.11.0 and later, apply the suite's adopted minimum implementation workflow ([2.11.0 reference](https://github.com/visionarycoder/vc.Governance/blob/2a359839d77b51e38364fc02069ec4313c4cd7b9/docs/software-delivery-governance/workflows/implementation.md)) to production, tests, infrastructure and generated code. Verify the increment's Surface Area review. Before writes, record inspected sources, reuse choices, gaps, minimum new behavior and removal opportunities in the plan for the responsible architect. Recheck current sources on resumption and obtain reapproval for affected plans when inputs change. Never optimize for line counts.
+
+For Governance 2.11.0 and later use [contract-first construction](.agents/skills/vbd-contract-first-construction/SKILL.md#contract-publication) to separate contract publication, concurrent service development and integration acceptance.
+
+Keep `vc.Governance`, `vc.Agentic` and `vc.Ifx` read-only during suite work. Use the suite-local IFX for approved extractions. For Governance 2.11.0 and later apply the adopted duplicate analysis and debt priorities ([2.11.0 reference](https://github.com/visionarycoder/vc.Governance/blob/2a359839d77b51e38364fc02069ec4313c4cd7b9/docs/software-delivery-governance/workflows/clone-detection.md)) before accepting packages or closing an increment. Reference the independent scan, architectural decisions, PM tickets and regression evidence. Never infer approval from a tool result.
+
 Under Governance 2.10.0 or later, use the suite's adopted runtime contract. Until qualification succeeds, perform only authorized isolated qualification or remediation work. Use the current suite assignment, execution identity and PM generation at every effect, including queued actions. All workers must use the same suite records for grants, writer ownership and revocations, whether they run under one harness, share a host or span platforms. A prompt, process name or role label cannot grant access. Block unmediated actions and preserve independent evidence.
 
 The TA defines the qualification exercises. Independent Test Developers implement them. The TA accepts evidence, the Governance Auditor confirms observations, and the PM records readiness. Neither an agent's report nor the local checker alone authorizes delivery. Requalify after relevant changes.
@@ -34,7 +40,7 @@ At project initialization the PM creates a [project ontology work package](.agen
 
 For every Markdown file in the application suite, submit creates, edits, renames, and deletes to the suite-hosted [Scribe](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md). Apply this rule to all skills, scripts, generated output, and subagents. The author drafts the content and the owner or an explicitly CEO-authorized delegate authorizes the requested change.
 
-Route all status changes through the Scribe, including Azure DevOps work items and SQLite records. Use the suite’s stable record address, current revision and PM-authorized transition. Read the authoritative source selected for that record type. Treat any generated text view as read-only.
+Route all status changes through the Scribe, including Azure DevOps work items and SQLite records. Use the suite’s stable record address, current revision and PM-authorized transition. Read the authoritative source selected for that record type. Treat any generated text view as read-only. With the Governance 2.11.0 defaults, query committed SQLite revisions for status, Surface Area and corrective work even when the Markdown views lag.
 
 For governed suites, production Developers may read and run tests but must never create, generate, change, disable or delete tests for their own work. Apply this restriction to every skill, generator and subagent. Route test requirements to the TA. Only an independent Test Developer on a separate PM assignment with a TA-approved plan implements tests, test clients, fixtures and test infrastructure. See the [verification workflow](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/workflows/verification.md).
 

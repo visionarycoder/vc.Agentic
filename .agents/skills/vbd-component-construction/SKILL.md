@@ -15,13 +15,15 @@ metadata:
 
 Use to create one component's structural skeleton from an assigned scope and accepted design. Do not invent component boundaries, domain behavior, operations, entities, or deployment authority.
 
-Record the capability-to-existing-code assessment in the accepted detailed design:
-examined Ifx package/API and version, suitability evidence, selection and any gap.
+Use the project's adopted reuse and publication process. For Governance 2.11.0 and later, read the AA's capability assessment in the accepted Detailed Design. Search the owning component, live Surface Area, suite-local IFX and approved universal Ifx package before scaffolding. Record exact matches, unsuitable alternatives, minimal additions and possible removals in the implementation plan. Obtain plan approval before generation. Send design gaps to the AA. Apply the adopted IFX reuse workflow ([2.11.0 reference](https://github.com/visionarycoder/vc.Governance/blob/2a359839d77b51e38364fc02069ec4313c4cd7b9/docs/software-delivery-governance/workflows/ifx-reuse-escalation.md)). Wait for accepted IFX code to be visible in the Surface Area and for SA guidance before migrating a caller.
+
 Reuse suitable existing mechanisms before creating infrastructure. Coordinate separate PM assignments. The production Developer builds the component.
 An independent Test Developer builds the white-box test client and test projects
 under a TA-approved plan. Never generate test assets from the production assignment. Verify exact design inputs and expected
 dependencies through the consuming project's independently controlled integration
 checks. A self-generated snapshot cannot establish the approved baseline.
+
+For Governance 2.11.0 and later follow the [contract publication sequence](../vbd-contract-first-construction/SKILL.md#contract-publication). On a contract assignment create only the assigned contract project. Before service generation, confirm the approved publication receipts for the component and all consumed contracts. Keep provider services out of consumer references.
 
 1. Read the target repository's governing instructions, accepted component design, actual Ifx API, SDK/package baseline, and testing conventions. Resolve missing design decisions through the assigned owner before construction depends on them.
 2. Identify capability, approved Manager/Engine/Access classification, contract surface, namespaces, collaborators, and resource boundaries. Reuse supplied answers instead of repeatedly interviewing the user.

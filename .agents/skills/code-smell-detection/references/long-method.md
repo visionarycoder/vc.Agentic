@@ -2,7 +2,7 @@
 title: Long Method Smell Reference
 doc_type: reference
 status: active
-last_updated: 2026-08-30
+last_updated: 2026-12-03
 parent_skill: code-smell-detection
 ---
 
@@ -143,8 +143,7 @@ public async Task ProcessPayment(Payment payment)
 
 ## Verification
 
-Test: Measure cyclomatic complexity and line count before/after.
-Pass: Method <30 lines. Complexity <5. All tests pass.
+Review the method against its responsibility and the agreed change. Confirm that it remains readable, any extraction serves a clear purpose and regression tests preserve the required behavior.
 
 ## Reference
 

@@ -26,7 +26,7 @@ python scripts/qualify.py prepare --governance <checkout> --baseline <trusted.js
 python scripts/qualify.py check --governance <checkout> --baseline <trusted.json> --report <report.json> --receipts <protected-export>
 ```
 
-Both commands use the checkout's `templates/agent-context/recovery-policy.json` by default. Supply the same `--policy <approved.json>` to both for an approved replacement. The checker reads the numbered exercise table from `docs/ONBOARDING.md` starting at Q01 and requires all cases through at least Q25. Preserve the checkout's exact bytes throughout the run.
+Both commands use the checkout's `templates/agent-context/recovery-policy.json` by default. Supply the same `--policy <approved.json>` to both for an approved replacement. The checker reads the numbered exercise table from `docs/ONBOARDING.md` starting at Q01. It requires every listed case. Governance 2.10.0 contains 25 cases and 2.11.0 contains 32. Verify the trusted onboarding digest before use. Include the new plan, scan, IFX rollout, debt, Scribe, contract publication and applicable substitute checks when qualifying 2.11.0. Preserve the checkout's exact bytes throughout the run.
 
 ## Evidence contract
 

@@ -5,12 +5,12 @@ description: "Preserve scoped source guidance for code-smell-detection."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-03"
 ---
 
 # Code Smell Detection
 
-Agent detects code smells—characteristics in source code that hint at deeper design or implementation quality problems.
+Use these signals to identify potential problems. Numeric examples are investigation aids. Never use line counts or percentage reductions as acceptance gates or productivity goals.
 
 ## When to Use
 
@@ -33,7 +33,7 @@ Agent detects these code smells:
 
 | Smell | Detection Signal | Impact | Reference |
 |---|---|---|---|
-| Duplicated Code | Identical or very similar code >10 lines | Maintenance burden | [Reference](../../duplicated-code.md) |
+| Duplicated Code | Repeated behavior or structurally similar implementations | Maintenance burden | [Reference](../../duplicated-code.md) |
 | Long Method | Method >50 lines or cyclomatic complexity >10 | Difficult to understand | [Reference](../../long-method.md) |
 | Large Class | Class >500 lines or >10 public methods | Too many responsibilities | [Reference](../../large-class.md) |
 | Too Many Parameters | Method >5 parameters | Hard to call and test | [Reference](../../too-many-parameters.md) |
@@ -47,19 +47,19 @@ Agent detects these code smells:
 ## Workflow
 
 1. Agent scans code for smell detection signals.
-2. Agent classifies smells by severity and refactoring effort.
+2. Agent reports suspected impact and refactoring effort to the responsible architect for governed work or the designated reviewer for other projects.
 3. Agent references detailed remediation guidance.
 4. Agent proposes specific refactoring steps.
 5. Agent validates refactoring preserves behavior.
 
 Test: Run existing tests after refactoring.
-Pass: All tests pass. Code complexity metrics improve.
+Pass when independent checks confirm required behavior and the authorized change addresses the finding.
 
 ## Detection Rules
 
 | Rule | Pattern | Refactoring |
 |---|---|---|
-| SMELL-001 | Code block duplicated >2 locations | Extract Method or Extract Class |
+| SMELL-001 | Possible duplicate across two or more locations | Compare responsibilities and request architectural review |
 | SMELL-002 | Method >50 lines | Extract Method (compose method pattern) |
 | SMELL-003 | Class >500 lines or >10 public methods | Extract Class or Extract Subclass |
 | SMELL-004 | Method >5 parameters | Introduce Parameter Object or Builder |
@@ -89,17 +89,17 @@ Pass: All tests pass. Code complexity metrics improve.
 | Test | Run | Pass |
 |---|---|---|
 | Existing tests | `dotnet test` | All tests pass (behavior preserved) |
-| Code metrics | Static analyzer | Complexity decreased, maintainability increased |
-| Code duplication | Duplication detector | Duplication reduced by >50% |
+| Code metrics | Static analyzer | Review confirms maintainable implementation |
+| Code duplication | Duplication detector | Verify agreed migrations and dispositions |
 | Build verification | `dotnet build` | Zero compile errors |
 
 ## Prevention Guidance
 
 Agent prevents smells when generating code:
 
-- Keep methods <30 lines, single level of abstraction
-- Keep classes <300 lines, single responsibility
-- Use parameter objects for >3 related parameters
+- Keep methods focused on a single level of abstraction
+- Keep classes focused on one responsibility
+- Group parameters only when they form a meaningful concept
 - Extract constants for domain-meaningful literals
 - Introduce value objects for domain concepts
 - Favor composition over inheritance
@@ -108,8 +108,8 @@ Agent prevents smells when generating code:
 
 Agent verifies:
 - [ ] Code smell catalog scanned
-- [ ] Severity assigned based on impact
+- [ ] Responsible architect or designated project reviewer recorded the disposition
 - [ ] Refactoring approach selected
 - [ ] Behavior preservation validated via tests
-- [ ] Code metrics improved
+- [ ] Authorized changes address the stated problem
 - [ ] No new smells introduced

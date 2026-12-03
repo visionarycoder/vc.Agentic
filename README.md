@@ -28,7 +28,7 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 
 ## Agent harnesses
 
-For a suite adopting vc.Governance 2.10.0, use [harness qualification](.agents/skills/harness-qualification/SKILL.md) with the suite's approved policy and independently collected observations. The scripts help check evidence and recovery decisions. The application suite hosts its agents, enforces permissions and retains the evidence.
+For a suite adopting vc.Governance 2.10.0 or later, use [harness qualification](.agents/skills/harness-qualification/SKILL.md) with the suite's approved policy and independently collected observations. The scripts help check evidence and recovery decisions. The application suite hosts its agents, enforces permissions and retains the evidence.
 
 | Harness | Entry mechanism |
 | --- | --- |
@@ -43,7 +43,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.2.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.2.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 
