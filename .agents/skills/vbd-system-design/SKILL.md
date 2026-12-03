@@ -17,6 +17,8 @@ For governed suites, consume the [PO-owned ontology](../vbd-project-ontology/SKI
 
 Agent designs or reviews VBD scope from change evidence, owned authority, and stable contracts.
 
+Under Governance 2.9.0 or later the SA submits the exact design revision for [independent approval](https://github.com/visionarycoder/vc.Governance/blob/48e1524cd3d00e098009e523972484b561f24868/docs/the-method/system-design/design-validation.md#completion). Record the EA decision or CEO-directed route, resolve affected security and operational findings and return rejections to the SA. A changed revision needs fresh approval. The PM confirms the decision before downstream use.
+
 ## When to Use
 
 Use when the prompt asks for a new VBD decomposition.
