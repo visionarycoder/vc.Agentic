@@ -19,6 +19,12 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 
 ## Working on a governed assignment
 
+For suites adopting Governance 2.9.0 or later, resolve the current [ownership registry](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/authority/ownership.md) and active PM assignment before acting. Refer missing or disputed owners to the CEO. Use PO business priorities for PM sequencing. The SA submits System Design for independent EA or CEO approval. Confirm the exact approved revision before downstream work.
+
+The PM nudges and recovers delivery workers. The Governance Auditor independently observes progress and requests [supervisor recovery](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/infrastructure/agent-recovery.md#pm-continuity) when the PM stalls. Never self-promote to PM or replay an uncertain action. Respect blocked work, revoked generations and independent audit findings.
+
+Route security and privacy assessments to the Security Architect. The DevOps Architect approves delivery plans and readiness. The DevOps Developer executes authorized changes and [release or recovery actions](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/workflows/release.md). Preserve separate TA verification and operator-independent acceptance.
+
 At project initialization the PM creates a [project ontology work package](.agents/skills/vbd-project-ontology/SKILL.md) for the PO alongside requirements gathering. Use the same process for later discoveries. The PO owns the entire ontology. The SA consumes it and submits proposals only.
 
 For every Markdown file in the application suite, submit creates, edits, renames, and deletes to the suite-hosted [Scribe](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md). Apply this rule to all skills, scripts, generated output, and subagents. The author drafts the content and the owner or an explicitly CEO-authorized delegate authorizes the requested change.
