@@ -22,6 +22,8 @@ under a TA-approved plan. Never generate test assets from the production assignm
 dependencies through the consuming project's independently controlled integration
 checks. A self-generated snapshot cannot establish the approved baseline.
 
+Follow the [contract publication sequence](../vbd-contract-first-construction/SKILL.md#contract-publication). On a contract assignment create only the assigned contract project. Before service generation, confirm the approved publication receipts for the component and all consumed contracts. Keep provider services out of consumer references.
+
 1. Read the target repository's governing instructions, accepted component design, actual Ifx API, SDK/package baseline, and testing conventions. Resolve missing design decisions through the assigned owner before construction depends on them.
 2. Identify capability, approved Manager/Engine/Access classification, contract surface, namespaces, collaborators, and resource boundaries. Reuse supplied answers instead of repeatedly interviewing the user.
 3. Read [repository discovery](references/repository-discovery.md), [naming](references/naming.md), and [project topology](references/project-topology.md). Adapt examples to the accepted graph rather than treating historical defaults as new architecture policy.

@@ -20,8 +20,7 @@ control this graph. Candidate selection alone does not authorize construction.
 Inspect existing Ifx mechanisms before proposing foundations. Record capability,
 existing package/API and version, suitability evidence, selection and any gap in
 the detailed design. Reuse suitable mechanisms; do not regenerate Ifx, proxies,
-messaging or test helpers that already meet the accepted requirements. Route new
-reusable mechanisms to Ifx. Use only the approved technology baseline.
+messaging or test helpers that already meet the accepted requirements. Route potential shared mechanisms through the suite-local IFX AA for review. Use only the approved technology baseline.
 
 Schedule each component and its white-box test client together as separate assignments.
 The production Developer implements the component. An independent Test Developer
@@ -61,10 +60,16 @@ Do not use when the prompt asks for design comparison only.
 |---|---|---|---|---|
 | 1. Verify selection integrity | Agent verifies candidate ID, manifest hash, approved modifications, and unresolved decisions. | Selection packet | Agent reads the packet. | Candidate ID and manifest hash match the decision record. |
 | 2. Resolve shared foundations | Agent maps prerequisites to existing approved packages and APIs, records reuse evidence and routes genuine gaps to their owners. | Reuse assessment | Review API and consumer evidence. | Selected dependencies satisfy accepted requirements without duplicate infrastructure. |
-| 3. Generate component DAGs | Agent generates nodes for contract, tests, service, optional data code, integration tests, benchmarks, client, and UI work. | Task DAG | Agent reads DAG edges. | Every dependent node points to required contract nodes. |
+| 3. Generate component DAGs | Agent generates nodes for contract, tests, service, optional data code, integration tests, benchmarks, client, and UI work. | Task DAG | Agent reads DAG edges. | Every dependent service points to publication of its own and consumed contracts. Integration depends on the real services. |
 | 4. Link traceability | Agent links `UC-*`, `SYM-*`, `GAP-*`, `CMP-*`, `TASK-*`, tests, and benchmarks. | Traceability matrix | Agent reads the matrix. | Every `TASK-*` row has source evidence and output links. |
 | 5. Write gates | Agent writes build, analyzer, test, coverage, proxy, bus, doc, and artifact gates. | Gate list | Agent reads the list. | Every gate has one test and one pass rule. |
 | 6. Write checkpoints | Agent writes resumable `CP-*` checkpoints after stable gates. | Checkpoint plan | Run `npm run vbd:artifacts -- validate <analysis-root> [--source-root <source-root>]`. | Exit code = 0. Checkpoint and task links resolve. |
+
+## Contract publication
+
+Under [contract-first governance](https://github.com/visionarycoder/vc.Governance/blob/main/docs/implementation-standards/architecture/contracts-and-public-surface.md#contract-publication-before-service-implementation), plan a separate contract package, independent checks and a publication receipt for each provider. Resolve the accepted artifact from the approved suite source and verify its version and digest. Bind those references to dependent work and record contract availability separately from service readiness in the Surface Area.
+
+Schedule service implementation after its own and required provider contracts are published. For example, the Manager and Access services can proceed in parallel once both contracts are available. The Manager consumes the Access contract without referencing the Access service. Leave interaction acceptance pending until independent integration tests use both real services. Recheck the bound revisions before resuming and invalidate affected work when an input changes.
 
 ## Standard Component Node Order
 
@@ -72,10 +77,11 @@ Do not use when the prompt asks for design comparison only.
 |---|---|
 | 1 | Contract |
 | 2 | Contract tests |
-| 2a | Simulator (optional, recommended for complex components) |
+| 2a | Publish the independently verified contract and confirm retrieval |
+| 2b | Optional simulator or test double under a separate approved assignment |
 | 3 | Service |
 | 4 | Service unit tests |
-| 5 | Optional ORM, simulator, emulator |
+| 5 | Optional ORM or emulator |
 | 6 | Integration tests |
 | 7 | Benchmarks and run docs |
 | 8 | Client |
@@ -83,9 +89,9 @@ Do not use when the prompt asks for design comparison only.
 
 ## Simulator Integration
 
-Agent creates production-quality simulators when component dependencies are not ready or when parallel development is needed.
+Publication alone enables consumers to compile. Reuse existing test substitutes where possible. Add a simulator only for a justified, approved need. Route verification substitutes to the independent Test Developer.
 
-### When to Build Simulator
+### When to Consider a Simulator
 
 | Condition | Build Simulator |
 |---|---|
@@ -106,14 +112,13 @@ Agent creates production-quality simulators when component dependencies are not 
 
 ### Simulator Node Placement
 
-Agent creates simulator after contract and contract tests at node `2a` so parallel development starts early and contract drift stays visible.
+When assigned, create the simulator after contract publication at node `2b` so contract drift stays visible.
 
 - UI team wires against simulator while service implementation is in progress.
 - Tests run against simulator for fast feedback.
-- Service implementation uses simulator as a business-logic reference.
+- Implement behavior from approved requirements and designs. Never infer business rules from a simulator.
 
-Test: Solution contains `*Simulator.cs` files that implement contract interfaces.
-Pass: Simulators use in-memory storage, enforce business rules, and pass the same tests as the real implementation contract.
+Verify any simulator against the published contract. Keep simulated results separate from real integration evidence.
 
 ## Output Contract
 
@@ -127,7 +132,7 @@ Pass: Simulators use in-memory storage, enforce business rules, and pass the sam
 
 ## Verification
 
-- [ ] Agent keeps contract nodes before dependent work.
+- [ ] Every service node depends on verified publication receipts. No consumer waits for a provider service solely to begin contract-based development.
 - [ ] Agent links every task to evidence, output, and gate rules.
 - [ ] Agent keeps shared foundations before proxy-dependent components.
 - [ ] Agent writes resumable checkpoints after stable gates.
