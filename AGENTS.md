@@ -5,7 +5,7 @@ description: "Maintain reusable skills within repository ownership and task auth
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-02"
+updated: "2026-12-03"
 ---
 
 # Agent instructions
@@ -20,6 +20,8 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 ## Working on a governed assignment
 
 For every Markdown file in the application suite, submit creates, edits, renames, and deletes to the suite-hosted [Scribe](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md). Apply this rule to all skills, scripts, generated output, and subagents. The author drafts the content and the owner or an explicitly CEO-authorized delegate authorizes the requested change.
+
+Route all status changes through the Scribe, including Azure DevOps work items and SQLite records. Use the suite’s stable record address, current revision and PM-authorized transition. Read the authoritative source selected for that record type. Treat any generated text view as read-only.
 
 Load the consuming project’s work item and the [Governance agent work procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/work/agent-work-procedure.md). Use the Governance revision adopted by the project. Resolve the permitted operations and current plan before invoking implementation skills. Submit the candidate and findings to the designated reviewers through the PM harness. If authority, scope, or observation is missing, use the work item’s blocked state and escalation route.
 
