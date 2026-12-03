@@ -5,7 +5,7 @@ description: "Maintain reusable skills within repository ownership and task auth
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-24"
+updated: "2026-12-02"
 ---
 
 # Agent instructions
@@ -16,6 +16,10 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 
 - To do a task using the library: read `.agents/skills/skill-discovery-guide/SKILL.md` when the right skill is unclear, then `.agents/skills/skill-selection/SKILL.md` to pick the smallest relevant set. Browse `.agents/README.md` or `.agents/inventory.csv` for the full catalog. Read only the skills the task needs.
 - To change the library itself: follow the maintenance rules below and `tools/README.md`.
+
+## Working on a governed assignment
+
+Load the consuming project’s work item and the [Governance agent work procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/work/agent-work-procedure.md). Use the Governance revision adopted by the project. Resolve the permitted operations and current plan before invoking implementation skills. Submit the candidate and findings to the designated reviewers through the PM harness. If authority, scope, or observation is missing, use the work item’s blocked state and escalation route.
 
 ## Maintenance rules
 
