@@ -69,7 +69,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [metric-diagnostics](skills/metric-diagnostics/SKILL.md)
 - [visualize-data](skills/visualize-data/SKILL.md)
 
-## Additional workflows, integrations, and specialist utilities (162)
+## Additional workflows, integrations, and specialist utilities (163)
 
 - [agent-instruction-maintenance](skills/agent-instruction-maintenance/SKILL.md)
 - [analyzing-architecture](skills/analyzing-architecture/SKILL.md)
@@ -138,6 +138,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [grammar-of-graphics-and-declarative-visualization](skills/grammar-of-graphics-and-declarative-visualization/SKILL.md)
 - [grilling](skills/grilling/SKILL.md)
 - [handoff](skills/handoff/SKILL.md)
+- [harness-qualification](skills/harness-qualification/SKILL.md)
 - [implement](skills/implement/SKILL.md)
 - [improve-skill](skills/improve-skill/SKILL.md)
 - [incident-response](skills/incident-response/SKILL.md)
