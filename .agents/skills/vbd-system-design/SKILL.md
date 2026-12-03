@@ -63,21 +63,18 @@ Do not use when the prompt asks for template-driven layer generation.
 | Add proxy | A volatile integration needs a stable contract | Proxy takes business authority |
 | Duplicate DTOs | Caller shape needs independent evolution without downstream churn | One shared type already has single-owner scope |
 
-## Simulator Decision Matrix
+## Optional substitutes
 
-Agent decides whether design work benefits from simulator-first delivery, real-first delivery, or parallel implementation.
+Use the published contract alone for parallel development unless a consumer needs to run a specific scenario. Review the [substitute guidance](../vbd-component-construction/references/substitutes.md) before proposing a standalone project.
 
-| Scenario | Approach | Rationale |
-|---|---|---|
-| Complex business logic plus unavailable dependencies | Simulator first, real later | Simulator proves logic before infrastructure coupling |
-| Simple CRUD plus ready database | Real implementation only | Simulator adds no material value |
-| UI development starts before backend completion | Simulator and real implementation in parallel | Teams move independently behind one contract |
-| Fast iteration is required | Simulator first | Startup stays instant and tests stay deterministic |
-| Offline demos or training are required | Simulator kept long-term | Environment needs no infrastructure |
-| Integration testing is the main concern | Real implementation only | Work targets actual integration points |
+| Scenario | Recommendation |
+|---|---|
+| Compile consumers before provider completion | Contract only |
+| Check known request and response pairs | Existing fixture or minimal simulator |
+| Exercise a realistic sequence with dependencies offline | Resettable local emulator |
+| Verify actual integration | Real services |
 
-Test: Design artifacts state the simulator decision and rationale.
-Pass: The simulator decision aligns with dependency readiness, workflow needs, and contract stability.
+Identify cross-component constraints. Leave component design to the AA and verification design to the TA. Complexity alone does not justify another implementation.
 
 ## Output Contract
 

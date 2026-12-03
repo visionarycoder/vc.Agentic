@@ -47,7 +47,7 @@ Agent detects these code smells:
 ## Workflow
 
 1. Agent scans code for smell detection signals.
-2. Agent reports suspected impact and refactoring effort to the responsible architect.
+2. Agent reports suspected impact and refactoring effort to the responsible architect for governed work or the designated reviewer for other projects.
 3. Agent references detailed remediation guidance.
 4. Agent proposes specific refactoring steps.
 5. Agent validates refactoring preserves behavior.
@@ -108,7 +108,7 @@ Agent prevents smells when generating code:
 
 Agent verifies:
 - [ ] Code smell catalog scanned
-- [ ] Responsible architect recorded the disposition
+- [ ] Responsible architect or designated project reviewer recorded the disposition
 - [ ] Refactoring approach selected
 - [ ] Behavior preservation validated via tests
 - [ ] Authorized changes address the stated problem

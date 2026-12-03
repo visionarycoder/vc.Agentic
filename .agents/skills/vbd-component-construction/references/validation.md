@@ -2,7 +2,7 @@
 title: Validation
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-03
 ---
 # Validation
 
@@ -42,7 +42,9 @@ Verify:
 
 ## Substitutes
 
-Verify Simulator and Emulator:
+When a substitute is included, check its approved scope. For a simulator, verify known requests, expected results and unmatched input handling. For an emulator, verify state transitions, reset and operation with downstream components unavailable. Neither is required to start the service.
+
+Verify that included substitutes:
 
 - reference Contract
 - implement the same public VBD interface

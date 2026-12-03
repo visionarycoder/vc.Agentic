@@ -2,7 +2,7 @@
 title: Duplicated Code Smell Reference
 doc_type: reference
 status: active
-last_updated: 2026-08-30
+last_updated: 2026-12-03
 parent_skill: code-smell-detection
 ---
 
@@ -116,8 +116,7 @@ public class OrderService
 
 ## Verification
 
-Test: Count occurrences of duplicated logic pattern before and after.
-Pass: Duplication reduced to 1 occurrence. All tests pass.
+Check each match against the recorded decision. Confirm approved callers reuse the intended implementation, independently owned behavior remains separate where justified and regression tests preserve the required outcomes.
 
 ## Reference
 

@@ -67,7 +67,7 @@ Do not use when the prompt asks for design comparison only.
 
 ## Contract publication
 
-Under [contract-first governance](https://github.com/visionarycoder/vc.Governance/blob/main/docs/implementation-standards/architecture/contracts-and-public-surface.md#contract-publication-before-service-implementation), plan a separate contract package, independent checks and a publication receipt for each provider. Resolve the accepted artifact from the approved suite source and verify its version and digest. Bind those references to dependent work and record contract availability separately from service readiness in the Surface Area.
+For suites adopting Governance 2.11.0 or later, follow the adopted publication rules ([2.11.0 reference](https://github.com/visionarycoder/vc.Governance/blob/2a359839d77b51e38364fc02069ec4313c4cd7b9/docs/implementation-standards/architecture/contracts-and-public-surface.md#contract-publication-before-service-implementation)). For each provider, plan a separate contract package, independent checks and a publication receipt. Resolve the accepted artifact from the approved suite source and verify its version and digest. Bind those references to dependent work and record contract availability separately from service readiness in the Surface Area.
 
 Schedule service implementation after its own and required provider contracts are published. For example, the Manager and Access services can proceed in parallel once both contracts are available. The Manager consumes the Access contract without referencing the Access service. Leave interaction acceptance pending until independent integration tests use both real services. Recheck the bound revisions before resuming and invalidate affected work when an input changes.
 
@@ -78,47 +78,20 @@ Schedule service implementation after its own and required provider contracts ar
 | 1 | Contract |
 | 2 | Contract tests |
 | 2a | Publish the independently verified contract and confirm retrieval |
-| 2b | Optional simulator or test double under a separate approved assignment |
+| Parallel to 3 | Optional simulator or emulator under a separate approved assignment |
 | 3 | Service |
 | 4 | Service unit tests |
-| 5 | Optional ORM or emulator |
+| 5 | Optional ORM |
 | 6 | Integration tests |
 | 7 | Benchmarks and run docs |
 | 8 | Client |
 | 9 | Conditional UI work |
 
-## Simulator Integration
+## Optional substitutes
 
-Publication alone enables consumers to compile. Reuse existing test substitutes where possible. Add a simulator only for a justified, approved need. Route verification substitutes to the independent Test Developer.
+The optional branch after publication is independent of service implementation. Skip it when consumers only need to compile. Use a small existing fixture where sufficient. For a justified executable project, choose the [smallest substitute](../vbd-component-construction/references/substitutes.md) that exercises the scenario. A simulator returns known outputs for known inputs. An emulator models richer behavior locally without requiring downstream components.
 
-### When to Consider a Simulator
-
-| Condition | Build Simulator |
-|---|---|
-| Database schema is not finalized | Yes - simulator uses in-memory collections |
-| External service is unavailable during development | Yes - simulator implements service contract |
-| UI team needs to start before backend is ready | Yes - simulator enables parallel work |
-| Fast feedback loop is critical | Yes - simulator starts instantly |
-| Offline development or demos are required | Yes - simulator needs no infrastructure |
-| Component logic is complex and testable independently | Yes - simulator proves business logic works |
-
-### When to Skip Simulator
-
-| Condition | Skip Simulator |
-|---|---|
-| Component is trivial CRUD with no business logic | Skip - effort exceeds value |
-| Real implementation is immediately available | Skip - build real implementation directly |
-| Component is pure data pass-through | Skip - no logic exists to simulate |
-
-### Simulator Node Placement
-
-When assigned, create the simulator after contract publication at node `2b` so contract drift stays visible.
-
-- UI team wires against simulator while service implementation is in progress.
-- Tests run against simulator for fast feedback.
-- Implement behavior from approved requirements and designs. Never infer business rules from a simulator.
-
-Verify any simulator against the published contract. Keep simulated results separate from real integration evidence.
+Keep verification work with the TA and independent Test Developer. Recheck scenarios against the published revision, then verify the real interaction separately. Derive expected behavior from approved requirements and designs.
 
 ## Output Contract
 

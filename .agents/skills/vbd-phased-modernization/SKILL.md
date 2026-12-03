@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-03"
   collection: "vbd"
 ---
 
@@ -61,42 +61,14 @@ Do not use when the prompt asks only for a previously selected implementation pl
 | 5. Generate candidates | Agent generates at least three independent candidates with reuse, gaps, contracts, communication, Ifx, Aspire, analyzers, and estimates. | `CAND-*` packets | Agent reads candidate packets. | Candidate packets do not reference each other. |
 | 6. Compare candidates | Agent generates a comparison packet and pauses for developer selection. | Decision packet | Agent reads the packet. | Comparison dimensions are consistent. Zero auto-selection occurs. |
 | 7. Generate selected plan | Agent routes the selected candidate to contract-first construction. | `TASK-*` and `CP-*` packets | Agent reads the selected plan. | Contract tasks precede dependent tasks. |
-| 8. Create simulators | Agent creates simulators for components with complex logic or unavailable dependencies. | Simulator implementations | Run tests against simulators. | Simulators pass the same tests that contract requirements define. |
-| 9. Enable parallel development | Agent enables parallel UI and service development through configuration and DI selection. | Configuration and DI setup | Switch between simulator and real implementations. | Both modes run correctly with the same contracts. |
+| 8. Check consumer readiness | Verify the published contract and identify any scenario requiring a substitute. | Publication evidence | Resolve the approved contract independently. | Consumers can compile without the provider service. |
+| 9. Enable parallel development | Schedule eligible consumers and providers independently. | Task dependencies | Check published contract bindings. | Optional substitutes never gate service implementation. |
 | 10. Run cutover planning | Agent routes selected work to cutover and migration harness skills. | `CUT-*` and `MIG-*` packets | Agent reads cutover packets. | Every migration wave maps to complete `UC-*` outcomes. |
 | 11. Track program health | Agent routes scoring and actuals to portfolio tracking. | `PORT-*` packet | Agent reads the packet. | Variance, drift, and token burn are visible. |
 
-## Parallel Development with Simulators
+## Parallel development
 
-Agent uses simulators to unblock teams when dependencies are not ready.
-
-### Development Flow
-
-1. **Week 1-2:** Agent defines contracts and builds simulators.
-   - Contract interfaces are finalized.
-   - Simulators implement full business logic with in-memory storage.
-   - UI team starts development against simulators.
-
-2. **Week 2-4:** Agent enables parallel work streams.
-   - UI team builds screens and wires to simulators.
-   - Backend team builds real implementations and database schema.
-   - Test team writes tests against simulators and reuses them for real implementations.
-
-3. **Week 4-5:** Agent coordinates integration and cutover.
-   - Real implementations replace simulators through configuration and DI selection.
-   - The same tests run against real implementations.
-   - UI requires no changes because contracts stay stable.
-
-### Benefits
-
-- UI development starts immediately.
-- Tests run quickly without infrastructure.
-- Business logic is validated early.
-- Teams work independently.
-- Offline development stays available.
-
-Test: UI application runs against simulator and real implementations.
-Pass: No code changes are required to switch modes and observed behavior stays consistent across modes.
+Follow [contract publication](../vbd-contract-first-construction/SKILL.md#contract-publication) before service implementation. Consumers can start against published contracts. Use an existing test substitute or optional simulator for known input and output pairs. Select a local emulator only when a realistic sequence is required. Preserve the same caller contract and select substitutes through explicit composition. Verify the actual integrated services independently before cutover.
 
 ## Output Contract
 

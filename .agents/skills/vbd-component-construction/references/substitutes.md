@@ -2,11 +2,13 @@
 title: Simulator and Emulator
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-03
 ---
 # Simulator and Emulator
 
 Simulator and Emulator are optional executable substitutes that look like the real implementation from the consumer's perspective.
+
+For known input and output pairs in a test, first use an [in-process substitute](testing.md#known-inputs-and-outputs) in the existing test project. The project requirements below apply only to separately runnable substitutes.
 
 ## Shared requirements
 
@@ -21,13 +23,7 @@ Each substitute:
 
 ## Simulator
 
-Use for controlled/artificial behavior such as:
-
-- predefined responses
-- deterministic scenarios
-- latency scenarios
-- failure scenarios
-- controlled testing
+Match only known request values to their expected outputs. For example, return a specified record for a known ID and the agreed error for a missing ID. Include `Success`, `ErrorsCollection` and `FaultsCollection` exactly as specified. A successful operation may still include a fault. Report unexpected input as an unsupported scenario. Avoid production algorithms, storage and downstream calls.
 
 Naming:
 
@@ -39,7 +35,7 @@ Naming:
 
 ## Emulator
 
-Use when consumers need realistic component behavior before the real implementation is complete or while the real dependency is unavailable.
+Model only the realistic behavior required by the approved scenario. An emulator can keep resettable local state so that saving a record affects subsequent reads and deletes. It must be able to run with downstream components unavailable. Verify consumer-visible behavior against the published contract.
 
 Naming:
 

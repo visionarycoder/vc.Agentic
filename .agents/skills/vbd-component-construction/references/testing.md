@@ -46,6 +46,14 @@ Follow repository convention when it is clear.
 
 Route conflicting conventions to the TA. Escalate undecided technologies through the SA to the EA.
 
+## Known inputs and outputs
+
+For an isolated consumer test, inject a substitute for the published provider interface. Keep it in the existing test project. Use an approved mocking library such as [NSubstitute](https://nsubstitute.github.io/help/return-for-args/) for .NET when appropriate. Keep the dependency and setup out of production, Contract and Service projects.
+
+For a Manager calling Access, configure the expected request and response with `Returns`. Exercise the real Manager. Assert its result and verify the expected call arguments and any prohibited follow-up calls with [received call checks](https://nsubstitute.github.io/help/received-calls/). Do not let an unconfigured default response stand in for a specified failure. Include the case where a save succeeds with a logging fault and the case where a fault prevents the save. Use the approved flow for each outcome.
+
+Use a separate [simulator or emulator](substitutes.md) only when an in-process substitute cannot meet the scenario. Preserve separate evidence from integration with the real Access service.
+
 ## Fakes in tests
 
 Tests may explicitly register the Simulator or Emulator in an isolated `IServiceCollection` without using runtime `ModuleRegistry` discovery.
