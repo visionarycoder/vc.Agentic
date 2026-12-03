@@ -10,12 +10,12 @@ updated: "2026-12-03"
 
 # Skill catalog
 
-The library contains **209 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
+The library contains **210 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
 
 | Collection | Skills |
 | --- | --- |
 | Recommended development core | 15 |
-| Volatility-based decomposition architecture | 28 |
+| Volatility-based decomposition architecture | 29 |
 | Data analysis and visualization | 4 |
 | Additional workflows, integrations, and specialist utilities | 162 |
 
@@ -203,6 +203,7 @@ The library contains **209 skills**. All entrypoints are under `skills/<name>/SK
 | [vbd-modernization-portfolio](skills/vbd-modernization-portfolio/SKILL.md) | vbd | Score candidates with visible rationale, track actuals against plan, recompute critical path, and publish program metrics in `PORT-*` records. |
 | [vbd-operational-contracts](skills/vbd-operational-contracts/SKILL.md) | vbd | Standardize versioning, compatibility, observability, health, and correlation contracts across VBD components. |
 | [vbd-phased-modernization](skills/vbd-phased-modernization/SKILL.md) | vbd | Orchestrate phased modernization from baseline evidence through candidate comparison, selected-plan construction, cutover, and governed artifact checkpoints. |
+| [vbd-project-ontology](skills/vbd-project-ontology/SKILL.md) | vbd | Generate and maintain the PO-owned suite ontology alongside requirements, route term proposals and trace revised entries to affected work. |
 | [vbd-rules](skills/vbd-rules/SKILL.md) | vbd | Canonical Juval Lowy volatility-based decomposition rules shared by analyzers, code fixes, generators, and human-authored components. |
 | [vbd-service-contracts](skills/vbd-service-contracts/SKILL.md) | vbd | Combined vbd service contracts guidance with task/provider-specific modes. Generate .NET components that follow Volatility-Based Decomposition (VBD) ServiceModel/RPC patterns with strict boundary e... |
 | [vbd-solution-initialization](skills/vbd-solution-initialization/SKILL.md) | vbd | Initialize or reconcile a .NET application suite's .slnx, documentation project and VBD folders using the approved suite layout. |

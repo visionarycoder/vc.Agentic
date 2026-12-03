@@ -7,11 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-03"
   collection: "vbd"
 ---
 
 # VBD System Design
+
+For governed suites, consume the [PO-owned ontology](../vbd-project-ontology/SKILL.md) by approved entry revision. Submit gaps and proposed changes through the PM. The SA cannot edit or approve entries or maintain a parallel technical ontology.
 
 Agent designs or reviews VBD scope from change evidence, owned authority, and stable contracts.
 

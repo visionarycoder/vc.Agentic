@@ -1215,6 +1215,12 @@
     <File Path=".agents/skills/vbd-phased-modernization/assets/schemas/symbolic-record.schema.json" />
     <File Path=".agents/skills/vbd-phased-modernization/assets/schemas/use-case.schema.json" />
   </Folder>
+  <Folder Name="/.agents/skills/vbd-project-ontology/">
+    <File Path=".agents/skills/vbd-project-ontology/SKILL.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/vbd-project-ontology/assets/">
+    <File Path=".agents/skills/vbd-project-ontology/assets/ontology.md" />
+  </Folder>
   <Folder Name="/.agents/skills/vbd-rules/">
     <File Path=".agents/skills/vbd-rules/SKILL.md" />
   </Folder>
