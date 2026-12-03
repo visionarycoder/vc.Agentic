@@ -15,8 +15,7 @@ metadata:
 
 Use to create one component's structural skeleton from an assigned scope and accepted design. Do not invent component boundaries, domain behavior, operations, entities, or deployment authority.
 
-Record the capability-to-existing-code assessment in the accepted detailed design:
-examined Ifx package/API and version, suitability evidence, selection and any gap.
+Read the AA's capability assessment in the accepted Detailed Design. Search the owning component, live Surface Area, suite-local IFX and approved universal Ifx package before scaffolding. Record exact matches, unsuitable alternatives, minimal additions and possible removals in the implementation plan. Obtain plan approval before generation. Send design gaps to the AA. Follow the [IFX reuse workflow](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/workflows/ifx-reuse-escalation.md) for shared changes. Wait for the accepted shared revision and SA guidance before migrating a caller.
 Reuse suitable existing mechanisms before creating infrastructure. Coordinate separate PM assignments. The production Developer builds the component.
 An independent Test Developer builds the white-box test client and test projects
 under a TA-approved plan. Never generate test assets from the production assignment. Verify exact design inputs and expected
