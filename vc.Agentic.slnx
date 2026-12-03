@@ -494,6 +494,13 @@
   <Folder Name="/.agents/skills/handoff/">
     <File Path=".agents/skills/handoff/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/harness-qualification/">
+    <File Path=".agents/skills/harness-qualification/SKILL.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/harness-qualification/scripts/">
+    <File Path=".agents/skills/harness-qualification/scripts/qualify.py" />
+    <File Path=".agents/skills/harness-qualification/scripts/recovery.py" />
+  </Folder>
   <Folder Name="/.agents/skills/implement/">
     <File Path=".agents/skills/implement/SKILL.md" />
   </Folder>
@@ -1399,6 +1406,8 @@
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/test_agent_entry.py" />
+    <File Path="tests/test_harness_qualification.py" />
+    <File Path="tests/test_harness_recovery.py" />
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />

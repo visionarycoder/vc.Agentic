@@ -10,14 +10,14 @@ updated: "2026-12-03"
 
 # Skill catalog
 
-The library contains **210 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
+The library contains **211 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
 
 | Collection | Skills |
 | --- | --- |
 | Recommended development core | 15 |
 | Volatility-based decomposition architecture | 29 |
 | Data analysis and visualization | 4 |
-| Additional workflows, integrations, and specialist utilities | 162 |
+| Additional workflows, integrations, and specialist utilities | 163 |
 
 | Skill | Collection | Purpose |
 | --- | --- | --- |
@@ -95,6 +95,7 @@ The library contains **210 skills**. All entrypoints are under `skills/<name>/SK
 | [grammar-of-graphics-and-declarative-visualization](skills/grammar-of-graphics-and-declarative-visualization/SKILL.md) | optional | Build data visualizations with declarative grammars. Use when the user needs Vega-Lite, Vega, Observable Plot, or grammar-of-graphics reasoning, especially for tabular charts that do not require be... |
 | [grilling](skills/grilling/SKILL.md) | optional | Stress-test a plan or design through focused interview rounds, with optional ADR and glossary drafts when requested. |
 | [handoff](skills/handoff/SKILL.md) | optional | Compact the current conversation into a handoff document for another agent to pick up. |
+| [harness-qualification](skills/harness-qualification/SKILL.md) | optional | Prepare and reconcile evidence from the adopted Governance onboarding exercises before a suite enables governed development or changes its harness. |
 | [implement](skills/implement/SKILL.md) | optional | Implement a piece of work based on a spec or set of tickets. |
 | [improve-skill](skills/improve-skill/SKILL.md) | optional | Turn plugin-eval findings into a concrete rewrite brief for a Codex skill. Use when the user already evaluated a skill and now wants Codex to improve it, especially after asking what to fix first. |
 | [incident-response](skills/incident-response/SKILL.md) | optional | Detect, stabilize, diagnose, and learn from production incidents with severity, rollback-first mitigation, and follow-up work items. |

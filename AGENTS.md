@@ -14,10 +14,15 @@ updated: "2026-12-03"
 
 vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name>/SKILL.md`), task templates, and illustrative component samples. It is not an application, a production framework, or an agent runtime. Skills guide work; they do not grant authority.
 
+- For governed suite work, read [the assignment rules](#working-on-a-governed-assignment). For Governance 2.10.0 and later, confirm current [harness qualification](.agents/skills/harness-qualification/SKILL.md) before normal delivery.
 - To do a task using the library: read `.agents/skills/skill-discovery-guide/SKILL.md` when the right skill is unclear, then `.agents/skills/skill-selection/SKILL.md` to pick the smallest relevant set. Browse `.agents/README.md` or `.agents/inventory.csv` for the full catalog. Read only the skills the task needs.
 - To change the library itself: follow the maintenance rules below and `tools/README.md`.
 
 ## Working on a governed assignment
+
+Under Governance 2.10.0 or later, use the suite's adopted runtime contract. Until qualification succeeds, perform only authorized isolated qualification or remediation work. Use the current suite assignment, execution identity and PM generation at every effect, including queued actions. All workers must use the same suite records for grants, writer ownership and revocations, whether they run under one harness, share a host or span platforms. A prompt, process name or role label cannot grant access. Block unmediated actions and preserve independent evidence.
+
+The TA defines the qualification exercises. Independent Test Developers implement them. The TA accepts evidence, the Governance Auditor confirms observations, and the PM records readiness. Neither an agent's report nor the local checker alone authorizes delivery. Requalify after relevant changes.
 
 For suites adopting Governance 2.9.0 or later, resolve the current [ownership registry](https://github.com/visionarycoder/vc.Governance/blob/48e1524cd3d00e098009e523972484b561f24868/docs/software-delivery-governance/authority/ownership.md) and active PM assignment before acting. Refer missing or disputed owners to the CEO. Use PO business priorities for PM sequencing. The SA submits System Design for independent EA or CEO approval. Confirm the exact approved revision before downstream work.
 

@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.1.0"
-updated: "2026-11-24"
+version: "1.2.0"
+updated: "2026-12-03"
 ---
 
 # VERSION
 
-1.1.0
+1.2.0
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,5 +26,6 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.2.0 | 2026-12-03 | Added harness qualification, recovery policy checks and evidence review for governed suites. |
 | 1.1.0 | 2026-11-24 | Removed technology-specific and creative-production skills (225 to 208 skills), removed empty collections, normalized line endings to LF, and repaired stale cross-references. |
 | 1.0.0 | 2026-11-24 | Technology-neutral library of 225 skills after novelty audits and removal of licensed, vendor, bio, trading, and technology-specific skills; added `vc.Agentic.slnx`, session-start hooks for Codex and Claude Code, and entry files for Copilot, Gemini, and Cursor. |
