@@ -19,7 +19,7 @@ if ([IO.File]::Exists($path)) {
 if (![IO.File]::Exists($docs) -and !$TargetFramework) {
     throw 'Supply the EA-approved -TargetFramework to create docs/docs.csproj.'
 }
-$defaultDirs = $template.SelectNodes('/Solution/Folder') | ForEach-Object { Join-Path $root $_.GetAttribute('Name').Trim('/') }
+$defaultDirs = $template.SelectNodes('/Solution/Folder') | ForEach-Object { $_.GetAttribute('Name').Trim('/') }
 $changed = $false
 $remove = @()
 foreach ($item in $template.SelectNodes('/Solution/Folder')) {
@@ -52,7 +52,7 @@ foreach ($item in $template.SelectNodes('/Solution/Folder')) {
         }
     }
     $entry = $folder.SelectSingleNode("File[@Path='$relative/.gitkeep']")
-    $content = Get-ChildItem -LiteralPath $dir -Force | Where-Object { $_.Name -ne '.gitkeep' -and (!$_.PSIsContainer -or $_.FullName -notin $defaultDirs) }
+    $content = Get-ChildItem -LiteralPath $dir -Force | Where-Object { $_.Name -ne '.gitkeep' -and (!$_.PSIsContainer -or "$relative/$($_.Name)" -notin $defaultDirs) }
     if ($content) {
         if ([IO.File]::Exists($marker) -and (Get-Item -Force -LiteralPath $marker).Length -ne 0) { continue }
         if ($entry) {
