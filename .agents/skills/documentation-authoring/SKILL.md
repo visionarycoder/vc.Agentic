@@ -7,19 +7,19 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-02"
   collection: "optional"
 ---
 
 # Documentation Authoring
 
-Agent composes documentation content and Azure DevOps text. Any authoring agent loads this skill to write its own repository Markdown, diagrams, and ADRs directly. `scribe` loads this skill to write Azure DevOps text. Requesting agents load it to prepare a `scribe` request.
+Agents draft documentation and prepare record updates for the application suite’s Scribe. The owner authorizes the content. The suite-hosted Scribe applies updates to governed Markdown, including `status.md`, `fixes.md`, `surface.md`, and ADRs. Use the suite’s established handoff for Azure DevOps text.
 
 ## When to Use
 
 | Condition | Use |
 |---|---|
-| Agent writes its own document, ADR, or diagram under `docs/**` | Use this skill |
+| Agent drafts a document, ADR, or diagram for its suite | Use this skill |
 | Agent prepares a request for `scribe` | Use this skill |
 | `scribe` writes a work item, comment, wiki page, or message-board entry | Use this skill |
 | Agent reviews a request before submitting | Use this skill |
@@ -35,13 +35,13 @@ Agent composes documentation content and Azure DevOps text. Any authoring agent 
 
 ## Request Rules
 
-The `scribe` request format lives in `.agents/agent-team.instructions.md`. This skill adds the content rules for requests and for documents the agent writes directly.
+Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md) at the revision adopted by the suite. Supply the request ID, target, expected revision, work item, author, owner authorization, and proposed edit. Use the returned receipt to confirm the resulting revision. Reconcile stale requests with the owner.
 
 | Rule | Test | Pass criteria |
 |---|---|---|
 | Requester owns meaning | Compare `intent` with `content`. | Content states the decision, finding, or plan in the requester's words. |
 | One purpose per document | Count the questions the document answers. | The document answers one question. |
-| Target stays inside `docs/**` | Read `target`. | Path starts with `docs/`. |
+| Target resolves within the suite | Check the artifact address and target path. | The target is the authorized suite record. |
 | Code is a sample | Look for code in `content`. | Code appears only inside a fenced block in a document. |
 | No secrets | Search `content` for keys, tokens, and connection strings. | Zero matches. |
 | Work item linked | Read `workitem_link`. | Value is present for every design, review, and test-plan document. |
