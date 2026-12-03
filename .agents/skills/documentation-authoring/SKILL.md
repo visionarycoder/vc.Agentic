@@ -13,7 +13,7 @@ metadata:
 
 # Documentation Authoring
 
-Agents draft documentation and prepare record updates for the application suite’s Scribe. The owner authorizes the content. The suite-hosted Scribe writes every Markdown file in the suite, including `status.md`, `fixes.md`, `surface.md`, and ADRs. Use the suite’s established handoff for Azure DevOps text.
+Agents draft documentation and prepare record updates for the application suite’s Scribe. The owner or its explicitly CEO-authorized delegate authorizes the content. The suite-hosted Scribe writes every Markdown file in the suite, including `status.md`, `fixes.md`, `surface.md`, and ADRs. Use the suite’s established handoff for Azure DevOps text.
 
 ## When to Use
 
@@ -35,7 +35,7 @@ Agents draft documentation and prepare record updates for the application suite�
 
 ## Request Rules
 
-Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md) at the revision adopted by the suite. Supply the request ID, target, expected revision, work item, author, owner authorization, and proposed edit. Use the returned receipt to confirm the resulting revision. Reconcile stale requests with the owner.
+Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md) at the revision adopted by the suite. Supply the request ID, target, expected revision, work item, author, actual authorizer and authorization reference, and proposed edit. Use the returned receipt to confirm the resulting revision. Reconcile stale requests with the owner.
 
 | Rule | Test | Pass criteria |
 |---|---|---|
