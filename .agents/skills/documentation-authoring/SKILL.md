@@ -13,7 +13,7 @@ metadata:
 
 # Documentation Authoring
 
-Agents draft documentation and prepare record updates for the application suite’s Scribe. The owner authorizes the content. The suite-hosted Scribe applies updates to governed Markdown, including `status.md`, `fixes.md`, `surface.md`, and ADRs. Use the suite’s established handoff for Azure DevOps text.
+Agents draft documentation and prepare record updates for the application suite’s Scribe. The owner authorizes the content. The suite-hosted Scribe writes every Markdown file in the suite, including `status.md`, `fixes.md`, `surface.md`, and ADRs. Use the suite’s established handoff for Azure DevOps text.
 
 ## When to Use
 
