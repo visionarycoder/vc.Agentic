@@ -197,7 +197,7 @@ class Library:
 
     def solution_text(self):
         groups = {}
-        for path in sorted(self.root.rglob('*')):
+        for path in self.root.rglob('*'):
             relative = path.relative_to(self.root)
             if (not path.is_file() or '.git' in relative.parts or '__pycache__' in relative.parts
                     or (relative.parts[0] == 'samples' and {'bin', 'obj'}.intersection(relative.parts[:-1]))
@@ -210,7 +210,8 @@ class Library:
             if folder != '.':
                 lines.append(f'  <Folder Name={quoteattr("/" + folder + "/")}>')
                 indent = '    '
-            lines.extend(f'{indent}<File Path={quoteattr(file)} />' for file in groups[folder])
+            # Sort serialized paths identically on Windows and POSIX hosts.
+            lines.extend(f'{indent}<File Path={quoteattr(file)} />' for file in sorted(groups[folder]))
             if folder != '.':
                 lines.append('  </Folder>')
         lines.append('</Solution>')

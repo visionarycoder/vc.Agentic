@@ -18,6 +18,11 @@ class SkillMaintenanceTests(unittest.TestCase):
         self.library.new(name, 'Perform a bounded example task.', collection, apply=True)
         return self.library.skills / name / 'SKILL.md'
 
+    def test_solution_orders_mixed_case_names_by_serialized_path(self):
+        (self.root / 'tools/alpha.py').touch()
+        solution = self.library.solution_text()
+        self.assertLess(solution.index('tools/README.md'), solution.index('tools/alpha.py'))
+
     def test_sample_build_products_do_not_change_the_solution(self):
         sample = self.root / 'samples' / 'example'
         sample.mkdir(parents=True)

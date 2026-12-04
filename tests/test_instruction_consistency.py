@@ -26,7 +26,9 @@ class InstructionTests(unittest.TestCase):
             r"|test-architect` builds|materialization in caller|caller materializes|Return `IQueryable"
             r"|Manager-to-Manager calls are queued or async|Stateless where the design allows"
             r"|DevOps provisions|vc\.Governance/blob/(?:main|vc-governance-backup)/", re.I)
-        for path in [ROOT / "AGENTS.md", *SKILLS.rglob("*.md"), *(ROOT / "templates").rglob("*.md")]:
+        entrypoints = [ROOT / name for name in ("AGENTS.md", "README.md", "CLAUDE.md",
+                       "GEMINI.md", ".github/copilot-instructions.md", "samples/delivery/README.md")]
+        for path in [*entrypoints, *SKILLS.rglob("*.md"), *(ROOT / "templates").rglob("*.md")]:
             with self.subTest(path=path.relative_to(ROOT)):
                 found = conflicts.search(path.read_text(encoding="utf-8-sig"))
                 if found:
@@ -46,3 +48,7 @@ class InstructionTests(unittest.TestCase):
             for term in terms:
                 with self.subTest(skill=name, term=term):
                     self.assertIn(term, text)
+
+
+if __name__ == "__main__":
+    unittest.main()

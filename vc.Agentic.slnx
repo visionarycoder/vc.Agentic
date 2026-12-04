@@ -1434,6 +1434,7 @@
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/delivery_smoke.py" />
+    <File Path="tests/governance_links.py" />
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />

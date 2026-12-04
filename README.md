@@ -45,7 +45,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.4.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.5.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 
@@ -80,6 +80,8 @@ The component examples illustrate the requested ILoggerFactory constructor, sepa
 Original repository material uses the [MIT License](LICENSE). Imported skills and other third-party material retain their existing licenses and notices. The repository license does not replace those terms or establish permission for imported material whose original terms are unverified.
 
 ## Maintenance
+
+The [instruction consistency check](tools/README.md#instruction-consistency) must pass for every candidate before acceptance. It verifies local assignment rules and resolves Governance references before the Windows validation matrix runs.
 
 Every skill uses the [extended metadata profile](tools/README.md). Run `python tools/skills.py check` to validate the library and `python tools/skills.py refresh` after changes (it also regenerates the solution). The GitHub Actions validation workflow runs the frontmatter validator, repository check, and maintenance unit tests on pushes and pull requests across Python 3.10, 3.11, and 3.12.
 

@@ -10,6 +10,10 @@ updated: "2026-12-04"
 
 # Skill maintenance
 
+## Instruction consistency
+
+Run `python tests/test_instruction_consistency.py` for every change. Run `python tests/governance_links.py <Governance-checkout>` to check the target documents and headings against the adopted repository. CI uses the Governance commit pinned in [validate.yml](../.github/workflows/validate.yml). Update that pin deliberately when adopting new rules. Neither check requires building the sample adapter.
+
 Use Python 3.10 or later. These tools use the standard library and do not execute
 bundled skill helpers, contact cloud services, or change third-party license text.
 Run commands from the repository root, or supply `--root` before the subcommand.
