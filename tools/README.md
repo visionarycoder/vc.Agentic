@@ -18,6 +18,30 @@ Use Python 3.10 or later. These tools use the standard library and do not execut
 bundled skill helpers, contact cloud services, or change third-party license text.
 Run commands from the repository root, or supply `--root` before the subcommand.
 
+## Portable records
+
+The [portable record checker](portable_records.py) is a reference implementation of the default shared directory format. Run it from an independently controlled environment against the protected candidate and previous trusted revision, not the worker's working tree.
+
+```text
+python tools/portable_records.py --repo <suite-checkout> --suite <suite-id> --revision <candidate-commit> --base <previous-protected-commit>
+```
+
+Capture stdout as UTF-8 bytes in an ignored local staging directory if a replay plan is needed; do not use a shell redirection that transcodes the bytes. A nonzero exit blocks acceptance. Omit the base only for reconstruction from an already authenticated revision, never to waive immutable-history checks. The suite owns the actual gate, permission checks, signing/provenance validation and artifact resolution. The checker cannot authenticate principals, verify external artifact bytes or establish a live runtime lease.
+
+For the reference format, commit only these paths. JSON objects use UTF-8 without BOM, LF and a terminal LF. SHA-256 hashes the exact committed blob bytes, not parsed or reserialized JSON. The publisher must preserve those bytes. Add `/.agentic/local/` to the consuming repository's root `.gitignore`. The checker rejects any tracked runtime files, links or unsupported file types within the root regardless of ignore rules. Apply the approved security classification before publishing any content. The following file shapes are a reference design, not an extension of Governance's normative schema:
+
+| Path (relative to `.agentic/shared/`) | Required fields in addition to `schemaVersion: 1` and `suiteId` |
+| --- | --- |
+| configuration.json | None (suite identity only) |
+| agents/sa/manifest.json | address, role, authorityRef, status (registered or retired; not execution state) |
+| events/UUID.json | eventId, address, eventType, authorRef, authorizerRef, authorityRef, expectedRevision, sequence, previousDigest, resultingRevision, causalEventIds, correlationId, payload, artifactRefs |
+| proposals/UUID.json | proposalId, address, authorRef, expectedRevision, proposalType, payload, artifactRefs |
+| checkpoints/UUID.json | checkpointId, heads, artifactRefs |
+
+Identifiers are canonical nonzero lowercase UUIDs. Addresses use the Governance portable slug convention; the `agent/sa` manifest maps to `agents/sa/manifest.json`. Registration requires an authorized grant independently of this file. A complete portable payload is a record snapshot, not a command. The reference stream starts at expected revision 0 and advances sequence and revision together. Its first previousDigest is null; subsequent values are the exact predecessor blob's lowercase hexadecimal SHA-256. Each causalEventIds entry is an accepted event identifier. correlationId is null or a nonempty reference. A proposalType is proposal or disposition; a disposition payload refers to the original proposalId, decision, authorizerRef and authorityRef. Stale and competing proposals remain separate and do not become accepted events by merging Git branches. Each checkpoint head has address, eventId, sequence and sha256; artifactRefs entries have address, revision and sha256. All referenced artifacts and approvals still require independent verification.
+
+The checker validates suite identity, canonical paths, immutable accepted history against the previous protected commit, unique identifiers, per-stream continuity, cross-stream causal order and checkpoint heads. It outputs a deterministic replay plan bound to the resolved candidate and base, including exact event bytes and hashes in causal order. On reconstruction, use the plan only after validating the current approved suite baseline and every external artifact and authority reference. Reconcile unpublished state and uncertain effects; never restore an activation from the plan. The [delivery sample](../samples/delivery/README.md) demonstrates reconstruction of an isolated Ifx SQLite projection.
+
 ## Validate
 
 ```text

@@ -113,7 +113,10 @@ with tempfile.TemporaryDirectory() as folder:
     run("confirm", db, "bootstrap/discovery", reject="out-of-order")
     pending = json.loads(run("next", db))
     check(pending["RequestId"] == "bootstrap")
-    run("confirm", db, pending["RequestId"])
+    run("confirm-at", db, pending["RequestId"], "protected-revision", pending["Sha256"])
+    check(json.loads(run("publication-revision", db, pending["RequestId"])) == "protected-revision")
+    run("confirm-at", db, pending["RequestId"], "another-revision", pending["Sha256"], reject="conflicts")
+    check(json.loads(run("history", db, "suite"))[0] == pending)
     check(json.loads(run("next", db))["RequestId"] == "bootstrap/ontology")
     # Competing writer exercise in the disposable store. Production uses one Scribe.
     attempts = []
