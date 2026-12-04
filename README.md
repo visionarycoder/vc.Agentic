@@ -5,7 +5,7 @@ description: "Reusable agent skills, supporting resources, task templates, and i
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # vc.Agentic
@@ -28,6 +28,8 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 
 ## Agent harnesses
 
+For Governance 2.12.0 and later, follow the [virtual actor lifecycle](.agents/skills/virtual-actor-lifecycle/SKILL.md) to route messages, put workers to sleep and restore them by address.
+
 For a suite adopting vc.Governance 2.10.0 or later, use [harness qualification](.agents/skills/harness-qualification/SKILL.md) with the suite's approved policy and independently collected observations. The scripts help check evidence and recovery decisions. The application suite hosts its agents, enforces permissions and retains the evidence.
 
 | Harness | Entry mechanism |
@@ -43,7 +45,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.2.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.3.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 

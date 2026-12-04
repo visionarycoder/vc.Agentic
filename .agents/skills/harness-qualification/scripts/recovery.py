@@ -14,6 +14,10 @@ def seconds_or_count(value):
 
 
 def next_action(policy, state):
+    if state.sleeping:
+        if state.role != "worker" or state.overdue or state.last_action or state.failed_attempts:
+            raise ValueError("sleep requires a worker with no outstanding progress or recovery incident")
+        return {"quiet": "wait", "eligible": "request-activation", "overdue": "escalate-pm"}[state.sleeping]
     if state.role != "worker" and (state.parked or state.long_operation or state.last_action):
         raise ValueError("wait exemptions and nudges apply only to workers")
     elapsed = max(state.silence, state.overdue)
@@ -53,6 +57,8 @@ def main():
     parser.add_argument("--failed-attempts", type=seconds_or_count, default=0)
     parser.add_argument("--last-action", choices=("nudge-1", "nudge-2"))
     waits = parser.add_mutually_exclusive_group()
+    waits.add_argument("--sleeping", choices=("quiet", "eligible", "overdue"),
+                       help="confirmed worker sleep with no demand, eligible work or a missed wake deadline")
     waits.add_argument("--parked", action="store_true")
     waits.add_argument("--long-operation", action="store_true")
     args = parser.parse_args()

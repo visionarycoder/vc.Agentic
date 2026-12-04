@@ -5,7 +5,7 @@ description: "Maintain reusable skills within repository ownership and task auth
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Agent instructions
@@ -19,6 +19,8 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 - To change the library itself: follow the maintenance rules below and `tools/README.md`.
 
 ## Working on a governed assignment
+
+For Governance 2.12.0 and later, apply the [virtual actor lifecycle](.agents/skills/virtual-actor-lifecycle/SKILL.md). Route by suite and canonical address. Verify the current activation before acting. Sleep after durable handoff when no work is ready. Keep monitoring and wake checks outside the worker session.
 
 For Governance 2.11.0 and later, apply the suite's adopted minimum implementation workflow ([2.11.0 reference](https://github.com/visionarycoder/vc.Governance/blob/2a359839d77b51e38364fc02069ec4313c4cd7b9/docs/software-delivery-governance/workflows/implementation.md)) to production, tests, infrastructure and generated code. Verify the increment's Surface Area review. Before writes, record inspected sources, reuse choices, gaps, minimum new behavior and removal opportunities in the plan for the responsible architect. Recheck current sources on resumption and obtain reapproval for affected plans when inputs change. Never optimize for line counts.
 
