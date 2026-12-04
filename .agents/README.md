@@ -5,19 +5,19 @@ description: "Locate agent-neutral skills by capability and collection."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Skill catalog
 
-The library contains **211 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
+The library contains **212 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
 
 | Collection | Skills |
 | --- | --- |
 | Recommended development core | 15 |
 | Volatility-based decomposition architecture | 29 |
 | Data analysis and visualization | 4 |
-| Additional workflows, integrations, and specialist utilities | 163 |
+| Additional workflows, integrations, and specialist utilities | 164 |
 
 | Skill | Collection | Purpose |
 | --- | --- | --- |
@@ -215,6 +215,7 @@ The library contains **211 skills**. All entrypoints are under `skills/<name>/SK
 | [verify-fix](skills/verify-fix/SKILL.md) | optional | Use only when the user explicitly requests verification that a security fix remediates a reported vulnerability. Do not invoke automatically while implementing fixes, reviewing ordinary code change... |
 | [verify-test-baseline](skills/verify-test-baseline/SKILL.md) | optional | Generate and run post-migration tests from the frozen baseline specification. |
 | [viewmodel-lifecycle](skills/viewmodel-lifecycle/SKILL.md) | optional | Manage initialization, navigation state, cleanup, and memory-safety boundaries when agent implements or reviews presentation-model lifecycles in UI applications. |
+| [virtual-actor-lifecycle](skills/virtual-actor-lifecycle/SKILL.md) | optional | Manage sleep, wake, dispatch and recovery by stable agent address in a suite adopting the Governance virtual actor model. |
 | [visualization-strategy-and-critique](skills/visualization-strategy-and-critique/SKILL.md) | optional | Choose, lay out, critique, and explain data visualizations. Use when the user asks what visualization fits a dataset or goal, how a chart, dashboard, operational workspace, UML-like diagram, or sof... |
 | [visualize-data](skills/visualize-data/SKILL.md) | data | Design, build, revise, or QA quantitative charts and figures. Use when an analytical answer needs visual judgment, whether for an inline answer, report, dashboard, notebook, or artifact. |
 | [wait-what](skills/wait-what/SKILL.md) | optional | Stop. That last message did not land — re-pitch it. |

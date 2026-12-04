@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
@@ -26,7 +26,7 @@ python scripts/qualify.py prepare --governance <checkout> --baseline <trusted.js
 python scripts/qualify.py check --governance <checkout> --baseline <trusted.json> --report <report.json> --receipts <protected-export>
 ```
 
-Both commands use the checkout's `templates/agent-context/recovery-policy.json` by default. Supply the same `--policy <approved.json>` to both for an approved replacement. The checker reads the numbered exercise table from `docs/ONBOARDING.md` starting at Q01. It requires every listed case. Governance 2.10.0 contains 25 cases and 2.11.0 contains 32. Verify the trusted onboarding digest before use. Include the new plan, scan, IFX rollout, debt, Scribe, contract publication and applicable substitute checks when qualifying 2.11.0. Preserve the checkout's exact bytes throughout the run.
+Both commands use the checkout's `templates/agent-context/recovery-policy.json` by default. Supply the same `--policy <approved.json>` to both for an approved replacement. The checker reads the numbered exercise table from `docs/ONBOARDING.md` starting at Q01. It requires every listed case. Governance 2.10.0 contains 25 cases and 2.11.0 contains 32. Governance 2.12.0 contains 40. For Q33 through Q40 capture suite identity, canonical address, activation history, mailbox receipts, capacity, deadlines and rejected operations across sleep and restart. Verify the trusted onboarding digest before use. Include the new plan, scan, IFX rollout, debt, Scribe, contract publication and applicable substitute checks when qualifying 2.11.0. Preserve the checkout's exact bytes throughout the run.
 
 ## Evidence contract
 
@@ -49,11 +49,15 @@ python scripts/recovery.py --policy <approved.json> --role pm --silence 0 --over
 
 With the defaults, these produce `nudge-2` and `request-pm-recovery`. Supply whole seconds since the last heartbeat or activation and since the missed progress deadline. Set overdue to zero if nothing is due. Use `--parked` only during a verified worker dependency wait and `--long-operation` only before the registered next check. A long operation still needs a heartbeat.
 
+For [virtual actors](../virtual-actor-lifecycle/SKILL.md) supply `--sleeping quiet` only after verifying the worker handed off durably and no work is eligible. Use `--sleeping eligible` for ready demand and `--sleeping overdue` at the activation deadline. These modes ignore heartbeat age, so `--silence 0` suffices. The separate `--overdue` flag measures missed progress on dispatched work. Sleep cannot hide a progress lapse, open incident, failed wake or missing monitor. Report failed wakes directly to the PM.
+
 Read the latest nudge and failed attempt count for the incident from durable records. Never infer zero attempts after a restart. If time, authority or state is uncertain, suspend the action. Reconcile pending attempts before evaluating another. Persist and deduplicate each decision by incident, action and attempt under the current generation.
 
 | Result | Responsible action |
 | --- | --- |
 | `wait` | Continue observation. Check for dependency resolution. |
+| `request-activation` | Harness checks eligibility and requests a single activation under PM authority. |
+| `escalate-pm` | PM investigates the missed activation and applies bounded worker recovery. |
 | `nudge-1`, `nudge-2`, `recover-worker` | PM applies the authorized worker procedure. |
 | `request-pm-recovery` | Auditor alerts the CEO and requests supervisor recovery. |
 | `request-auditor-recovery` | Supervisor alerts the CEO and applies its mandate. |

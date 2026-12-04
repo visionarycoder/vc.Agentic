@@ -1285,6 +1285,9 @@
   <Folder Name="/.agents/skills/viewmodel-lifecycle/">
     <File Path=".agents/skills/viewmodel-lifecycle/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/virtual-actor-lifecycle/">
+    <File Path=".agents/skills/virtual-actor-lifecycle/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/visualization-strategy-and-critique/">
     <File Path=".agents/skills/visualization-strategy-and-critique/SKILL.md" />
   </Folder>
