@@ -18,6 +18,12 @@ jobs:
         with:
           persist-credentials: false
           path: vc.Agentic
+      - name: Validate C# namespaces and filenames
+        shell: pwsh
+        working-directory: vc.Agentic
+        run: |
+          ./tools/Test-CSharpLayout.ps1
+          ./tools/Test-CSharpLayoutFixtures.ps1
       - name: Check assignment and skill rules
         run: python3 vc.Agentic/tests/test_instruction_consistency.py
       - name: Check out adopted Governance rules
