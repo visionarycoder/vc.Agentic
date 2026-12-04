@@ -1,19 +1,19 @@
 ---
 name: "plan-ui-change"
-description: "When asked to build a complex UI feature, **plan the component decomposition first, then immediately implement it**. A single monolithic page component is almost never the right answer — break the UI into focused, composable components."
+description: "Plan Blazor client components from PO journeys and Manager contracts and hand off an approved design to the Client Developer."
 metadata:
   metadata-version: "1.0.0"
   title: "Plan a Blazor UI Change"
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Plan a Blazor UI Change
 
-When asked to build a complex UI feature, **plan the component decomposition first, then immediately implement it**. A single monolithic page component is almost never the right answer — break the UI into focused, composable components.
+The Client AA maps approved PO journeys and accessibility criteria to components, state lifetimes, navigation, validation feedback, loading, empty, cancellation, error and retry states. Resolve [specialist assignments](../specialist-assignments/SKILL.md) before dispatch.
 
 ## Planning Workflow
 
@@ -94,7 +94,7 @@ If a component will be used in more than one page, place it in a `Shared/` or `C
 Build bottom-up — leaf components first, then parents that compose them:
 
 1. **Models/DTOs** — define the data shapes
-2. **Services** — data access, business logic (interface + implementation)
+2. **Manager integration** — consume approved Manager contracts only. Keep data access and business decisions in their governed components.
 3. **Leaf components** — components with no children (InventoryRow, StockSummaryBar)
 4. **Container components** — components that compose leaves (InventoryTable, InventoryFilters)
 5. **Page component** — wires everything together, registers routes
@@ -104,7 +104,7 @@ Each component should be independently compilable. Never reference a component t
 
 ## Output Format
 
-Present the plan briefly, then **immediately proceed to implement** — never stop at just the plan or ask for confirmation before writing code. The plan is a thinking tool, not a deliverable.
+Submit the Client AA design for SA conformance review. The Client Developer obtains Client AA approval of the implementation plan before writing code.
 
 ```markdown
 ## Component Plan: [Feature Name]
@@ -126,7 +126,7 @@ Present the plan briefly, then **immediately proceed to implement** — never st
 ...
 ```
 
-After outputting the plan, **immediately begin implementing** the components in the order listed. Do not wait for approval or ask "shall I proceed?" — the plan is a guide for you to follow, not a proposal for the user to approve.
+Implement in the listed order under the approved assignment. Return the build and journey mapping for [independent verification](../ui-acceptance-testing/SKILL.md).
 
 ## Anti-Patterns to Avoid
 
@@ -141,7 +141,7 @@ After outputting the plan, **immediately begin implementing** the components in 
 
 ## Guidelines
 
-- **Plan briefly, then implement.** Write a concise component table and data flow map, then immediately create the `.razor` files — never stop at just the plan.
+- **Preserve the approved scope.** Route new behavior to the PO and design changes to the Client AA.
 - **Prefer many small components over one large one.** A component with a single clear purpose is easier to understand, test, and reuse.
 - **State ownership is the first decision.** Before writing fetch logic, decide which component owns the data.
 - **Build bottom-up.** Create leaf components first so parent components can reference them immediately.

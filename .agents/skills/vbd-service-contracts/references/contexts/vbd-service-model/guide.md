@@ -5,20 +5,20 @@ description: "Preserve scoped source guidance for vbd-service-contracts."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # VBD Service Model
 
 Use this skill to build VBD components around a shared System.ServiceModel-style boundary instead of repeating local wiring, metadata, and validation conventions.
 
-Use this skill first for manager, engine, and access vault work; treat it as the default starting point, not an add-on.
+Apply this profile only when the approved component design selects ServiceModel.
 
 This skill defines the architectural boundary shape. It does not require a network hop, and it does not require CoreWCF unless you are actually hosting ServiceModel contracts over CoreWCF.
 
 Pair with SOLID principles for responsibility and dependency-shape refactors, and [../dry-principles/SKILL.md](../../../../dry-principles/SKILL.md) for repeated-code cleanup after the boundary shape is set.
 
-Read [references/service-model-vbd.md](../../service-model-vbd.md) when you need the component checklist or the vault-specific mapping rules. Use [../vbd-rules/references/service-model-default-path.md](../../../../vbd-rules/references/service-model-default-path.md) for the default sequencing and shared shape.
+Read [references/service-model-vbd.md](../../service-model-vbd.md) when you need the component checklist or the vault-specific mapping rules. Use [../vbd-rules/references/service-model-default-path.md](../../../../vbd-rules/references/service-model-default-path.md) for the profile sequencing and shared shape.
 
 Pair this skill with:
 
@@ -46,7 +46,7 @@ Pair this skill with:
 - Keep transport-specific error models, including HTTP `ProblemDetails`, in adapters instead of universal contracts unless the contract is explicitly HTTP-native.
 - Prefer constructor-injected dependencies and deterministic composition.
 - Add validation for null, empty, whitespace, or unsupported configuration before generating code.
-- For generated implementations, keep `ILogger<T> logger` as the first constructor argument.
+- For generated implementations, keep `ILoggerFactory loggerFactory` as the first constructor argument.
 - For public async methods, keep `CancellationToken ct` as the trailing parameter when cancellation is supported.
 - Preserve the manager/engine/access separation:
   - manager = orchestration and policy flow

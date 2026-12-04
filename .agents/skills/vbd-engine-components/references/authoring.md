@@ -5,12 +5,12 @@ description: "Detailed patterns within the canonical component skill."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-02"
+updated: "2026-12-04"
 ---
 
 # VBD Engine Authoring
 
-Agent keeps Engines focused on business rules, deterministic transforms, and stateless design. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/project-design/service-implementation-handlers.md); this skill describes its execution in Engine work.
+Agent keeps Engines focused on business rules, deterministic transforms, and stateless design. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/the-method/project-design/service-implementation-handlers.md); this skill describes its execution in Engine work.
 
 ## Handler implementation
 

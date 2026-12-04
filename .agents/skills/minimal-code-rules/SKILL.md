@@ -7,13 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Minimal Code Rules
 
-Four rules, from Andrej Karpathy's observations on how coding agents go wrong. `developer` and `application-architect` follow them. `solution-architect` (critic mode) and `code-critic` enforce them.
+Four rules, from Andrej Karpathy's observations on how coding agents go wrong. `developer` and `application-architect` follow them. The designated reviewers check them under the approved review procedure.
 
 ## Rules
 

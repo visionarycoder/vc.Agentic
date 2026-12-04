@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
@@ -17,7 +17,7 @@ Use for criteria whose behavior must be observed through a web or desktop user i
 
 ## Inputs
 
-Read the assigned criterion IDs, approved scenarios, target revision and environment, test plan, client technology, and permitted test identities. Preserve the target repository's test layout and reporting conventions. Use its approved UI harness rather than selecting a new stack.
+Under Governance, independent Test Developers execute the TA-approved plan. Read the PO-owned journey revisions, assigned criterion IDs, approved scenarios, target revision and environment, test plan, client technology, and permitted test identities. Preserve the target repository's test layout and reporting conventions. Use its approved UI harness rather than selecting a new stack.
 
 ## Procedure
 
@@ -38,3 +38,5 @@ Use agent-browser automation (`../agent-browser-automation/SKILL.md`, external s
 ## Project and host prerequisites
 
 References labeled as consuming-project or host files are not bundled assets. Resolve them in the assigned project or connected host and verify them before a dependent step. If required context is absent, report it and limit the work to a supported draft. Optional external skills are not installed by this library; use an available authorized capability or identify the unmet prerequisite. Do not recreate owner-deleted skills.
+
+Bind observations to the client build, actual Manager revision, target and journey IDs. Submit technical evidence to the TA. Route user feedback and discrepancies to the PO for explicit UAT acceptance or rejection on that candidate. A passing UI run cannot supply the PO decision.

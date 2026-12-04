@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "vbd"
 ---
 
@@ -28,7 +28,7 @@ A local repository rule takes precedence when it requires a stricter immediate c
 
 ## Team relationship policy
 
-This matrix is team policy. It is not a verified complete Lowy standard.
+For governed work follow the adopted [closed call hierarchy](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/implementation-standards/architecture/architecture-and-vbd-boundaries.md#call-hierarchy-closed-list).
 
 | Caller | Allowed target | Rule |
 | --- | --- | --- |
@@ -39,9 +39,9 @@ This matrix is team policy. It is not a verified complete Lowy standard.
 | Resource Access | Resource | Keep mechanism and provider mapping in Access. |
 | Any component | Utility | Use Utility for crosscutting infrastructure only. |
 
-Review direct peer Manager chains and queued interactions separately.
+Reject direct Manager chains. Only the approved message bus may mediate a call to another Manager through its public contract.
 Do not treat asynchronous syntax as automatic mediation.
-Reject dependency cycles unless an explicit architecture exception owns the risk.
+Reject dependency cycles and direct lateral or upward calls. Escalate design conflicts to the SA.
 Inspect upward calls and callbacks by dependency effect. Do not use an unverified universal claim.
 
 ## Design packet procedure

@@ -7,11 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "core"
 ---
 
 # Skill selection
+
+For governed delivery apply the [assignment rules](../../../AGENTS.md#working-on-a-governed-assignment) first. Choose only steps authorized for the current actor. Route work belonging to another role through the PM.
 
 Use when the user asks which skill to use or when a task needs routing across multiple capabilities. Routine questions and simple edits do not require a skill ceremony.
 

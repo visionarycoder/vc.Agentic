@@ -1,34 +1,22 @@
 ---
 name: "release-management"
-description: "Promote builds through environments with readiness checks, release notes, rollback plans, human production approval, and post-release verification."
+description: "Coordinate governed release decisions, authorized deployment, rollback limits and independent verification."
 metadata:
   metadata-version: "1.0.0"
   title: "Release Management"
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Release Management
 
-`release-manager` applies this skill at Gate 6.
+Apply the adopted [release workflow](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/workflows/release.md). The PM coordinates decisions. The DevOps Architect owns operational readiness. The DevOps Developer executes only authorized actions.
 
-## Process
-
-| Step | Action | Pass criteria |
-|---|---|---|
-| 1. Scope | List the merged work items in the release. | Each item passed Gates 0 to 5. |
-| 2. Notes | Write release notes: changes, mapping or schema changes, known issues. | Every work item appears once. |
-| 3. Rollback | Write the rollback plan: previous version, data steps, owner. | A person other than the author can follow it. |
-| 4. Promote | Deploy to each environment in order and run smoke tests. | Each environment passes before the next. |
-| 5. Approve | Request production approval through `administrative-assistant`. | A human approved. |
-| 6. Verify | Observe health, errors, and latency for the window set by the non-functional requirements. | Values meet the targets. |
-| 7. Close out | Update the release work item. | The state matches the evidence. |
-
-## Rules
-
-- Release a database or schema change only with a tested rollback or forward-fix plan.
-- Treat a failed smoke test as a stop; roll back or fix before promotion.
-- Keep secrets out of release artifacts.
+1. Reconcile candidate digest, work items, target revision, operator, time window, prior verified recovery target and trigger limits. Route authorized release notes through the Scribe.
+2. Verify [specialist handoffs](../specialist-assignments/SKILL.md), migration rehearsal, PO journey decisions and the [integrated gate](../delivery-validation/SKILL.md). Confirm PO, SA, TA, EA, Security Architect and DevOps Architect decisions, independent LSI evidence and absence of audit holds. Apply any additional approvals required by the adopted policy before deployment.
+3. The PM dispatches the DevOps Developer for the bound target. Before each action recheck current generation, holds, artifact, environment and authorization. Record the deployment identity and observed results. Changes require fresh authorization.
+4. Stop on failure or an unknown result. Use [incident response](../incident-response/SKILL.md) within approved limits. Retain the original outcome.
+5. The DevOps Architect independently verifies health over the approved window. The PM routes the decision through the Scribe. Operators cannot accept their own execution.

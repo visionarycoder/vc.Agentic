@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "core"
 ---
 
@@ -38,4 +38,4 @@ Pair with [token-efficient-implementation](../token-efficient-implementation/SKI
 
 - Point out the duplicated concern and the tradeoff.
 - Make the smallest safe extraction or consolidation.
-- Add or update tests for the shared path and any affected edge cases.
+- Identify coverage for the shared path and affected edge cases. In governed suites route test changes to the TA and independent Test Developer.

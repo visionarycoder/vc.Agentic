@@ -13,7 +13,7 @@ metadata:
 
 # Virtual actor lifecycle
 
-Use the suite's adopted [agent identity and persistence contract](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/infrastructure/agent-identity-and-persistence.md) from Governance 2.12.0 or later. Verify [harness qualification](../harness-qualification/SKILL.md) for the current configuration. Use the application suite's directory, queues, evidence and dispatch controls. This procedure grants no authority.
+Use the suite's adopted [agent identity and persistence contract](https://github.com/visionarycoder/vc.Governance/blob/f1d11bd88fe6983b90975973d330f8317df67d4d/docs/software-delivery-governance/infrastructure/agent-identity-and-persistence.md) from Governance 2.12.0 or later. Verify [harness qualification](../harness-qualification/SKILL.md) for the current configuration. Use the application suite's directory, queues, evidence and dispatch controls. This procedure grants no authority.
 
 ## Route and wake
 

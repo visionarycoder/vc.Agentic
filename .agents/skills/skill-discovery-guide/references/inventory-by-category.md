@@ -2,8 +2,8 @@
 title: Skill Discovery Inventory by Category
 doc_type: reference
 status: active
-last_updated: 2026-09-07
-summary: Generated category inventory for all repository skills.
+last_updated: 2026-12-04
+summary: Topic inventory for all repository skills.
 tags:
   - skills
   - discovery
@@ -11,7 +11,7 @@ tags:
 ---
 # Skill Discovery Inventory by Category
 
-Generated from the current skill directories. Use [Skills Index`](../../../README.md)` for complete metadata.
+Use the [generated catalog](../../../README.md) for current descriptions. Maintain one topic assignment per skill and verify the category index with the maintenance tests.
 
 | Category | Count | Skills |
 |---|---:|---|
@@ -29,3 +29,4 @@ Generated from the current skill directories. Use [Skills Index`](../../../READM
 | Visualization & Reporting | 13 | `design-kpis`, `gantt-chart-visualization`, `geospatial-and-cartographic-visualization`, `grammar-of-graphics-and-declarative-visualization`, `kpi-reporting`, `reports-pdfs-and-slide-automation`, `scrollytelling-and-parallax-data-visualization`, `sprite-pipeline`, `statistical-and-uncertainty-visualization`, `testing-data-visualizations`, `uml-and-software-architecture-visualization`, `visualization-strategy-and-critique`, `visualize-data` |
 | Web API & ASP.NET Core | 2 | `configure-auth`, `create-data-context` |
 | Workflows & General Productivity | 56 | `analyzing-architecture`, `architecture-diagram`, `authoring-github-workflows`, `clarifying-scenarios`, `code-review`, `computer-use`, `conversation-intelligence`, `create-canvas`, `creating-implementation-plan`, `debug-live`, `dependency-map`, `dogfood`, `email-inbox-triage`, `executing-plans`, `feature-inventory`, `fetch-and-send-data`, `finding-discovery`, `finishing-a-development-branch`, `fix-finding`, `gather-business-context`, `grilling`, `implement`, `list-plans`, `loop-me`, `market-sizing`, `post-implementation-cleanup`, `prepare-task-handoff`, `product-business-analysis`, `project-recon`, `prototype`, `publish-artifact-to-sites`, `release-management`, `repo-reconciliation`, `reproducible-notebooks`, `resolving-merge-conflicts`, `runtime-validation`, `sample-feature-implementation`, `scaffold-exercises`, `setting-up-constitution`, `sharing-learnings`, `source-grounded-research`, `support-prerendering`, `systematic-debugging`, `technology-selection`, `todo-implementation`, `token-efficient-implementation`, `track-findings`, `triage`, `triage-finding`, `validation`, `verification-before-completion`, `viewmodel-lifecycle`, `wait-what`, `webapp-frontend-security`, `weekly-review-planning`, `zip-batch-analysis` |
+| Governed delivery | 10 | `delivery-validation`, `harness-qualification`, `integration-planning`, `project-closure`, `project-initialization`, `requirements-completeness`, `specialist-assignments`, `vbd-project-ontology`, `vbd-solution-initialization`, `virtual-actor-lifecycle` |

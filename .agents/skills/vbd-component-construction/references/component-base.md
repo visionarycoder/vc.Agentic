@@ -2,11 +2,11 @@
 title: Component Base
 doc_type: reference
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-04
 ---
 # Component Base
 
-The real Service implementation, Simulator, and Emulator inherit the shared Ifx component base. Managers, Engines, and Access components keep implementation handlers under their owning service project's `Internal/Handlers/` directory. Before authoring, inspect Surface Area and existing code for reusable handlers or helpers; internal entries aid discovery but do not grant cross-component access. Route cross-component reuse candidates to the suite-local IFX Application Architect through the governed workflow. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/project-design/service-implementation-handlers.md) for placement, DI creation, dispatch, component-specific responsibilities, and response semantics.
+The real Service implementation, Simulator, and Emulator inherit the shared Ifx component base. Managers, Engines, and Access components keep implementation handlers under their owning service project's `Internal/Handlers/` directory. Before authoring, inspect Surface Area and existing code for reusable handlers or helpers; internal entries aid discovery but do not grant cross-component access. Route cross-component reuse candidates to the suite-local IFX Application Architect through the governed workflow. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/the-method/project-design/service-implementation-handlers.md) for placement, DI creation, dispatch, component-specific responsibilities, and response semantics.
 
 Expected type:
 
@@ -25,7 +25,7 @@ public abstract class ComponentBase<T>(ILogger<T> componentLogger)
 Preferred placement:
 
 ```text
-Ifx.Components
+vc.Ifx.Component
 ```
 
 The `logger` member is intentionally a field named exactly `logger`. Do not convert it to a property and do not prefix it with an underscore.

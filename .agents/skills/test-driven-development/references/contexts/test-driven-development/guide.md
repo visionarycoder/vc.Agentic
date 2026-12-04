@@ -5,49 +5,16 @@ description: "Preserve scoped source guidance for test-driven-development."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # Test-Driven Development (TDD)
 
-## Overview
+## Scope and ownership
 
-Write the test first. Watch it fail. Write minimal code to pass.
+Apply the [parent skill](../../../SKILL.md) when test-first development is selected. In governed suites these steps span separate assignments. The independent Test Developer writes the regression test from the TA-approved baseline and confirms the expected failure. The production Developer runs that test, implements the approved behavior and refactors production code. Independent verification establishes the final outcome.
 
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
-
-**Violating the letter of the rules is violating the spirit of the rules.**
-
-## When to Use
-
-**Always:**
-- New features
-- Bug fixes
-- Refactoring
-- Behavior changes
-
-**Exceptions (ask the user first):**
-- Throwaway prototypes
-- Generated code
-- Configuration files
-
-Thinking "skip TDD just this once"? Stop. That's rationalization.
-
-## The Iron Law
-
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
-
-Write code before the test? Delete it. Start over.
-
-**No exceptions:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
-
-Implement fresh from tests. Period.
+If implementation already exists, preserve it. Verify the regression against an isolated prior revision when available, document any missing evidence and obtain the TA disposition. This procedure grants no authority to discard existing changes.
 
 ## Red-Green-Refactor Cycle
 
@@ -213,13 +180,7 @@ Manual testing is ad-hoc. You think you tested everything but:
 
 Automated tests are systematic. They run the same way every time.
 
-**"Deleting X hours of work is wasteful"**
-
-Sunk cost fallacy. The time is already gone. Your choice now:
-- Delete and rewrite with TDD (high confidence)
-- Keep it and add tests after (low confidence, likely bugs)
-
-The "waste" is keeping code you can't trust.
+Preserve existing work and obtain independent evidence for the required behavior.
 
 **"TDD is dogmatic, being pragmatic means adapting"**
 
@@ -246,31 +207,16 @@ Tests-after are biased by your implementation. You test what you built, not what
 | "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
 | "Already manually tested" | Ad-hoc ≠ systematic. No record, can't re-run. |
 | "Deleting X hours is wasteful" | Sunk cost fallacy. Keeping unverified code is technical debt. |
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
+| "Keep as reference, write tests first" | Derive expected results independently from approved behavior. |
 | "Need to explore first" | Fine. Throw away exploration, start with TDD. |
 | "Test hard = design unclear" | Listen to the test. Hard to test = hard to use. |
 | "TDD will slow me down" | TDD faster than debugging. Pragmatic = test-first. |
 | "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
 | "Existing code has no tests" | You're improving it. Add tests for the code you touch. |
 
-## Red Flags — STOP and Start Over
+## Incomplete evidence
 
-If you catch yourself doing any of these, delete the code and restart with TDD:
-
-- Code before test
-- Test after implementation
-- Test passes immediately on first run
-- Can't explain why test failed
-- Tests added "later"
-- Rationalizing "just this once"
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "Keep as reference" or "adapt existing code"
-- "Already spent X hours, deleting is wasteful"
-- "TDD is dogmatic, I'm being pragmatic"
-- "This is different because..."
-
-**All of these mean: Delete code. Start over with TDD.**
+Investigate unexpected passes, failures unrelated to the stated behavior and tests derived from implementation details. Reconcile the baseline with the TA before proceeding.
 
 ## Verification Checklist
 
@@ -285,7 +231,7 @@ Before marking work complete:
 - [ ] Tests use real code (mocks only if unavoidable)
 - [ ] Edge cases and errors covered
 
-Can't check all boxes? You skipped TDD. Start over.
+Document any missing evidence and route it to the responsible reviewer.
 
 ## When Stuck
 

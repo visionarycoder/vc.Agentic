@@ -5,7 +5,7 @@ description: "Illustrate Manager, Engine, and Access component initialization."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-03"
 ---
 
 # Component initialization samples
@@ -20,6 +20,6 @@ These examples instantiate the [initialization template](../../templates/compone
 
 Each class has an ILoggerFactory primary constructor, creates its concrete typed logger, and passes that logger to ComponentBase<T>. Interfaces are deliberately empty starting points.
 
-The files assume the existing Ifx.Component base class and Microsoft.Extensions.Logging references. They are not standalone projects and have not selected package versions, namespaces for a consuming application, contract operations, proxy generation, DI registration, or service hosting. Do not register these targets directly as caller-facing component contracts.
+The files assume the existing vc.Ifx.Component base class and Microsoft.Extensions.Logging references. They are not standalone projects and have not selected package versions, namespaces for a consuming application, contract operations, proxy generation, DI registration, or service hosting. Do not register these targets directly as caller-facing component contracts.
 
 The samples use separate files for each top-level type and explicit imports. No production framework implementation is copied here.

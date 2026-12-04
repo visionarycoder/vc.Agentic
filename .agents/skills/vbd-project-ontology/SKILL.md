@@ -7,17 +7,19 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-04"
   collection: "vbd"
 ---
 
 # VBD project ontology
 
-Use the suite's adopted [project ontology procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/ontology.md). Apply only the steps for the assigned role. The suite holds one authoritative document at `docs/business/ontology.md`.
+At launch register intake under the CEO grant. Dispatch substantive ontology work after readiness through the normal assignment lifecycle. A restart reuses the registered addresses.
+
+Use the suite's adopted [project ontology procedure](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/the-method/ontology.md). Apply only the steps for the assigned role. The suite holds one authoritative document at `docs/business/ontology.md`.
 
 ## PM work package
 
-At initialization create one PO assignment alongside requirements gathering. On restart look up the suite, artifact address and existing work before creating anything. Link CEO direction, user input, requirements and use cases at their source revisions. Include the current document revision or expected absence, scope, consumers and open questions.
+On restart look up the suite, artifact address and existing work before creating anything. Link CEO direction, user input, requirements and use cases at their source revisions. Include the current document revision or expected absence, scope, consumers and open questions.
 
 For later discoveries, link a matching open proposal or create a follow-up PO assignment. Capture the proposed wording, reason, evidence and affected consumers. The SA and other consumers can propose changes only. Continue unrelated work.
 

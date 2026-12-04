@@ -17,6 +17,8 @@ Use the suite's adopted vc.Governance checkout and a disposable environment. The
 
 ## Prepare
 
+Governance 2.13.0 adds Q41–Q44 for startup, requirements, integration and closure. Version 2.13.0 adds Q45–Q46 for competing writes, publication recovery, dependency invalidation and reassignment. Version 2.14.0 adds Q47–Q49 for schema grants, target drift and client acceptance. Run the full adopted table. Route approved evidence to [delivery validation](../delivery-validation/SKILL.md).
+
 Obtain the **current** run baseline directly from protected suite records. Reject a worker-selected baseline, a superseded run or a mismatch with the active harness, environment, policy or Governance checkout. Identify contributors by persistent identity across all harnesses and delegation paths. Use separate identities for the observer, TA and Governance Auditor.
 
 Run the [checker](scripts/qualify.py) from this skill directory with Python 3.10 or later. Use a new report path for each run.

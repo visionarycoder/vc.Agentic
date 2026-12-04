@@ -7,13 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Performance and Load Testing
 
-Load this skill when `chaos-tester` writes tests in `tests/performance/**`.
+Use under a separate PM assignment for an independent Test Developer with a TA-approved plan. Use the assigned test paths and environment.
 
 ## When to use
 

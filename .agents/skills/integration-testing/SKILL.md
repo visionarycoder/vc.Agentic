@@ -7,13 +7,15 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-24"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Integration Testing
 
-Load this skill when `integration-tester` writes tests in `tests/integration/**`.
+For governed acceptance use [integration planning](../integration-planning/SKILL.md). Exercise the approved client journey, environment reset and persistent migration or recovery criteria where applicable. Keep emulated-resource results separate from actual provider and consumer acceptance.
+
+Use under a separate PM assignment for an independent Test Developer with a TA-approved plan. Use the assigned test paths and environment.
 
 ## When to use
 

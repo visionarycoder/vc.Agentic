@@ -9,10 +9,10 @@
   <File Path="THIRD_PARTY_NOTICES.md" />
   <File Path="VERSION.md" />
   <Folder Name="/.agents/">
+    <File Path=".agents/README.md" />
     <File Path=".agents/collections.md" />
     <File Path=".agents/host-requirements.md" />
     <File Path=".agents/inventory.csv" />
-    <File Path=".agents/README.md" />
     <File Path=".agents/verification.md" />
   </Folder>
   <Folder Name="/.agents/shared/">
@@ -93,8 +93,8 @@
     <File Path=".agents/skills/clarifying-scenarios/templates/clarification.md" />
   </Folder>
   <Folder Name="/.agents/skills/code-review/">
-    <File Path=".agents/skills/code-review/code-reviewer.md" />
     <File Path=".agents/skills/code-review/SKILL.md" />
+    <File Path=".agents/skills/code-review/code-reviewer.md" />
   </Folder>
   <Folder Name="/.agents/skills/code-review/references/contexts/code-review/">
     <File Path=".agents/skills/code-review/references/contexts/code-review/guide.md" />
@@ -191,8 +191,8 @@
     <File Path=".agents/skills/create-skill-test/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/create-test-baseline/">
-    <File Path=".agents/skills/create-test-baseline/infra-decision-table-template.md" />
     <File Path=".agents/skills/create-test-baseline/SKILL.md" />
+    <File Path=".agents/skills/create-test-baseline/infra-decision-table-template.md" />
     <File Path=".agents/skills/create-test-baseline/test-cases-template.md" />
   </Folder>
   <Folder Name="/.agents/skills/creating-implementation-plan/">
@@ -254,6 +254,9 @@
   </Folder>
   <Folder Name="/.agents/skills/deep-security-scan/">
     <File Path=".agents/skills/deep-security-scan/SKILL.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/delivery-validation/">
+    <File Path=".agents/skills/delivery-validation/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/dependency-map/">
     <File Path=".agents/skills/dependency-map/SKILL.md" />
@@ -510,6 +513,9 @@
   <Folder Name="/.agents/skills/incident-response/">
     <File Path=".agents/skills/incident-response/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/integration-planning/">
+    <File Path=".agents/skills/integration-planning/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/integration-testing/">
     <File Path=".agents/skills/integration-testing/SKILL.md" />
   </Folder>
@@ -582,6 +588,9 @@
   <Folder Name="/.agents/skills/product-business-analysis/">
     <File Path=".agents/skills/product-business-analysis/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/project-closure/">
+    <File Path=".agents/skills/project-closure/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/project-decomposition/">
     <File Path=".agents/skills/project-decomposition/SKILL.md" />
   </Folder>
@@ -596,6 +605,9 @@
   </Folder>
   <Folder Name="/.agents/skills/project-decomposition/templates/">
     <File Path=".agents/skills/project-decomposition/templates/output-template.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/project-initialization/">
+    <File Path=".agents/skills/project-initialization/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/project-recon/">
     <File Path=".agents/skills/project-recon/SKILL.md" />
@@ -650,6 +662,9 @@
   </Folder>
   <Folder Name="/.agents/skills/reproducible-notebooks/">
     <File Path=".agents/skills/reproducible-notebooks/SKILL.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/requirements-completeness/">
+    <File Path=".agents/skills/requirements-completeness/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/resolving-merge-conflicts/">
     <File Path=".agents/skills/resolving-merge-conflicts/SKILL.md" />
@@ -726,11 +741,11 @@
     <File Path=".agents/skills/setting-up-constitution/templates/constitution-template.md" />
   </Folder>
   <Folder Name="/.agents/skills/setup-matt-pocock-skills/">
+    <File Path=".agents/skills/setup-matt-pocock-skills/SKILL.md" />
     <File Path=".agents/skills/setup-matt-pocock-skills/domain.md" />
     <File Path=".agents/skills/setup-matt-pocock-skills/issue-tracker-github.md" />
     <File Path=".agents/skills/setup-matt-pocock-skills/issue-tracker-gitlab.md" />
     <File Path=".agents/skills/setup-matt-pocock-skills/issue-tracker-local.md" />
-    <File Path=".agents/skills/setup-matt-pocock-skills/SKILL.md" />
     <File Path=".agents/skills/setup-matt-pocock-skills/triage-labels.md" />
   </Folder>
   <Folder Name="/.agents/skills/sharing-learnings/">
@@ -755,11 +770,11 @@
     <File Path=".agents/skills/skill-authoring/references/contexts/repository-skill-scaffolding/guide.md" />
   </Folder>
   <Folder Name="/.agents/skills/skill-behavior-testing/">
+    <File Path=".agents/skills/skill-behavior-testing/SKILL.md" />
     <File Path=".agents/skills/skill-behavior-testing/anthropic-best-practices.md" />
     <File Path=".agents/skills/skill-behavior-testing/graphviz-conventions.dot" />
     <File Path=".agents/skills/skill-behavior-testing/persuasion-principles.md" />
     <File Path=".agents/skills/skill-behavior-testing/render-graphs.js" />
-    <File Path=".agents/skills/skill-behavior-testing/SKILL.md" />
     <File Path=".agents/skills/skill-behavior-testing/testing-skills-with-subagents.md" />
   </Folder>
   <Folder Name="/.agents/skills/skill-behavior-testing/examples/">
@@ -830,6 +845,9 @@
   <Folder Name="/.agents/skills/source-grounded-research/">
     <File Path=".agents/skills/source-grounded-research/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/specialist-assignments/">
+    <File Path=".agents/skills/specialist-assignments/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/sprite-pipeline/">
     <File Path=".agents/skills/sprite-pipeline/SKILL.md" />
   </Folder>
@@ -843,9 +861,9 @@
     <File Path=".agents/skills/statistical-and-uncertainty-visualization/references/uncertainty-encodings.md" />
   </Folder>
   <Folder Name="/.agents/skills/subagent-driven-development/">
+    <File Path=".agents/skills/subagent-driven-development/SKILL.md" />
     <File Path=".agents/skills/subagent-driven-development/implementer-prompt.md" />
     <File Path=".agents/skills/subagent-driven-development/re-review-prompt.md" />
-    <File Path=".agents/skills/subagent-driven-development/SKILL.md" />
     <File Path=".agents/skills/subagent-driven-development/task-reviewer-prompt.md" />
   </Folder>
   <Folder Name="/.agents/skills/subagent-driven-development/scripts/">
@@ -863,13 +881,13 @@
     <File Path=".agents/skills/support-prerendering/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/systematic-debugging/">
+    <File Path=".agents/skills/systematic-debugging/CREATION-LOG.md" />
+    <File Path=".agents/skills/systematic-debugging/SKILL.md" />
     <File Path=".agents/skills/systematic-debugging/condition-based-waiting-example.ts" />
     <File Path=".agents/skills/systematic-debugging/condition-based-waiting.md" />
-    <File Path=".agents/skills/systematic-debugging/CREATION-LOG.md" />
     <File Path=".agents/skills/systematic-debugging/defense-in-depth.md" />
     <File Path=".agents/skills/systematic-debugging/find-polluter.sh" />
     <File Path=".agents/skills/systematic-debugging/root-cause-tracing.md" />
-    <File Path=".agents/skills/systematic-debugging/SKILL.md" />
     <File Path=".agents/skills/systematic-debugging/test-academic.md" />
     <File Path=".agents/skills/systematic-debugging/test-pressure-1.md" />
     <File Path=".agents/skills/systematic-debugging/test-pressure-2.md" />
@@ -1345,8 +1363,8 @@
     <File Path=".agents/skills/writing-fragments/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/writing-plans/">
-    <File Path=".agents/skills/writing-plans/plan-document-reviewer-prompt.md" />
     <File Path=".agents/skills/writing-plans/SKILL.md" />
+    <File Path=".agents/skills/writing-plans/plan-document-reviewer-prompt.md" />
   </Folder>
   <Folder Name="/.agents/skills/writing-shape/">
     <File Path=".agents/skills/writing-shape/SKILL.md" />
@@ -1399,6 +1417,16 @@
     <File Path="samples/components/PricingEngine/IPricingEngine.cs" />
     <File Path="samples/components/PricingEngine/PricingEngine.cs" />
   </Folder>
+  <Folder Name="/samples/delivery/">
+    <File Path="samples/delivery/Control.cs" />
+    <File Path="samples/delivery/Delivery.csproj" />
+    <File Path="samples/delivery/Entry.cs" />
+    <File Path="samples/delivery/Evidence.cs" />
+    <File Path="samples/delivery/Program.cs" />
+    <File Path="samples/delivery/README.md" />
+    <File Path="samples/delivery/Scribe.cs" />
+    <File Path="samples/delivery/Transition.cs" />
+  </Folder>
   <Folder Name="/templates/">
     <File Path="templates/README.md" />
     <File Path="templates/task-brief.md" />
@@ -1408,17 +1436,22 @@
     <File Path="templates/components/component-initialization.md" />
   </Folder>
   <Folder Name="/tests/">
+    <File Path="tests/delivery_smoke.py" />
+    <File Path="tests/governance_links.py" />
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />
+    <File Path="tests/test_instruction_consistency.py" />
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />
   </Folder>
   <Folder Name="/tools/">
-    <File Path="tools/agent_entry.py" />
     <File Path="tools/Generate-Book-Style-Index.ps1" />
     <File Path="tools/README.md" />
+    <File Path="tools/Test-CSharpLayout.ps1" />
+    <File Path="tools/Test-CSharpLayoutFixtures.ps1" />
+    <File Path="tools/agent_entry.py" />
     <File Path="tools/skills.py" />
     <File Path="tools/validate_frontmatter.py" />
   </Folder>

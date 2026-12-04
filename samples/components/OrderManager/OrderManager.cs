@@ -1,8 +1,8 @@
 using System;
-using Ifx.Component;
+using vc.Ifx.Component;
 using Microsoft.Extensions.Logging;
 
-namespace Agentic.Samples.Components;
+namespace vc.Agentic.Samples.Components.OrderManager;
 
 /// <summary>Illustrates component initialization with a typed base logger.</summary>
 /// <param name="loggerFactory">The factory used to create the component logger.</param>

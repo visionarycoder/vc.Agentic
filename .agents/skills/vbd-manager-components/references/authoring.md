@@ -5,12 +5,12 @@ description: "Detailed patterns within the canonical component skill."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-02"
+updated: "2026-12-04"
 ---
 
 # VBD Manager Authoring
 
-Agent keeps Managers orchestration-focused, stateless, and explicit about workflow ordering. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/main/docs/the-method/project-design/service-implementation-handlers.md); this skill describes its execution in Manager work.
+Agent keeps Managers orchestration-focused, stateless, and explicit about workflow ordering. Follow the [canonical handler standard](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/the-method/project-design/service-implementation-handlers.md); this skill describes its execution in Manager work.
 
 ## Handler implementation
 
@@ -46,8 +46,8 @@ Agent keeps Managers orchestration-focused, stateless, and explicit about workfl
 | Input | Required | Notes |
 |---|---|---|
 | Workflow goal | Yes | End-to-end business operation |
-| Participating Engines | Yes | Rule or transformation services |
-| Access contracts | Yes | Repositories, gateways, or unit-of-work contracts |
+| Participating Engines | When needed | Approved rule or transformation contracts |
+| Access contracts | When needed | Published business operations for resource access |
 | Event and transaction scope | No | Post-commit events or multi-write coordination |
 
 ## Workflow

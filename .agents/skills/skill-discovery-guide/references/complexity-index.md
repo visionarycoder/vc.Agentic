@@ -2,8 +2,8 @@
 title: Skill Discovery Complexity Index
 doc_type: reference
 status: active
-last_updated: 2026-09-07
-summary: Generated complexity buckets for skill discovery.
+last_updated: 2026-12-04
+summary: Examples of task sizing for skill discovery.
 tags:
   - skills
   - complexity
@@ -11,7 +11,7 @@ tags:
 ---
 # Skill Discovery Complexity Index
 
-Complexity values come from each skill's front matter. Unspecified values remain visible for follow-up normalization.
+These examples illustrate task sizing. Use the [current catalog](../../../README.md) for skill availability. Omitted skills have no classification here.
 
 | Bucket | Count | Skills |
 |---|---:|---|

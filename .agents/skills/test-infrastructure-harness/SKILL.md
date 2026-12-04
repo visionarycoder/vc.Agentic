@@ -7,13 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Test Infrastructure Harness
 
-Load this skill when `test-architect` builds or changes anything under `tests/common/**` or `tests/data/**`.
+The TA specifies the harness and accepts evidence. An independent Test Developer implements fixtures, harnesses and datasets under a TA-approved plan. Use the approved test layout. Route shared provisioning to the Infrastructure AA and deployment automation to DevOps.
 
 ## Layout
 
@@ -29,14 +29,14 @@ Name projects `*.TestCommon` and `*.TestData`. Test projects reference them. Pro
 
 ## Rules
 
-1. **Disposable.** Every fixture creates its own resources and removes them on dispose. Use a unique name per run (run ID or GUID suffix) so parallel runs never collide.
+1. **Disposable.** Every fixture creates its own resources and removes them on dispose. Derive unique names from the assigned run and worker IDs so parallel fixtures never collide.
 2. **Real resource first.** Prefer a container or emulator (SQL Server container, Azurite, Service Bus emulator) over a mock for Access-layer tests. Use a fake only for systems with no local emulator.
 3. **Configuration, not files.** Read connection details from configuration or environment variables. Never write secrets, tokens, or connection strings into the repository.
 4. **Deterministic.** Inject a clock (`TimeProvider`), a random seed, and a GUID source. Tests never read the wall clock or generate unseeded randomness.
 5. **Synthetic data.** Build data with builders or generate it. Anonymize any sample taken from a real source and remove Category 3 and 4 data before it enters `tests/data/`.
 6. **Seed once, isolate per test.** Seed reference data at fixture scope. Wrap test-specific changes in a transaction or a per-test schema and roll back.
 7. **One way to do each thing.** Tier authors never copy harness code. A missing capability returns to `test-architect` as a request.
-8. **Pipeline-ready.** Every fixture runs on the build agent without manual setup. Document any prerequisite in `tests/common/README.md` and in the pipeline template through the `devops` layer.
+8. **Pipeline-ready.** Every fixture runs on the build agent without manual setup. Submit prerequisite documentation through the Scribe. Route pipeline changes to the DevOps Developer.
 
 ## Verification
 
@@ -46,4 +46,4 @@ Name projects `*.TestCommon` and `*.TestData`. Test projects reference them. Pro
 
 ## Change Control
 
-A change to a harness API is a contract change for every tier author. Announce it through `scribe` and update dependent tests in the same work item.
+A change to a harness API is a contract change for every tier author. Route the approved change through the Scribe and update affected tests only under matching PM assignments.

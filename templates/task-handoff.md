@@ -5,7 +5,7 @@ description: "Summarize verified work for a designated recipient."
 document-type: "template"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # Task handoff template
@@ -14,6 +14,8 @@ Use the consuming project's authoritative format when available. Replace bracket
 
 - Assignment and scope: [reference]
 - Input revisions: [references]
+- Frozen candidate digest, execution, verified grants and dependency revisions: [references]
+- Applicable migration, environment and journey evidence, including separate TA and PO decisions: [references or open obligations]
 - Output artifacts and revisions: [references]
 - Changes and resulting behavior: [description]
 - Checks executed and results: [commands or procedures, results, evidence]

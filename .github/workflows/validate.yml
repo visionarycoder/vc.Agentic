@@ -3,13 +3,40 @@ name: Validate
 on:
   push:
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  instructions:
+    name: Instruction consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: vc.Agentic
+      - name: Validate C# namespaces and filenames
+        shell: pwsh
+        working-directory: vc.Agentic
+        run: |
+          ./tools/Test-CSharpLayout.ps1
+          ./tools/Test-CSharpLayoutFixtures.ps1
+      - name: Check assignment and skill rules
+        run: python3 vc.Agentic/tests/test_instruction_consistency.py
+      - name: Check out adopted Governance rules
+        uses: actions/checkout@v4
+        with:
+          repository: visionarycoder/vc.Governance
+          ref: f1d11bd88fe6983b90975973d330f8317df67d4d
+          path: vc.Governance
+          persist-credentials: false
+      - name: Resolve Governance documents and sections
+        run: python3 vc.Agentic/tests/governance_links.py vc.Governance
   validate:
+    needs: instructions
     name: Validate skills and maintenance tooling
     runs-on: windows-latest
     strategy:

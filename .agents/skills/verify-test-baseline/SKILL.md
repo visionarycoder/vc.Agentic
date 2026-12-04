@@ -7,11 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Goal
+
+For governed delivery, the TA owns verification design and accepts independent evidence. Only an independent Test Developer on a separate PM assignment with a TA-approved plan may change tests, test projects or fixtures. Production contributors may run the tests and correct production code. Route Markdown and status through the Scribe.
 
 Generate executable `*PostMigrationIT` tests from the frozen baseline specification and run them against the migrated application.
 

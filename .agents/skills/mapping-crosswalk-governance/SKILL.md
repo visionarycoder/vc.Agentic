@@ -7,13 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Mapping Crosswalk Governance
 
-`application-architect` applies this skill for every component that maps values. `product-owner` approves the business meaning of each row. `solution-architect` verifies at Gate 1 that the mapping respects the ontology.
+`application-architect` applies this skill for every component that maps values. `product-owner` approves the business meaning of each row. `solution-architect` verifies during Detailed Design conformance review that the mapping respects the ontology.
 
 ## Crosswalk Row
 
