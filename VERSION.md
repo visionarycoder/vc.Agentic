@@ -28,8 +28,8 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 |---------|------|---------|
 | 1.5.0 | 2026-12-04 | Added an instruction acceptance job with pinned Governance checks and made solution ordering consistent across operating systems. |
 | 1.4.1 | 2026-12-04 | Reconciled governed assignments, test independence, component boundaries and adopted guidance. Added regression checks. |
-| 1.4.0 | 2026-12-04 | Added specialist assignment routing, environment and database handoffs, client plan approval and PO journey acceptance for Governance 2.14. |
-| 1.3.0 | 2026-12-03 | Added five project delivery skills, qualification updates and a reference adapter for Governance 2.13 and Ifx revision storage. |
+| 1.4.0 | 2026-12-04 | Added specialist assignment routing, environment and database handoffs, client plan approval and PO journey acceptance for Governance 2.14. Added five project delivery skills, qualification updates and a reference adapter for Governance 2.13 and Ifx revision storage. |
+| 1.3.0 | 2026-12-04 | Added the virtual actor lifecycle and sleep-aware recovery guidance and checks for Governance 2.12.0. |
 | 1.2.1 | 2026-12-03 | Aligned contract publication, component planning, duplicate analysis and qualification instructions with Governance 2.11.0. |
 | 1.2.0 | 2026-12-03 | Added harness qualification, recovery policy checks and evidence review for governed suites. |
 | 1.1.0 | 2026-11-24 | Removed technology-specific and creative-production skills (225 to 208 skills), removed empty collections, normalized line endings to LF, and repaired stale cross-references. |

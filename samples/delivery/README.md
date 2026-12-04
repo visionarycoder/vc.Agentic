@@ -42,4 +42,4 @@ The evidence directory is a frozen read-only snapshot containing scope.json, del
 
 On denial keep the original outcome, alert the owner and reconcile. Use the same request ID for identical retries. Read historical receipts to recover an uncertain result. Drain pending publications in order with one consumer. Store the receipt ID and highest revision at the destination before confirmation. Never replay a business operation to regenerate a view.
 
-The fixture checks discovery of Q01–Q41. The host must resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.
+The fixture checks discovery of Q01–Q49. The host must resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.

@@ -69,7 +69,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [metric-diagnostics](skills/metric-diagnostics/SKILL.md)
 - [visualize-data](skills/visualize-data/SKILL.md)
 
-## Additional workflows, integrations, and specialist utilities (169)
+## Additional workflows, integrations, and specialist utilities (170)
 
 - [agent-instruction-maintenance](skills/agent-instruction-maintenance/SKILL.md)
 - [analyzing-architecture](skills/analyzing-architecture/SKILL.md)
@@ -225,6 +225,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [verify-fix](skills/verify-fix/SKILL.md)
 - [verify-test-baseline](skills/verify-test-baseline/SKILL.md)
 - [viewmodel-lifecycle](skills/viewmodel-lifecycle/SKILL.md)
+- [virtual-actor-lifecycle](skills/virtual-actor-lifecycle/SKILL.md)
 - [visualization-strategy-and-critique](skills/visualization-strategy-and-critique/SKILL.md)
 - [wait-what](skills/wait-what/SKILL.md)
 - [wayfinder](skills/wayfinder/SKILL.md)

@@ -30,6 +30,8 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 
 Start governed suites with [project initialization](.agents/skills/project-initialization/SKILL.md). Use [delivery validation](.agents/skills/delivery-validation/SKILL.md) at each decision. The optional [suite delivery adapter](samples/delivery/README.md) exercises Governance 2.13 rules with Ifx SQLite storage.
 
+For Governance 2.12.0 and later, follow the [virtual actor lifecycle](.agents/skills/virtual-actor-lifecycle/SKILL.md) to route messages, put workers to sleep and restore them by address.
+
 For a suite adopting vc.Governance 2.10.0 or later, use [harness qualification](.agents/skills/harness-qualification/SKILL.md) with the suite's approved policy and independently collected observations. The scripts help check evidence and recovery decisions. The application suite hosts its agents, enforces permissions and retains the evidence.
 
 | Harness | Entry mechanism |

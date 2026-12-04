@@ -13,7 +13,7 @@ metadata:
 
 # VBD solution initialization
 
-For Governance 2.12.0 and later use [project initialization](../project-initialization/SKILL.md) to resolve startup authority before scaffolding. Route governed Markdown through the Scribe.
+For Governance 2.13.0 and later use [project initialization](../project-initialization/SKILL.md) to resolve startup authority before scaffolding. Route governed Markdown through the Scribe.
 
 Follow the adopted [solution organization standard](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/implementation-standards/architecture/solution-and-project-organization.md). Confirm the PM assignment, SA layout, EA framework and target repository. Use the designated solution writer and check the expected revision before running. Stop for unapproved layout conflicts or a different existing solution name.
 

@@ -55,6 +55,19 @@ class HarnessRecoveryTests(unittest.TestCase):
         self.expect("wait", "worker", 0, "--overdue", "600", "--long-operation")
         self.expect("recover-worker", "worker", 600, "--long-operation")
 
+    def test_sleep_uses_demand_instead_of_heartbeat(self):
+        self.expect("wait", "worker", 3600, "--sleeping", "quiet")
+        self.expect("request-activation", "worker", 3600, "--sleeping", "eligible")
+        self.expect("escalate-pm", "worker", 0, "--sleeping", "overdue")
+
+    def test_sleep_cannot_hide_an_incident_or_suspend_oversight(self):
+        for role in ("pm", "auditor"):
+            self.expect(None, role, 300, "--sleeping", "quiet")
+        for flags in [("--overdue", "1"), ("--failed-attempts", "1"),
+                      ("--last-action", "nudge-1"), ("--parked",), ("--long-operation",)]:
+            with self.subTest(flags=flags):
+                self.expect(None, "worker", 900, "--sleeping", "quiet", *flags)
+
     def test_independent_monitors_and_recovery_limits(self):
         self.expect("wait", "pm", 119)
         self.expect("request-pm-recovery", "pm", 0, "--overdue", "120")
