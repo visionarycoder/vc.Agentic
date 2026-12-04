@@ -1437,6 +1437,7 @@
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />
+    <File Path="tests/test_instruction_consistency.py" />
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />

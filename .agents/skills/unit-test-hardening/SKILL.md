@@ -1,17 +1,19 @@
 ---
 name: "unit-test-hardening"
-description: "Add and repair unit tests with Microsoft .NET best practices, deterministic assertions, and coverage-gated validation. Use this for unit-test alignment after refactors, generator/analyzer test hardening, and enforcing 80% minimum coverage with explicit reporting."
+description: "Harden .NET unit tests, deterministic assertions and analyzer or generator coverage against the approved test plan and repository thresholds."
 metadata:
   metadata-version: "1.0.0"
   title: "Unit Test Hardening"
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Unit Test Hardening
+
+For governed delivery, the TA owns verification design and accepts independent evidence. Only an independent Test Developer on a separate PM assignment with a TA-approved plan may change tests, test projects or fixtures. Production contributors may run the tests and correct production code. Route Markdown and status through the Scribe.
 
 ## Purpose
 
@@ -88,20 +90,11 @@ For generators/analyzers/code fixes, validate:
 
 ### UTH0007: Coverage Gate
 
-Minimum line coverage target is 80%; ideal is 100% for touched logic.
-
-Coverage command priority:
-
-1. `dotnet test --collect:"XPlat Code Coverage"`
-2. fallback: `dotnet-coverage collect "dotnet test" -f cobertura -o TestResults/coverage.cobertura.xml`
+Use the target repository runner, required metrics, scope, exclusions and thresholds. Capture the actual report. Report missing coverage as unverified and never lower an approved threshold.
 
 ### UTH0008: Defect Logging
 
-When tests expose a production defect outside current scope, log it in:
-
-- docs/test-failure-code-issues.md
-
-Include symptom, repro, impact, and recommended follow-up.
+Route production defects to the PM with the symptom, repro, impact and evidence. Use the designated corrective work store through the Scribe.
 
 ## Execution Workflow
 
@@ -111,23 +104,7 @@ Include symptom, repro, impact, and recommended follow-up.
 4. Collect coverage and report line-rate.
 5. Document confirmed out-of-scope production defects.
 
-## Recommended Command Set
-
-```powershell
-Set-Location main
-
-# Fast loop
-dotnet test tests/vc.Generators.Tests/vc.Generators.Tests.csproj
-
-# Full validation
-dotnet test
-
-# Coverage (primary)
-dotnet test --collect:"XPlat Code Coverage" --results-directory TestResults
-
-# Coverage (fallback)
-dotnet-coverage collect "dotnet test" -f cobertura -o TestResults/coverage.cobertura.xml
-```
+For vc.Ifx repository maintenance use its serialized runner and coverage report. For application suites use the suite’s assigned test entry point.
 
 ## Output Contract
 

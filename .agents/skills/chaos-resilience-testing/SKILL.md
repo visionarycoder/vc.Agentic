@@ -7,17 +7,17 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Chaos and Resilience Testing
 
-Load this skill when `chaos-tester` writes tests in `tests/chaos/**`.
+Use under a separate PM assignment for an independent Test Developer with a TA-approved plan. Use the assigned test paths and environment.
 
 ## When to use
 
-Use a chaos test for a resilience requirement the detailed design states: timeouts, retries, circuit breakers, idempotency, queued Manager calls, and restart recovery. Unit-level fault injection belongs to the developer's unit tests.
+Use a chaos test for a resilience requirement the detailed design states: timeouts, retries, circuit breakers, idempotency, queued Manager calls, and restart recovery. The independent Test Developer implements unit-level fault injection under the TA plan.
 
 ## Procedure
 

@@ -1,27 +1,27 @@
 ---
 name: "vbd-rules"
-description: "Canonical Juval Lowy volatility-based decomposition rules shared by analyzers, code fixes, generators, and human-authored components."
+description: "Review VBD boundaries and map design checks to the diagnostics supported by the adopted tooling."
 metadata:
   metadata-version: "1.0.0"
-  title: "VBD Canonical Rules"
+  title: "VBD boundary checks"
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "vbd"
 ---
 
-# VBD Canonical Rules
+# VBD boundary checks
 
-Use this skill as the single source of truth for all VBD checks and generation.
+Use the adopted Governance [call hierarchy](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/implementation-standards/architecture/architecture-and-vbd-boundaries.md#call-hierarchy-closed-list) and approved design. These checks help apply them.
 
 ## Intent
 
 Apply Juval Lowy's volatility-based decomposition (VBD) to model components around change drivers. A component boundary is valid only when all members of the boundary change for the same reason and at the same cadence.
 
-## ServiceModel Default Path
+## ServiceModel profile
 
-For manager, engine, and access vault work, start with [references/service-model-default-path.md](references/service-model-default-path.md). Treat the service model as the default boundary shape, not an optional add-on.
+Apply the [ServiceModel profile](references/service-model-default-path.md) only when selected by the approved design. Contract publication and call boundaries apply independently of transport.
 
 In this repository, "ServiceModel" means `System.ServiceModel` contract semantics and the explicit `Contract`/`Service` split. CoreWCF is a valid hosting/runtime option for those contracts, but it is not the architectural source of truth.
 
@@ -79,7 +79,7 @@ Apply these rules when a component uses the shared ServiceModel pattern:
 
 ## Analyzer/CodeFix/Generator Alignment Contract
 
-All tooling tracks the same rule IDs and severities.
+The IDs below are illustrative review labels. Resolve actual IDs, severities and supported fixes from the adopted analyzer catalog. Record unsupported checks for independent review.
 
 | Rule ID | Default Severity | Summary |
 |---|---|---|
@@ -93,7 +93,7 @@ All tooling tracks the same rule IDs and severities.
 ## Required Tooling Behavior
 
 1. Analyzer
-- Detect violations of VBD0001-VBD0006.
+- Check the mapped rules supported by the installed analyzer.
 - Report location at declaration and all usage sites where practical.
 
 2. Code Fix

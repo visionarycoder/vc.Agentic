@@ -5,7 +5,7 @@ description: "Maintain consistent skill metadata, navigation, and package struct
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # Skill maintenance
@@ -40,7 +40,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 ```
@@ -79,7 +79,7 @@ Use `--date YYYY-MM-DD` before the subcommand for an explicit maintenance date.
 repository file listed under solution folders) from current files. `check` reports a
 stale inventory or solution. It does not
 scan the computer, recover deleted skills, rewrite skill instructions, or recreate
-collection snapshots. Review and commit generated catalog changes with the skills.
+collection snapshots. Review and commit generated catalog changes with the skills. When adding, removing or renaming a skill, update the [topic index](../.agents/skills/skill-discovery-guide/references/inventory-by-category.md) once. The maintenance tests check membership, ownership conflicts and handoffs. The delivery fixture also resolves Governance references against the supplied checkout.
 
 `tools/agent_entry.py` prints the "Start here" section of `AGENTS.md`. The Claude Code
 (`.claude/settings.json`) and Codex (`.codex/hooks.json`) session-start hooks run it so

@@ -13,7 +13,7 @@ metadata:
 
 # Requirements completeness
 
-Retrieve the independent scope inventory and original inputs. Reconcile selected IDs and dependencies against the PO priority revision. Consult the adopted [review matrix](https://github.com/visionarycoder/vc.Governance/blob/b718c341f28ea347e50b5ceb222ee610d60fe3dd/docs/software-delivery-governance/workflows/project-delivery.md#review-requirements-before-committing-work) and [ontology](../vbd-project-ontology/SKILL.md).
+Retrieve the independent scope inventory and original inputs. Reconcile selected IDs and dependencies against the PO priority revision. Consult the adopted [review matrix](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/workflows/project-delivery.md#review-requirements-before-committing-work) and [ontology](../vbd-project-ontology/SKILL.md).
 
 For each interactive use case obtain PO-owned journey IDs, actors, preconditions, success and exception paths, accessibility criteria and UAT expectations. Link them to the scope revision.
 

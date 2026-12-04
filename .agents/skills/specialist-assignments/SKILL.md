@@ -13,7 +13,7 @@ metadata:
 
 # Specialist assignments
 
-Use the adopted [Governance ownership rules](https://github.com/visionarycoder/vc.Governance/blob/b718c341f28ea347e50b5ceb222ee610d60fe3dd/docs/software-delivery-governance/authority/ownership.md#specialist-assignments) at launch, scope changes, reassignment and release. Resolve the CEO grant, System Design inventory, ownership registry revision and current PM generation independently of the implementation.
+Use the adopted [Governance ownership rules](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/authority/ownership.md#specialist-assignments) at launch, scope changes, reassignment and release. Resolve the CEO grant, System Design inventory, ownership registry revision and current PM generation independently of the implementation.
 
 1. Match each managed schema, managed environment and interactive client to its stable resource ID. Record the reason for each excluded category. Group shared schemas by physical identity across applications.
 2. Have the PM submit separate design and implementation assignments through the Scribe. Include resource ID, artifact addresses, owner, implementer, AA plan approval, SA design review, independent verifier, grant revision and upstream dependencies. Require an explicit second assignment when the Access AA covers database design.

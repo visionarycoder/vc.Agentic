@@ -5,12 +5,12 @@ description: "Preserve scoped source guidance for vbd-access-components."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # Access Review Rules
 
-`code-critic` applies this checklist to code in `src/component/access/**`.
+The assigned independent reviewer applies this checklist to code in `src/component/access/**`.
 
 | Check | Test | Pass criteria |
 |---|---|---|
@@ -21,6 +21,6 @@ updated: "2026-11-08"
 | Atomic operations | Read each operation. | Each operation is a business-neutral verb on the resource, not a multi-step workflow. |
 | Resource handling | Read lifetimes and async paths. | Connections, streams, and handles are disposed; cancellation tokens are honored; retries and timeouts follow the design. |
 | Secrets | Search code and configuration. | No credentials; managed identity or a vault reference only. |
-| Standards | Compare to `.agents/csharp-coding-standards.md`. | Code conforms. |
+| Standards | Compare to the adopted C# standard. | Code conforms. |
 
 Rejection message names the root cause and at least two alternatives with tradeoffs.

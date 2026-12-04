@@ -1,13 +1,13 @@
 ---
 name: "rfc-fixes-bundle"
-description: "Routes RFC-focused fixes for Problem Details, JSON, JSON sequence, and JWT security by using RFC 9457, RFC 7807, RFC 8259, RFC 8091, and RFC 8725 references."
+description: "Routes RFC-focused fixes for Problem Details, JSON, JSON sequence, and JWT security by using RFC 9457, RFC 7807, RFC 8259, RFC 7464, RFC 8091, and RFC 8725 references."
 metadata:
   metadata-version: "1.0.0"
   title: "RFC Fixes Bundle"
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
@@ -46,7 +46,7 @@ Agent uses this bundle for RFC-focused contract, payload, streaming, and JWT fix
 | Problem Details contract fixes | Yes | Agent uses RFC 9457 by default |
 | Legacy Problem Details compatibility | Yes | Agent uses RFC 7807 only for preserved client contracts |
 | JSON syntax or serializer contract fixes | Yes | Agent uses RFC 8259 |
-| JSON text sequence media type or framing fixes | Yes | Agent uses RFC 8091 |
+| JSON text sequence media type or framing fixes | Yes | Agent uses RFC 7464 |
 | JWT issuance or verification fixes | Yes | Agent uses RFC 8725 |
 | Non-RFC API implementation work | No | Agent routes to scope-specific skill |
 
@@ -65,7 +65,7 @@ Agent uses this bundle for RFC-focused contract, payload, streaming, and JWT fix
 |---|---|
 | Problem Details on new or updated endpoints | Agent uses RFC 9457 |
 | Problem Details on preserved legacy contracts | Agent uses RFC 7807 and records compatibility reason |
-| JSON sequence framing in scope | Agent uses RFC 8091 and RFC 8259 |
+| JSON sequence framing in scope | Agent uses RFC 7464 and RFC 8259 |
 | JWT logic in scope | Agent uses RFC 8725 |
 | Two references conflict | Agent applies the row above this row first |
 

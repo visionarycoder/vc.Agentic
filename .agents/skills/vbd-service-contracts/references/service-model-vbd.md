@@ -66,7 +66,7 @@ Before creating or updating a component, identify:
 4. Reject invalid inputs before component generation.
 5. Preserve deterministic ordering, naming, and file shape.
 6. Do not let the model blur vault responsibilities.
-7. Generated implementations should use `ILogger<T> logger` as the first constructor argument.
+7. Generated implementations should use `ILoggerFactory loggerFactory` as the first constructor argument.
 8. Public async methods should use a trailing `CancellationToken ct` when cancellation is supported.
 
 ## Implementation Checklist

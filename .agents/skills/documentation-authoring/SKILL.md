@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
@@ -35,13 +35,13 @@ Agents draft documentation and prepare record updates for the application suite�
 
 ## Status updates
 
-Resolve the logical address using the suite’s adopted [status record guidance](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/artifacts/status-records.md). Read the current revision from the authoritative store. Markdown is the default. Consult the EA decision for an alternative and any required text view.
+Resolve the logical address using the suite’s adopted [status record guidance](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/artifacts/status-records.md). Read the current revision from the authoritative store. Markdown is the default. Consult the EA decision for an alternative and any required text view.
 
 For example, request the transition of work/item-42 to Ready for Review through the PM. Send the Scribe the authorized change, record address, expected revision and request ID. Use the same request ID when retrying the same operation. On a stale revision, reconcile with the owner before submitting a new request. Verify the returned revision at the source. The Scribe regenerates any required text view from confirmed records. Report stale exports separately so the Scribe can refresh them without repeating the transition.
 
 ## Request Rules
 
-Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Governance/blob/main/docs/software-delivery-governance/roles/scribe.md) at the revision adopted by the suite. Supply the request ID, target, expected revision, work item, author, actual authorizer and authorization reference, and proposed edit. Use the returned receipt to confirm the resulting revision. Reconcile stale requests with the owner.
+Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/roles/scribe.md) at the revision adopted by the suite. Supply the request ID, target, expected revision, work item, author, actual authorizer and authorization reference, and proposed edit. Use the returned receipt to confirm the resulting revision. Reconcile stale requests with the owner.
 
 | Rule | Test | Pass criteria |
 |---|---|---|

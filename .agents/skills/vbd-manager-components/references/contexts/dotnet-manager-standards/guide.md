@@ -5,7 +5,7 @@ description: "Preserve scoped source guidance for vbd-manager-components."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # .NET Manager Standards
@@ -34,8 +34,8 @@ Agent keeps Managers orchestration-focused, stateless, and explicit about workfl
 | Input | Required | Notes |
 |---|---|---|
 | Workflow goal | Yes | End-to-end business operation |
-| Participating Engines | Yes | Rule or transformation services |
-| Access contracts | Yes | Repositories, gateways, or unit-of-work contracts |
+| Participating Engines | When needed | Approved rule or transformation contracts |
+| Access contracts | When needed | Published business operations for resource access |
 | Event and transaction scope | No | Post-commit events or multi-write coordination |
 
 ## Workflow

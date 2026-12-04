@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "vbd"
 ---
 
@@ -73,7 +73,7 @@ A proposed block that maps to neither axis is a functional block. Do not add it.
 9. Name the block for the volatility. Do not name it for the feature, entity, folder, or table.
 10. Place the code with the placement table below.
 11. Map external types at the boundary that talks to them. Callers depend on the immediate contract.
-12. Add the tests in the test section.
+12. Route the tests below to the TA and independent Test Developer. Run the applicable approved checks.
 13. Return the change summary. Label each architecture claim.
 
 ## Placement

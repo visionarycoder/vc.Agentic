@@ -5,12 +5,12 @@ description: "Preserve scoped source guidance for vbd-manager-components."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # VBD Manager Vault Skill
 
-Use [vbd-service-model](../../../../vbd-service-contracts/SKILL.md) first, then use this skill for the manager-specific vault shape and orchestration rules. Pair with [vbd-rules](../../../../vbd-rules/SKILL.md). Read [../vbd-rules/references/service-model-default-path.md](../../../../vbd-rules/references/service-model-default-path.md) for the shared default path.
+Apply [VBD boundary checks](../../../../vbd-rules/SKILL.md) and use the [ServiceModel profile](../../../../vbd-service-contracts/SKILL.md) only when approved.
 
 When the work is a small implementation slice, pair this skill with [token-efficient-implementation](../../../../token-efficient-implementation/SKILL.md).
 
@@ -33,11 +33,11 @@ If a concern is primarily algorithmic runtime strategy or infrastructure access 
 3. Manager vault must not contain transport, serialization, or storage-specific code.
 4. Manager vault APIs express intent in business terms, not technical protocol terms.
 5. Managers communicate with sibling managers only through the shared message bus wrapper.
-6. When using the ServiceModel default path, public manager contracts belong in the `Contract` project and orchestration logic remains in the `Service` project.
+6. When using the approved ServiceModel profile, public manager contracts belong in the `Contract` project and orchestration logic remains in the `Service` project.
 
 ## Analyzer Mapping
 
-Use canonical VBD0001-VBD0006 plus manager-specific checks:
+Use the illustrative review labels VBD0001-VBD0006 plus manager-specific checks:
 
 | Rule ID | Default Severity | Summary |
 |---|---|---|
@@ -55,7 +55,7 @@ Use canonical VBD0001-VBD0006 plus manager-specific checks:
 
 When generating manager vault components:
 
-1. Start from ServiceModel contract semantics and the `Contract`/`Service` split.
+1. Start with the published Contract and approved Service design. Use ServiceModel semantics only when selected.
 2. Generate business-intent interfaces first.
 3. Generate orchestration methods that compose contracts, not concrete dependencies.
 4. Keep DI in the composition root; do not let manager code resolve services ad hoc.

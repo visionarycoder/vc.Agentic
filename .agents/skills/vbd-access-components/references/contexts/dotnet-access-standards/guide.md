@@ -5,7 +5,7 @@ description: "Preserve scoped source guidance for vbd-access-components."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # .NET Access Standards
@@ -51,20 +51,20 @@ Pass: Zero compile errors. Zero new layer violations in changed scope.
 
 | Rule | Agent verifies | Detection pattern | Fix |
 |---|---|---|---|
-| ACC-001 | Access contract owns repository interfaces | Callers depend on concrete repositories or ORM projects | Move interface to `Access.*.Contract` |
+| ACC-001 | Access contract owns business operations | Callers depend on concrete repositories or ORM projects | Expose only the business contract. Keep repository interfaces internal to Access |
 | ACC-002 | Repository code contains no business rules | Pricing logic, policy branching, or domain verification in repository methods | Move rule to an Engine |
-| ACC-003 | Query composition stays server-side | Repository materializes early, then filters in memory | Return `IQueryable<T>` or project in query |
+| ACC-003 | Query composition stays server-side | Repository materializes early, then filters in memory | Keep IQueryable inside Access and materialize bounded contract results |
 | ACC-004 | `DbContext` lifetime stays scoped | Manual `new`, singleton context, static cache, or manual disposal | Inject scoped context through dependency injection |
 | ACC-005 | Mapping stays at the Access scope | Controller or Manager maps ORM entities inline | Map inside Access service or mapper |
 | ACC-006 | Method names expose persistence intent | Generic helper names hide query or mutation behavior | Rename to explicit query or mutation names |
 | ACC-007 | Access code exposes scope-owned DTOs | Higher layers consume ORM entities directly | Map to contract types before return |
-| ACC-008 | Transactions stay outside repository orchestration | Repository opens multi-step workflow transaction | Move transaction ownership to Manager |
+| ACC-008 | Transactions stay outside repository orchestration | Repository opens multi-step workflow transaction | Keep resource transactions in Access and coordinate workflow steps in the Manager |
 
 ## Pattern Matrix
 
 | Scenario | Use | Avoid |
 |---|---|---|
-| Read-only list | Query projection in Access, materialization in caller | `ToList()` before filtering |
+| Read-only list | Filter, project and materialize in Access | `ToList()` before filtering |
 | Single aggregate save | Scoped repository or adapter method | Static context reuse |
 | External adapter call | Access gateway behind contract | HTTP or SDK call from Manager |
 | Cross-layer DTO handoff | Contract DTO mapped at Access scope | ORM entity leak into Web API |
@@ -82,7 +82,7 @@ Pass: Zero compile errors. Zero new layer violations in changed scope.
 Agent verifies:
 - [ ] Access contracts live in `Access.*.Contract`
 - [ ] Repository code contains no business rules
-- [ ] Query composition stays provider-side until caller materializes
+- [ ] Query composition stays provider-side until Access materializes bounded contract results
 - [ ] `DbContext` or storage client lifetime stays scoped
 - [ ] Mapping stays inside Access scope
 

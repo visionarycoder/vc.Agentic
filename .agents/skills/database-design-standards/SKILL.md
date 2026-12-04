@@ -15,7 +15,7 @@ metadata:
 
 Resolve the [Database Architect and Database Developer](../specialist-assignments/SKILL.md) and the granted schema scope. Apply the modeling conventions below only when adopted by the suite.
 
-## Gate 2 Additions
+## Before schema writes
 
 - Obtain Database Architect approval for the Database Developer plan before changing any schema. Include tables, keys, relationships, and deviations from the detailed design.
 - Stop and ask the Database Architect through the work item when the detailed design is ambiguous.
@@ -93,4 +93,4 @@ Apply agency-specific examples only under the corresponding adopted policy.
 - Notify the DBA and the agency cybersecurity office when a database holds WaTech category 3 or 4 data.
 - Never store full magnetic-stripe track data, card-validation codes, or PINs. Protect any permitted cardholder data per PCI DSS.
 - The Database Architect owns physical structure. Route cross-component disagreements to the SA. Apply external policy approvals where the adopting suite requires them.
-- Document every deviation from the standard with its reason, mitigation, and remediation plan. A deviation needs signed approval from the IT Assistant Director, Data Management Services. Never deviate without a human approval recorded on the work item.
+- Document every deviation from the standard with its reason, mitigation, and remediation plan. Apply any additional sign-off defined by the adopted data policy. Obtain the designated authority’s recorded decision before deviating.

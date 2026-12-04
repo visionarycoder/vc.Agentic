@@ -7,11 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Goal
+
+For governed delivery, the TA owns verification design and accepts independent evidence. Only an independent Test Developer on a separate PM assignment with a TA-approved plan may change tests, test projects or fixtures. Production contributors may run the tests and correct production code. Route Markdown and status through the Scribe.
 
 Produce a precise, executable-quality **specification** of the application's externally observable behavior that must be preserved across migration. The output is `test-cases/test-cases.md` plus the `test-cases/testdata/` fixtures it references — **no test code is generated in this phase**. The `verify-test-baseline` skill consumes this spec to generate `*PostMigrationIT` tests against the new implementation.
 

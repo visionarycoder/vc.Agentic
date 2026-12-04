@@ -5,7 +5,7 @@ description: "Capture an assignment without creating authority."
 document-type: "template"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-09"
+updated: "2026-12-04"
 ---
 
 # Task brief template
@@ -13,6 +13,9 @@ updated: "2026-11-09"
 Copy the body into the consuming repository's required artifact format. Replace bracketed fields with verified values; mark missing information explicitly.
 
 - Assignment reference and assigning Project Manager: [reference]
+- Active execution, PM generation, work kind and registry revision: [references]
+- Owner, implementation scope, plan approver and independent reviewer identities: [references]
+- Applicable specialist assignments, dependency revisions and publication receipts: [references or documented exclusions]
 - Goal and bounded scope: [goal]
 - Consuming repository and target artifacts: [locations]
 - Input requirements and accepted design revisions: [references]

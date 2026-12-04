@@ -7,11 +7,13 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Runtime Validation
+
+For governed work the TA owns strategy and technical acceptance. Independent Test Developers implement tests and harnesses. Developers may run the tests and correct production defects. Use only the approved stack and thresholds. Submit Markdown and status changes through the Scribe.
 
 This skill serves two phases of the pipeline:
 - **Design phase** (Part 1) — planning roles read this to produce a testing strategy before implementation begins
@@ -30,7 +32,7 @@ Not every project needs every tier. Pick the tiers that match the app's architec
 
 | Tier | Config | DB | Security | Speed | When to use |
 |------|--------|----|----------|-------|-------------|
-| Unit | Mocked deps | None | None | 1ms | Always — implementer writes & runs. Test infrastructure is designed here (see §1.4 item 10) |
+| Unit | Mocked deps | None | None | 1ms | Independent Test Developer writes and runs. Production contributors may rerun. Test infrastructure is designed here (see §1.4 item 10) |
 | Slice | Partial app context | In-memory | Mocked | 100ms | Framework-supported isolation (e.g., @WebMvcTest, partial DI) |
 | Integration | Full app context + Docker-based infra | Real DB | Real | 3s | **Default for most apps** — catches 80% of bugs |
 | E2E (API) | Running app (random port or external) | Real | Real | 5s | API-only apps, or API layer of mixed apps |
@@ -160,7 +162,7 @@ Scan the source project for existing test files. This is the fallback when the u
 | RestAssured / MockMvc (`@SpringBootTest`) | Java integration / API tests | Keep as-is if stack unchanged; rewrite if REST contract changes |
 | Cypress | JS/TS browser E2E | Evaluate rewrite to Playwright (see §1.3.3) |
 | Playwright (existing) | Modern browser E2E | Reuse with minimal edits (see §1.3.3) |
-| JUnit / pytest / xUnit (unit tests only) | Unit tests | Out of scope — implementer's job |
+| JUnit / pytest / xUnit (unit tests only) | Unit tests | Separate Test Developer assignment |
 
 3. Record findings in the Testing Strategy deliverable under `legacyTestAssets`, including source (`user-provided` or `discovered`)
 
@@ -221,7 +223,7 @@ The implementation plan MUST include a "Testing Strategy" section containing:
 10. **Unit/integration test infrastructure** — the scaffold that enables implementers to run tests during the execute phase. The testing strategy MUST specify:
     - **External dependency strategy**: for each external dependency (DB, message broker, cache, other services, third-party APIs, file systems, frontend-backend API contracts, etc.), specify whether to use a real instance (via containers / Dev Services / in-memory) or a mock/stub, and how to configure it. For cross-boundary dependencies that exchange data via protocols (REST, gRPC, GraphQL, WebSocket, etc.), define the contract testing or mock server approach so each side can be tested independently. Each module must be testable without requiring manual setup
     - **Test base classes**: shared setup (container lifecycle, test data seeding, auth helpers)
-    - **Per-module test skeletons**: startup-verification tests for each service module — created during scaffold, filled by implementers
+    - **Per-module test skeletons**: startup-verification tests for each service module — created during scaffold, filled by independent Test Developers
     - **Test execution rule**: every implementation task MUST run module-level tests and report pass/fail/skip counts. Test failure = task not complete. No deferral to validation phase.
 
 ### Default Decision Policy by Project Type
@@ -372,7 +374,7 @@ Proceed directly to writing new tests from the testing strategy's critical journ
 
 #### What you must deliver
 
-1. **Read the testing strategy** from the implementation plan (dependency artifact from teamlead)
+1. **Read the testing strategy** from the implementation plan (approved TA design for governed suites)
 2. **Write at least 3 runnable test files** covering distinct user journeys from the testing strategy
 3. **Each test must be a multi-step flow**, not a single endpoint probe:
    - Setup → Action → Verification → Cleanup

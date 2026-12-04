@@ -5,12 +5,12 @@ description: "Preserve scoped source guidance for vbd-access-components."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # VBD Access Vault Skill
 
-Use [vbd-service-model](../../../../vbd-service-contracts/SKILL.md) first, then use this skill for the access-specific vault shape and boundary mapping rules. Pair with [vbd-rules](../../../../vbd-rules/SKILL.md). Read [../vbd-rules/references/service-model-default-path.md](../../../../vbd-rules/references/service-model-default-path.md) for the shared default path.
+Apply [VBD boundary checks](../../../../vbd-rules/SKILL.md) and use the [ServiceModel profile](../../../../vbd-service-contracts/SKILL.md) only when approved.
 
 When the work is a small implementation slice, pair this skill with [token-efficient-implementation](../../../../token-efficient-implementation/SKILL.md).
 
@@ -33,11 +33,11 @@ If a concern is business orchestration or algorithmic strategy, it does not belo
 3. Access vault maps external schemas to internal contracts at the boundary.
 4. Access vault does not contain business policy decisions.
 5. Access vault hides vendor SDKs and transport details behind abstractions.
-6. When using the ServiceModel default path, public access contracts belong in the `Contract` project and provider-specific adapters remain in the `Service` project.
+6. When using the approved ServiceModel profile, public access contracts belong in the `Contract` project and provider-specific adapters remain in the `Service` project.
 
 ## Analyzer Mapping
 
-Use canonical VBD0001-VBD0006 plus access-specific checks:
+Use the illustrative review labels VBD0001-VBD0006 plus access-specific checks:
 
 | Rule ID | Default Severity | Summary |
 |---|---|---|
@@ -55,7 +55,7 @@ Use canonical VBD0001-VBD0006 plus access-specific checks:
 
 When generating access vault components:
 
-1. Start from ServiceModel contract semantics and the `Contract`/`Service` split.
+1. Start with the published Contract and approved Service design. Use ServiceModel semantics only when selected.
 2. Generate boundary mapper interfaces and adapter stubs.
 3. Generate provider-specific implementations behind stable abstractions.
 4. Keep DI registration at the composition root and avoid container access in access logic.

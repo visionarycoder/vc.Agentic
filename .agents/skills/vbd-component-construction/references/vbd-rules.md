@@ -2,7 +2,7 @@
 title: VBD Rules
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-04
 ---
 # VBD Rules
 
@@ -43,7 +43,7 @@ Manager -> Access
 Engine  -> Access
 ```
 
-Do not create lateral vault-to-vault references by default:
+Never add direct lateral service calls. The approved bus may deliver a Manager request to another Manager acting through its public contract. These direct paths remain forbidden:
 
 ```text
 Manager -> Manager

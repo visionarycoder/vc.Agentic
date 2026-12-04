@@ -3,6 +3,7 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import re
 import runpy
 import subprocess
 import sys
@@ -11,6 +12,31 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 adapter = root / "samples/delivery/bin/Release/net10.0/Delivery.dll"
 governance = Path(sys.argv[1]).resolve()
+
+
+def check_governance_links():
+    # Check compatibility with the supplied adoption, without fetching external references.
+    documents = [root / "AGENTS.md", root / "README.md", root / "samples/delivery/README.md"]
+    for folder in (root / ".agents/skills", root / "templates"):
+        documents.extend(folder.rglob("*.md"))
+    links = re.compile(r"vc\.Governance/blob/[^/]+/([^#)\s]+)(?:#([^)]+))?\)")
+    count = 0
+    for source in documents:
+        for name, anchor in links.findall(source.read_text(encoding="utf-8-sig")):
+            path = (governance / name).resolve()
+            if not path.is_relative_to(governance) or not path.is_file():
+                raise RuntimeError(f"{source}: missing Governance reference {name}")
+            if anchor:
+                headings = re.findall(r"^#+ (.+)$", path.read_text(encoding="utf-8-sig"), re.M)
+                if anchor not in {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in headings}:
+                    raise RuntimeError(f"{source}: missing Governance section {name}#{anchor}")
+            count += 1
+    if not count:
+        raise RuntimeError("No Governance references found")
+    print(f"Resolved {count} Governance references.")
+
+
+check_governance_links()
 templates = governance / "templates"
 delivery = templates / "project-delivery"
 qualify = runpy.run_path(str(root / ".agents/skills/harness-qualification/scripts/qualify.py"))

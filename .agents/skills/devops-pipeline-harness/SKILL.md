@@ -13,7 +13,7 @@ metadata:
 
 # DevOps Pipeline Harness
 
-Load this skill when the `developer` agent works in layer `devops` (write scope `.devops/**` and the pipeline definition file).
+Use under a DevOps Developer assignment for the approved pipeline paths. The table gives Azure DevOps examples. Use the adopted provider, artifact types, release approvals and target environments. Never infer release authority from a trigger.
 
 ## Harnesses To Verify
 
@@ -24,7 +24,7 @@ Load this skill when the `developer` agent works in layer `devops` (write scope 
 | Coverage | Coverage report published |
 | PR scope check | Script from the `tooling` layer runs on every pull request |
 | Security | Dependency and secret scanning run and fail the build on findings |
-| Database | `database` layer project builds and publishes a dacpac |
+| Database | Verify the approved migration artifact and its digest when a database is managed |
 | Artifacts | Versioned artifacts publish on tags |
 | Compile stage | Build checks for security vulnerabilities, runs unit tests, then creates artifacts stored in Azure DevOps (release standard) |
 | QA stage | Release deploys to the accepted QA target under the authorized release plan and integration tests run there |
@@ -43,6 +43,6 @@ Load this skill when the `developer` agent works in layer `devops` (write scope 
 ## Rules
 
 - Use approved tooling for pipeline bindings. The Infrastructure Developer provisions managed environments under the Infrastructure AA plan.
-- Create secrets and service connections through `az devops`. Secrets never appear in files, logs, commits, or work items. Prefer workload identity federation and managed identity over stored secrets.
+- Use the approved provisioning handoff for connection references. Secrets never appear in files, logs, commits, or work items. Prefer workload identity federation and managed identity over stored secrets.
 - Pin task and template versions.
 - Keep production deployment behind an approval gate.

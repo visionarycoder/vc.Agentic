@@ -13,7 +13,7 @@ metadata:
 
 # Project closure
 
-Obtain the complete original inventory and authorized history independently of the delivery producer. Apply the adopted [closure rules](https://github.com/visionarycoder/vc.Governance/blob/b718c341f28ea347e50b5ceb222ee610d60fe3dd/docs/software-delivery-governance/workflows/project-delivery.md#reconcile-and-close). Reject increment-only inventories. Compare required and actual IDs both ways and route omissions or extras through change control. Retain approved removals, deferral owners and revisit triggers.
+Obtain the complete original inventory and authorized history independently of the delivery producer. Apply the adopted [closure rules](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/workflows/project-delivery.md#reconcile-and-close). Reject increment-only inventories. Compare required and actual IDs both ways and route omissions or extras through change control. Retain approved removals, deferral owners and revisit triggers.
 
 For each feature verify PO, SA and TA decisions and real interaction results on the exact candidate. For each application verify quality, release, health, recovery, documentation and support acceptance. Preserve residual risks and retained evidence. Escalate complete cancellation for a separate CEO archival decision.
 

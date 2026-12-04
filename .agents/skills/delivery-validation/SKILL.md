@@ -13,7 +13,7 @@ metadata:
 
 # Delivery validation
 
-Read the adopted [validator contract](https://github.com/visionarycoder/vc.Governance/blob/b718c341f28ea347e50b5ceb222ee610d60fe3dd/tools/TOOLS.md#project-delivery). The protected caller selects ready for startup, planned for implementation, integrated for feature acceptance or promotion and closed for full reconciliation. Reject a producer-selected gate or inventory.
+Read the adopted [validator contract](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/tools/TOOLS.md#project-delivery). The protected caller selects ready for startup, planned for implementation, integrated for feature acceptance or promotion and closed for full reconciliation. Reject a producer-selected gate or inventory.
 
 Use an independently built validator from the adopted revision. Run the following with protected paths and retain the exit status, invocation, input digests, validator revision and output.
 

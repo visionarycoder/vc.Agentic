@@ -5,7 +5,7 @@ description: "Specify the requested interface and primary-constructor shape."
 document-type: "template"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Component initialization template
@@ -41,4 +41,4 @@ The user requested an ILoggerFactory constructor. The inspected vc.Ifx.Component
 
 The empty interface is an initialization skeleton. Add only reviewed contract operations and service metadata required by the consuming design. These samples do not choose transport or hosting.
 
-See the [concrete samples](../../samples/components/README.md). Caller-facing resolution must preserve Governance's [component proxy policy](https://github.com/visionarycoder/vc.Governance/blob/vc-governance-backup/docs/patterns/component-proxies.md). An empty skeleton provides no proxy chain or production registration.
+See the [concrete samples](../../samples/components/README.md). Caller-facing resolution must preserve the adopted [call hierarchy](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/implementation-standards/architecture/architecture-and-vbd-boundaries.md#call-hierarchy-closed-list) and the approved proxy design. An empty skeleton provides no proxy chain or production registration.

@@ -5,7 +5,7 @@ description: "Preserve scoped source guidance for skill-discovery-guide."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-04"
 ---
 
 # Skill Discovery Guide
@@ -47,7 +47,7 @@ Agent routes ambiguous prompts to the smallest skill set that covers the work.
 | 1 | Agent classifies the prompt as technology, problem, pattern, or system. | Review intake row. | One primary lens is selected. |
 | 2 | Agent checks the route table and selects one bundle or one specialist family. | Review route decision. | One route is selected. |
 | 3 | Agent narrows the choice to one specialist or one ordered learning path. | Review final route. | The route is directly actionable. |
-| 4 | Agent opens the selected `SKILL.md` and follows it. | Review execution log. | Work continues from the selected skill. |
+| 4 | Agent verifies assignment and adopted authority, then follows the applicable steps. | Review execution log. | Work continues from the selected skill. |
 
 ## Rule Matrix
 
@@ -65,7 +65,7 @@ Agent routes ambiguous prompts to the smallest skill set that covers the work.
 | Need | Pattern | Reference |
 |---|---|---|
 | Full inventory by category | Use the category catalog instead of expanding this file. | `references/inventory-by-category.md` |
-| Find any skill by name or purpose | Use the complete lookup. | `references/skill-lookup.md` |
+| Find any skill by name or purpose | Search the generated inventory. | `references/skill-lookup.md` |
 | Bundle lookup | Use the router index. | `references/bundle-router-index.md` |
 | Complexity sizing | Use the complexity index. | `references/complexity-index.md` |
 | Cross-stack combinations | Use the dependency and problem matrices. | `references/cross-reference-matrix.md` |
