@@ -1442,6 +1442,7 @@
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />
     <File Path="tests/test_instruction_consistency.py" />
+    <File Path="tests/test_portable_records.py" />
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />
@@ -1452,6 +1453,7 @@
     <File Path="tools/Test-CSharpLayout.ps1" />
     <File Path="tools/Test-CSharpLayoutFixtures.ps1" />
     <File Path="tools/agent_entry.py" />
+    <File Path="tools/portable_records.py" />
     <File Path="tools/skills.py" />
     <File Path="tools/validate_frontmatter.py" />
   </Folder>

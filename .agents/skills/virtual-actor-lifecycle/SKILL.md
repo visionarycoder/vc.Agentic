@@ -15,6 +15,15 @@ metadata:
 
 Use the suite's adopted [agent identity and persistence contract](https://github.com/visionarycoder/vc.Governance/blob/f1d11bd88fe6983b90975973d330f8317df67d4d/docs/software-delivery-governance/infrastructure/agent-identity-and-persistence.md) from Governance 2.12.0 or later. Verify [harness qualification](../harness-qualification/SKILL.md) for the current configuration. Use the application suite's directory, queues, evidence and dispatch controls. This procedure grants no authority.
 
+## Coordinated runtime (Governance 2.16.0 and later)
+
+Apply the adopted [runtime directory and portable event contract](https://github.com/visionarycoder/vc.Governance/blob/a1e1bd9e6ff30780262e404ad6dc3d7c02a14ade/docs/software-delivery-governance/infrastructure/durable-context-and-rehydration.md#agent-runtime-directory). Resolve a registered canonical address through the trusted suite root, not by searching sessions or using a worker-selected checkout. A manifest or context file alone cannot register or authorize an agent. Use one runtime authority across all clients and worktrees; remote harnesses use authenticated operations, not shared SQLite files. Capture the real human identity and grant at intake; all participants use the same CEO authority and PM dispatch.
+
+- Read local committed state and current authority at each consequential effect. Never restore execution permissions from Git or a persisted session. Fence stale host, PM and activation generations. Stop shared writes on loss of authority or independent observation.
+- Keep runtime databases, private sessions, credentials and temporary artifacts under the ignored local root. Commit only approved portable event and checkpoint records through the authorized publication path. Preserve accepted sequence, expected revision, causal references, provenance and digests. Never merge SQLite or use Git as a live queue.
+- On retry reconcile the processed message receipt, local mutation and transactional outbox. Verify publication at the protected Git revision before claiming a portable checkpoint. Preserve conflicting proposals and escalate divergent histories; never select a winning branch automatically. Rebuild from verified accepted records and reconcile outstanding effects before dispatch.
+- Disconnected work is limited to authorized isolated candidates and proposals against pinned inputs. It cannot create assignments, grant authority or publish accepted transitions. Reconcile on return under current ownership and independent verification. Host handoff requires confirmed revocation and fresh authority.
+
 ## Route and wake
 
 1. Resolve the suite and canonical agent address before routing. An alias and the current name share a mailbox. Reject unknown, retired, ambiguous or wrong-suite routes. Preserve the request for disposition.

@@ -22,6 +22,52 @@ try
         Console.WriteLine($"Checked {stage} structure.");
         return 0;
     }
+    if (args is ["restore-portable", var target, var planPath, var suiteId, var sourceRevision, var planDigest])
+    {
+        byte[] bytes = File.ReadAllBytes(planPath);
+        if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != planDigest)
+            throw new InvalidDataException("Replay plan digest mismatch.");
+        using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { AllowDuplicateProperties = false });
+        var plan = document.RootElement;
+        if (plan.GetProperty("schemaVersion").GetInt32() != 1
+            || plan.GetProperty("suiteId").GetString() != suiteId
+            || plan.GetProperty("revision").GetString() != sourceRevision
+            || string.IsNullOrWhiteSpace(sourceRevision) || string.IsNullOrWhiteSpace(suiteId))
+            throw new InvalidDataException("Replay plan suite or revision mismatch.");
+
+        // A restore is never a live writer. Exclusive creation prevents replacing existing state.
+        using (File.Open(target, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
+        using var projection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = target, Mode = SqliteOpenMode.ReadWrite, Pooling = false
+        }.ToString());
+        projection.Open();
+        var store = new SqliteRevisionStore(projection);
+        store.Initialize();
+        foreach (var entry in plan.GetProperty("events").EnumerateArray())
+        {
+            string content = entry.GetProperty("content").GetString() ?? throw new InvalidDataException("Missing event content.");
+            string id = entry.GetProperty("eventId").GetString() ?? throw new InvalidDataException("Missing event ID.");
+            string address = entry.GetProperty("address").GetString() ?? throw new InvalidDataException("Missing event address.");
+            string hash = entry.GetProperty("sha256").GetString() ?? throw new InvalidDataException("Missing event digest.");
+            long expected = entry.GetProperty("expectedRevision").GetInt64();
+            long resulting = entry.GetProperty("resultingRevision").GetInt64();
+            using var eventDocument = JsonDocument.Parse(content, new JsonDocumentOptions { AllowDuplicateProperties = false });
+            var record = eventDocument.RootElement;
+            if (record.GetProperty("suiteId").GetString() != suiteId
+                || record.GetProperty("eventId").GetString() != id
+                || record.GetProperty("address").GetString() != address
+                || record.GetProperty("expectedRevision").GetInt64() != expected
+                || record.GetProperty("resultingRevision").GetInt64() != resulting
+                || resulting != checked(expected + 1)
+                || Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(content))) != hash)
+                throw new InvalidDataException("Replay event differs from validated plan.");
+            var receipt = store.Commit(address, expected, id, content);
+            store.ConfirmPublication(receipt.RequestId, sourceRevision, hash);
+        }
+        Console.WriteLine("Restored isolated projection; independent reconciliation and fresh authority required.");
+        return 0;
+    }
     if (args.Length < 2) throw new ArgumentException("Expected command and database path.");
     using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = args[1],
         Mode = args[0] == "init" ? SqliteOpenMode.ReadWriteCreate : SqliteOpenMode.ReadWrite }.ToString());
@@ -53,7 +99,16 @@ try
         case ["confirm", _, var requestId]:
             journal.ConfirmPublication(requestId);
             break;
-        default: throw new ArgumentException("Expected init, advance, assess, read, next, confirm, integrity or gate.");
+        case ["confirm-at", _, var publicationId, var destinationRevision, var contentDigest]:
+            journal.ConfirmPublication(publicationId, destinationRevision, contentDigest);
+            break;
+        case ["publication-revision", _, var publicationId]:
+            Console.WriteLine(JsonSerializer.Serialize(journal.ReadPublicationRevision(publicationId)));
+            break;
+        case ["history", _, var historyAddress]:
+            Console.WriteLine(JsonSerializer.Serialize(journal.ReadHistory(historyAddress)));
+            break;
+        default: throw new ArgumentException("Unknown delivery adapter command.");
     }
     return 0;
 }
