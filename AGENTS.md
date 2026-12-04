@@ -5,7 +5,7 @@ description: "Maintain reusable skills within repository ownership and task auth
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Agent instructions
@@ -19,6 +19,8 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 - To change the library itself: follow the maintenance rules below and `tools/README.md`.
 
 ## Working on a governed assignment
+
+For Governance 2.14.0 and later use [specialist assignments](.agents/skills/specialist-assignments/SKILL.md) to resolve database, infrastructure and client owners before dispatch. The PO owns journeys and UAT decisions. Preserve the independent TA decision.
 
 For Governance 2.12.0 and later use [project initialization](.agents/skills/project-initialization/SKILL.md), [requirements completeness](.agents/skills/requirements-completeness/SKILL.md), [integration planning](.agents/skills/integration-planning/SKILL.md), [delivery validation](.agents/skills/delivery-validation/SKILL.md) and [project closure](.agents/skills/project-closure/SKILL.md) at their applicable transitions. With 2.13.0 apply the adopted work rules through the protected suite writer. Recheck prerequisite revisions, holds and active execution at the point of action.
 

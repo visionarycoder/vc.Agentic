@@ -15,7 +15,7 @@ templates = governance / "templates"
 delivery = templates / "project-delivery"
 qualify = runpy.run_path(str(root / ".agents/skills/harness-qualification/scripts/qualify.py"))
 cases = qualify["cases_from"]((governance / "docs/ONBOARDING.md").read_bytes())
-if len(cases) < 38:
+if len(cases) < 41:
     raise RuntimeError("Adopted onboarding is missing delivery exercises")
 
 

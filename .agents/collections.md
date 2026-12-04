@@ -69,7 +69,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [metric-diagnostics](skills/metric-diagnostics/SKILL.md)
 - [visualize-data](skills/visualize-data/SKILL.md)
 
-## Additional workflows, integrations, and specialist utilities (168)
+## Additional workflows, integrations, and specialist utilities (169)
 
 - [agent-instruction-maintenance](skills/agent-instruction-maintenance/SKILL.md)
 - [analyzing-architecture](skills/analyzing-architecture/SKILL.md)
@@ -196,6 +196,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [social-media-repurposer](skills/social-media-repurposer/SKILL.md)
 - [solution-markdown-sync](skills/solution-markdown-sync/SKILL.md)
 - [source-grounded-research](skills/source-grounded-research/SKILL.md)
+- [specialist-assignments](skills/specialist-assignments/SKILL.md)
 - [sprite-pipeline](skills/sprite-pipeline/SKILL.md)
 - [statistical-and-uncertainty-visualization](skills/statistical-and-uncertainty-visualization/SKILL.md)
 - [subagent-driven-development](skills/subagent-driven-development/SKILL.md)

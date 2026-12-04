@@ -10,14 +10,14 @@ updated: "2026-12-04"
 
 # Skill catalog
 
-The library contains **216 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
+The library contains **217 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
 
 | Collection | Skills |
 | --- | --- |
 | Recommended development core | 15 |
 | Volatility-based decomposition architecture | 29 |
 | Data analysis and visualization | 4 |
-| Additional workflows, integrations, and specialist utilities | 168 |
+| Additional workflows, integrations, and specialist utilities | 169 |
 
 | Skill | Collection | Purpose |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ The library contains **216 skills**. All entrypoints are under `skills/<name>/SK
 | [migrate-customizations](skills/migrate-customizations/SKILL.md) | optional | Guide a safe, reversible migration of VS Code agent customizations when launched from the Agent Customizations Migrations page with VS Code-generated migration context. |
 | [minimal-code-rules](skills/minimal-code-rules/SKILL.md) | optional | Apply Karpathy's coding rules (think before coding, simplicity first, surgical changes, goal-driven execution) to design and code so the team writes the minimum that fulfills the requirements and n... |
 | [performance-load-testing](skills/performance-load-testing/SKILL.md) | optional | Write load, stress, and soak tests that verify non-functional thresholds, and benchmark hot paths with evidence. |
-| [plan-ui-change](skills/plan-ui-change/SKILL.md) | optional | When asked to build a complex UI feature, **plan the component decomposition first, then immediately implement it**. A single monolithic page component is almost never the right answer — break the ... |
+| [plan-ui-change](skills/plan-ui-change/SKILL.md) | optional | Plan Blazor client components from PO journeys and Manager contracts and hand off an approved design to the Client Developer. |
 | [plugin-creator](skills/plugin-creator/SKILL.md) | optional | Create and scaffold plugin directories for Codex with a required `.codex-plugin/plugin.json`, optional plugin folders/files, and baseline placeholders you can edit before publishing or testing. Use... |
 | [plugin-eval](skills/plugin-eval/SKILL.md) | optional | Help engineers evaluate a local skill or plugin, explain why it scored that way, show what to fix first, measure real token usage, benchmark starter scenarios, or decide what to run next. Use when ... |
 | [post-implementation-cleanup](skills/post-implementation-cleanup/SKILL.md) | optional | Cleans up low-value agent artifacts after implementation while preserving durable documentation and operational knowledge. |
@@ -159,6 +159,7 @@ The library contains **216 skills**. All entrypoints are under `skills/<name>/SK
 | [social-media-repurposer](skills/social-media-repurposer/SKILL.md) | optional | Turns one idea, article, or transcript into platform-native posts for X/Twitter, LinkedIn, and Instagram, matching each platform's tone, length, and format. Use when the user wants to repurpose con... |
 | [solution-markdown-sync](skills/solution-markdown-sync/SKILL.md) | optional | Keeps repository solution files synchronized with markdown assets when project conventions require inclusion. |
 | [source-grounded-research](skills/source-grounded-research/SKILL.md) | optional | Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading... |
+| [specialist-assignments](skills/specialist-assignments/SKILL.md) | optional | Route managed schemas, environments and interactive clients to authorized design and implementation owners and reconcile handoffs before dispatch or release. |
 | [sprite-pipeline](skills/sprite-pipeline/SKILL.md) | optional | Generate and normalize 2D sprite animations. Use when the user asks for full-strip generation from approved source frames, consistent anchor and scale normalization, or preview assets for browser-g... |
 | [statistical-and-uncertainty-visualization](skills/statistical-and-uncertainty-visualization/SKILL.md) | optional | Design statistically honest and uncertainty-aware visualizations. Use when the user needs help showing distributions, intervals, confidence, missingness, sampling effects, or analytical rigor in ch... |
 | [subagent-driven-development](skills/subagent-driven-development/SKILL.md) | optional | Execute an accepted implementation plan with authorized delegated implementation and review when those capabilities are available. |

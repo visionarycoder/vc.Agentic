@@ -845,6 +845,9 @@
   <Folder Name="/.agents/skills/source-grounded-research/">
     <File Path=".agents/skills/source-grounded-research/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/specialist-assignments/">
+    <File Path=".agents/skills/specialist-assignments/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/sprite-pipeline/">
     <File Path=".agents/skills/sprite-pipeline/SKILL.md" />
   </Folder>

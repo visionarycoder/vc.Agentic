@@ -5,12 +5,12 @@ description: "Build and exercise a single-writer delivery adapter with adopted G
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Suite delivery adapter
 
-This reference CLI connects the Governance 2.13 work rules and delivery checks with the Ifx 2.0 SQLite journal. The consuming suite owns the deployed writer and protected evidence. Build against approved Release assemblies using .NET 10. From the Agentic root run the following commands with absolute paths.
+This reference CLI connects the Governance 2.14 work rules and delivery checks with the Ifx 2.0 SQLite journal. The consuming suite owns the deployed writer and protected evidence. Build against approved Release assemblies using .NET 10. From the Agentic root run the following commands with absolute paths.
 
 ```text
 dotnet build samples/delivery/Delivery.csproj -c Release -p:IfxAssembly=<Ifx.dll> -p:GovernanceAssembly=<GovernanceValidator.dll>
@@ -38,6 +38,8 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 
 Use the exact field names from [Transition](Transition.cs) and [Control](Control.cs). The protected host supplies the control record separately. RequestHash is lowercase SHA-256 of the exact request bytes. Generation is a revision reference such as `pm@1`. Dependencies map work IDs to completed revisions. Expected is the current revision or zero for creation. Use one unique request ID per mutation. Record the active worker execution at assignment and rotate on reassignment. The PM records acceptance only after independently verified decisions.
 
-The evidence directory is a frozen read-only snapshot containing scope.json, delivery.json and the applicable change-set.lsi.json. Digests maps those filenames to independently verified lowercase SHA-256 hashes. Receipts maps the [transition table](https://github.com/visionarycoder/vc.Governance/blob/ee6388f191b1f69c4090abaa9ee958071661ef63/templates/project-delivery/transitions.json) checks and the additional work-kind conditions to authoritative address@revision references. The suite verifies that the LSI manifest, receipts and candidate belong together. The adapter checks the supplied facts and cannot authenticate them. See the [fixture](../../tests/delivery_smoke.py) for executable payload examples.
+The evidence directory is a frozen read-only snapshot containing scope.json, delivery.json and the applicable change-set.lsi.json. Digests maps those filenames to independently verified lowercase SHA-256 hashes. Receipts maps the [transition table](https://github.com/visionarycoder/vc.Governance/blob/b718c341f28ea347e50b5ceb222ee610d60fe3dd/templates/project-delivery/transitions.json) checks and the additional work-kind conditions to authoritative address@revision references. The suite verifies that the LSI manifest, receipts and candidate belong together. The adapter checks the supplied facts and cannot authenticate them. See the [fixture](../../tests/delivery_smoke.py) for executable payload examples.
 
 On denial keep the original outcome, alert the owner and reconcile. Use the same request ID for identical retries. Read historical receipts to recover an uncertain result. Drain pending publications in order with one consumer. Store the receipt ID and highest revision at the destination before confirmation. Never replay a business operation to regenerate a view.
+
+The fixture checks discovery of Q01–Q41. The host must resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.

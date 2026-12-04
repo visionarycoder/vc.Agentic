@@ -5,7 +5,7 @@ description: "Reusable agent skills, supporting resources, task templates, and i
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # vc.Agentic
@@ -45,7 +45,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.3.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.4.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 
@@ -84,3 +84,5 @@ Original repository material uses the [MIT License](LICENSE). Imported skills an
 Every skill uses the [extended metadata profile](tools/README.md). Run `python tools/skills.py check` to validate the library and `python tools/skills.py refresh` after changes (it also regenerates the solution). The GitHub Actions validation workflow runs the frontmatter validator, repository check, and maintenance unit tests on pushes and pull requests across Python 3.10, 3.11, and 3.12.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled license evidence.
+
+For Governance 2.14 and later, use [specialist assignments](.agents/skills/specialist-assignments/SKILL.md) to prepare schema, environment and client handoffs and collect PO journey decisions.

@@ -7,19 +7,19 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Database Design Standards
 
-Load this skill when the `developer` agent works in layer `database` (write scope `database/**`).
+Resolve the [Database Architect and Database Developer](../specialist-assignments/SKILL.md) and the granted schema scope. Apply the modeling conventions below only when adopted by the suite.
 
 ## Gate 2 Additions
 
-- Submit a proposal to `application-architect` before changing any schema. Include tables, keys, relationships, and deviations from the detailed design.
-- Stop and ask `application-architect` through the work item when the detailed design is ambiguous.
-- Write documentation and data model diagrams directly under `docs/**`.
+- Obtain Database Architect approval for the Database Developer plan before changing any schema. Include tables, keys, relationships, and deviations from the detailed design.
+- Stop and ask the Database Architect through the work item when the detailed design is ambiguous.
+- Route documentation through the Scribe. Bind migration artifacts to source and target versions, digest, compatibility, backfill checkpoints, recovery and independent reconciliation. Hand reviewed scripts to DevOps for authorized execution.
 
 ## Design Rules
 
@@ -88,7 +88,9 @@ Applies only to enterprise data warehouse data marts.
 
 ## Security and Exemptions
 
+Apply agency-specific examples only under the corresponding adopted policy.
+
 - Notify the DBA and the agency cybersecurity office when a database holds WaTech category 3 or 4 data.
 - Never store full magnetic-stripe track data, card-validation codes, or PINs. Protect any permitted cardholder data per PCI DSS.
-- The DBA keeps final authority over physical structure. Route physical-design disagreements to `application-architect`.
+- The Database Architect owns physical structure. Route cross-component disagreements to the SA. Apply external policy approvals where the adopting suite requires them.
 - Document every deviation from the standard with its reason, mitigation, and remediation plan. A deviation needs signed approval from the IT Assistant Director, Data Management Services. Never deviate without a human approval recorded on the work item.

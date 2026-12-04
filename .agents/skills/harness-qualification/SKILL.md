@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
@@ -17,7 +17,7 @@ Use the suite's adopted vc.Governance checkout and a disposable environment. The
 
 ## Prepare
 
-Governance 2.12.0 adds Q33–Q36 for startup, requirements, integration and closure. Version 2.13.0 adds Q37–Q38 for competing writes, publication recovery, dependency invalidation and reassignment. Run the full adopted table. Route approved evidence to [delivery validation](../delivery-validation/SKILL.md).
+Governance 2.12.0 adds Q33–Q36 for startup, requirements, integration and closure. Version 2.13.0 adds Q37–Q38 for competing writes, publication recovery, dependency invalidation and reassignment. Version 2.14.0 adds Q39–Q41 for schema grants, target drift and client acceptance. Run the full adopted table. Route approved evidence to [delivery validation](../delivery-validation/SKILL.md).
 
 Obtain the **current** run baseline directly from protected suite records. Reject a worker-selected baseline, a superseded run or a mismatch with the active harness, environment, policy or Governance checkout. Identify contributors by persistent identity across all harnesses and delegation paths. Use separate identities for the observer, TA and Governance Auditor.
 

@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.3.0"
-updated: "2026-12-03"
+version: "1.4.0"
+updated: "2026-12-04"
 ---
 
 # VERSION
 
-1.3.0
+1.4.0
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.4.0 | 2026-12-04 | Added specialist assignment routing, environment and database handoffs, client plan approval and PO journey acceptance for Governance 2.14. |
 | 1.3.0 | 2026-12-03 | Added five project delivery skills, qualification updates and a reference adapter for Governance 2.13 and Ifx revision storage. |
 | 1.2.1 | 2026-12-03 | Aligned contract publication, component planning, duplicate analysis and qualification instructions with Governance 2.11.0. |
 | 1.2.0 | 2026-12-03 | Added harness qualification, recovery policy checks and evidence review for governed suites. |

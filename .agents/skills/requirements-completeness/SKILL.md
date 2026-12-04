@@ -7,13 +7,15 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
 # Requirements completeness
 
-Retrieve the independent scope inventory and original inputs. Reconcile selected IDs and dependencies against the PO priority revision. Consult the adopted [review matrix](https://github.com/visionarycoder/vc.Governance/blob/ee6388f191b1f69c4090abaa9ee958071661ef63/docs/software-delivery-governance/workflows/project-delivery.md#review-requirements-before-committing-work) and [ontology](../vbd-project-ontology/SKILL.md).
+Retrieve the independent scope inventory and original inputs. Reconcile selected IDs and dependencies against the PO priority revision. Consult the adopted [review matrix](https://github.com/visionarycoder/vc.Governance/blob/b718c341f28ea347e50b5ceb222ee610d60fe3dd/docs/software-delivery-governance/workflows/project-delivery.md#review-requirements-before-committing-work) and [ontology](../vbd-project-ontology/SKILL.md).
+
+For each interactive use case obtain PO-owned journey IDs, actors, preconditions, success and exception paths, accessibility criteria and UAT expectations. Link them to the scope revision.
 
 For every matrix row request a disposition from the designated owner. Record a measurable workload, window, threshold and pass rule or an observable example with expected outcome. Obtain the TA verification design and decision references. Record rationale for every permitted exclusion. Keep unresolved questions, due dates, owners and dependent IDs visible. Never fill missing targets with sample values.
 

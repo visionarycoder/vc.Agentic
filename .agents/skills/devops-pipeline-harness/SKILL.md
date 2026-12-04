@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-04"
   collection: "optional"
 ---
 
@@ -27,7 +27,7 @@ Load this skill when the `developer` agent works in layer `devops` (write scope 
 | Database | `database` layer project builds and publishes a dacpac |
 | Artifacts | Versioned artifacts publish on tags |
 | Compile stage | Build checks for security vulnerabilities, runs unit tests, then creates artifacts stored in Azure DevOps (release standard) |
-| QA stage | Release deploys to QA automatically; integration tests run there |
+| QA stage | Release deploys to the accepted QA target under the authorized release plan and integration tests run there |
 | Production approval | Pre-deployment approver exists and has no write permission to the code repository |
 | Merge to main | Final branch merges into `main` only after production deployment completes |
 | Hot fix | Expedited path uses the same stages and approvals |
@@ -36,13 +36,13 @@ Load this skill when the `developer` agent works in layer `devops` (write scope 
 
 ## Process
 
-1. Submit a proposal to `application-architect`: stages, triggers, environments, and service connections. Wait for approval before writing (Gate 2).
+1. The DevOps Developer obtains DevOps Architect approval for stages, triggers and deployment connections. Check the [Infrastructure AA accepted target and database handoff](../specialist-assignments/SKILL.md) before deployment. Return drift to the Infrastructure AA.
 2. Implement the pipelines using templates in `.devops/pipelines/` to avoid duplication.
 3. Validate with the Azure DevOps YAML validation API or a dry-run, and confirm a run succeeds.
 
 ## Rules
 
-- Use the `az devops` CLI for pipeline, variable group, environment, and service connection setup.
+- Use approved tooling for pipeline bindings. The Infrastructure Developer provisions managed environments under the Infrastructure AA plan.
 - Create secrets and service connections through `az devops`. Secrets never appear in files, logs, commits, or work items. Prefer workload identity federation and managed identity over stored secrets.
 - Pin task and template versions.
 - Keep production deployment behind an approval gate.
