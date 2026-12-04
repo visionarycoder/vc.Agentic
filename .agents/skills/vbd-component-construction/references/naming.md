@@ -2,9 +2,13 @@
 title: Naming Rules
 doc_type: reference
 status: active
-last_updated: 2026-08-14
+last_updated: 2026-12-04
 ---
 # Naming Rules
+
+## C# files and namespaces
+
+Use the exact project RootNamespace followed by the case-sensitive directory segments below the project. When moving a file, update its namespace, imports, qualified references, generators and metadata lookups in the same change. Start owned namespaces with `vc.`. Use one file-scoped namespace and one top-level type per C# file. Nested declarations stay with their owner. Name the file after the type, ignoring generic parameters when it is the only type of that name in its namespace. If different arities coexist, keep the non-generic name and suffix each generic filename. Use `Identity.cs` and `IdentityOfT.cs` for `Identity` and `Identity<T>`. For multiple parameters use their declared names joined by `And`, as in `QuerySpecOfTAndTResult.cs`. Re-evaluate siblings on addition or removal. Only actual partial declarations may use a descriptive suffix such as `Identity.Serialization.cs`. Keep a primary file for the type. Compiler-generated sources and pure top-level executable statements are exempt. Files that contain only global imports or assembly attributes declare no type. Run `pwsh -NoProfile -File tools/Test-CSharpLayout.ps1` from the repository root before submitting changes. For standalone examples below `samples/components`, use `vc.Agentic.Samples.Components` followed by the component folder.
 
 ## Projects
 

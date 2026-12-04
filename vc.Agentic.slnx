@@ -1446,6 +1446,8 @@
   <Folder Name="/tools/">
     <File Path="tools/Generate-Book-Style-Index.ps1" />
     <File Path="tools/README.md" />
+    <File Path="tools/Test-CSharpLayout.ps1" />
+    <File Path="tools/Test-CSharpLayoutFixtures.ps1" />
     <File Path="tools/agent_entry.py" />
     <File Path="tools/skills.py" />
     <File Path="tools/validate_frontmatter.py" />
