@@ -255,6 +255,9 @@
   <Folder Name="/.agents/skills/deep-security-scan/">
     <File Path=".agents/skills/deep-security-scan/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/delivery-validation/">
+    <File Path=".agents/skills/delivery-validation/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/dependency-map/">
     <File Path=".agents/skills/dependency-map/SKILL.md" />
   </Folder>
@@ -510,6 +513,9 @@
   <Folder Name="/.agents/skills/incident-response/">
     <File Path=".agents/skills/incident-response/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/integration-planning/">
+    <File Path=".agents/skills/integration-planning/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/integration-testing/">
     <File Path=".agents/skills/integration-testing/SKILL.md" />
   </Folder>
@@ -582,6 +588,9 @@
   <Folder Name="/.agents/skills/product-business-analysis/">
     <File Path=".agents/skills/product-business-analysis/SKILL.md" />
   </Folder>
+  <Folder Name="/.agents/skills/project-closure/">
+    <File Path=".agents/skills/project-closure/SKILL.md" />
+  </Folder>
   <Folder Name="/.agents/skills/project-decomposition/">
     <File Path=".agents/skills/project-decomposition/SKILL.md" />
   </Folder>
@@ -596,6 +605,9 @@
   </Folder>
   <Folder Name="/.agents/skills/project-decomposition/templates/">
     <File Path=".agents/skills/project-decomposition/templates/output-template.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/project-initialization/">
+    <File Path=".agents/skills/project-initialization/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/project-recon/">
     <File Path=".agents/skills/project-recon/SKILL.md" />
@@ -650,6 +662,9 @@
   </Folder>
   <Folder Name="/.agents/skills/reproducible-notebooks/">
     <File Path=".agents/skills/reproducible-notebooks/SKILL.md" />
+  </Folder>
+  <Folder Name="/.agents/skills/requirements-completeness/">
+    <File Path=".agents/skills/requirements-completeness/SKILL.md" />
   </Folder>
   <Folder Name="/.agents/skills/resolving-merge-conflicts/">
     <File Path=".agents/skills/resolving-merge-conflicts/SKILL.md" />
@@ -1396,6 +1411,16 @@
     <File Path="samples/components/PricingEngine/IPricingEngine.cs" />
     <File Path="samples/components/PricingEngine/PricingEngine.cs" />
   </Folder>
+  <Folder Name="/samples/delivery/">
+    <File Path="samples/delivery/Control.cs" />
+    <File Path="samples/delivery/Delivery.csproj" />
+    <File Path="samples/delivery/Entry.cs" />
+    <File Path="samples/delivery/Evidence.cs" />
+    <File Path="samples/delivery/Program.cs" />
+    <File Path="samples/delivery/README.md" />
+    <File Path="samples/delivery/Scribe.cs" />
+    <File Path="samples/delivery/Transition.cs" />
+  </Folder>
   <Folder Name="/templates/">
     <File Path="templates/README.md" />
     <File Path="templates/task-brief.md" />
@@ -1405,6 +1430,7 @@
     <File Path="templates/components/component-initialization.md" />
   </Folder>
   <Folder Name="/tests/">
+    <File Path="tests/delivery_smoke.py" />
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />

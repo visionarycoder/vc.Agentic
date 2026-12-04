@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>vc.Agentic.Samples.Delivery</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Ifx" HintPath="$(IfxAssembly)" />
+    <Reference Include="GovernanceValidator" HintPath="$(GovernanceAssembly)" />
+    <PackageReference Include="System.Diagnostics.DiagnosticSource" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.0" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
+  </ItemGroup>
+  <Target Name="RequireAdoptedAssemblies" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(IfxAssembly)') Or !Exists('$(GovernanceAssembly)')" Text="Supply IfxAssembly and GovernanceAssembly from the adopted releases." />
+  </Target>
+</Project>

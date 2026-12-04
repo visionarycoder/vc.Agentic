@@ -20,6 +20,8 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 
 ## Working on a governed assignment
 
+For Governance 2.12.0 and later use [project initialization](.agents/skills/project-initialization/SKILL.md), [requirements completeness](.agents/skills/requirements-completeness/SKILL.md), [integration planning](.agents/skills/integration-planning/SKILL.md), [delivery validation](.agents/skills/delivery-validation/SKILL.md) and [project closure](.agents/skills/project-closure/SKILL.md) at their applicable transitions. With 2.13.0 apply the adopted work rules through the protected suite writer. Recheck prerequisite revisions, holds and active execution at the point of action.
+
 For Governance 2.11.0 and later, apply the suite's adopted minimum implementation workflow ([2.11.0 reference](https://github.com/visionarycoder/vc.Governance/blob/2a359839d77b51e38364fc02069ec4313c4cd7b9/docs/software-delivery-governance/workflows/implementation.md)) to production, tests, infrastructure and generated code. Verify the increment's Surface Area review. Before writes, record inspected sources, reuse choices, gaps, minimum new behavior and removal opportunities in the plan for the responsible architect. Recheck current sources on resumption and obtain reapproval for affected plans when inputs change. Never optimize for line counts.
 
 For Governance 2.11.0 and later use [contract-first construction](.agents/skills/vbd-contract-first-construction/SKILL.md#contract-publication) to separate contract publication, concurrent service development and integration acceptance.

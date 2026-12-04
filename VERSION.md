@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.2.1"
+version: "1.3.0"
 updated: "2026-12-03"
 ---
 
 # VERSION
 
-1.2.1
+1.3.0
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.3.0 | 2026-12-03 | Added five project delivery skills, qualification updates and a reference adapter for Governance 2.13 and Ifx revision storage. |
 | 1.2.1 | 2026-12-03 | Aligned contract publication, component planning, duplicate analysis and qualification instructions with Governance 2.11.0. |
 | 1.2.0 | 2026-12-03 | Added harness qualification, recovery policy checks and evidence review for governed suites. |
 | 1.1.0 | 2026-11-24 | Removed technology-specific and creative-production skills (225 to 208 skills), removed empty collections, normalized line endings to LF, and repaired stale cross-references. |

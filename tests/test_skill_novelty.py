@@ -1,11 +1,13 @@
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).parents[1] / '.agents/skills/skill-novelty-audit/scripts/novelty.py'
 spec = spec_from_file_location('novelty', SCRIPT)
 novelty = module_from_spec(spec)
-spec.loader.exec_module(novelty)
+with patch("sys.dont_write_bytecode", True):
+    spec.loader.exec_module(novelty)
 
 SKILL = '''---
 name: "x"

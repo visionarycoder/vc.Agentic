@@ -5,19 +5,19 @@ description: "Locate agent-neutral skills by capability and collection."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Skill catalog
 
-The library contains **211 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
+The library contains **216 skills**. All entrypoints are under `skills/<name>/SKILL.md`. [Inventory](inventory.csv) records current metadata and hashes. [Collections](collections.md) distinguish the recommended core from optional capabilities. [Maintenance](../tools/README.md) describes validation and safe changes.
 
 | Collection | Skills |
 | --- | --- |
 | Recommended development core | 15 |
 | Volatility-based decomposition architecture | 29 |
 | Data analysis and visualization | 4 |
-| Additional workflows, integrations, and specialist utilities | 163 |
+| Additional workflows, integrations, and specialist utilities | 168 |
 
 | Skill | Collection | Purpose |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ The library contains **211 skills**. All entrypoints are under `skills/<name>/SK
 | [database-design-standards](skills/database-design-standards/SKILL.md) | optional | Apply data modeling, naming, data type, dimensional model, data mart, and security rules when the developer layer is database. |
 | [debug-live](skills/debug-live/SKILL.md) | optional | Drive an interactive VS Code debugger to investigate bugs, failing tests, wrong/null variable values, unexpected runtime behavior, and other "it doesn't work" reports. Use this skill whenever specu... |
 | [deep-security-scan](skills/deep-security-scan/SKILL.md) | optional | Use when the user asks for a deep, exhaustive, multi-pass, or variance-reducing repository-wide or scoped-path Codex Security scan. Run repeated complete independent Standard scans with the Codex S... |
+| [delivery-validation](skills/delivery-validation/SKILL.md) | optional | Check Governance delivery and LSI records against independently obtained baselines before enabling planning, implementation, promotion or closure. |
 | [dependency-map](skills/dependency-map/SKILL.md) | optional | Generate dependency map diagram from project build files |
 | [design-kpis](skills/design-kpis/SKILL.md) | optional | Design KPI frameworks, metric definitions, targets, guardrails, and measurement plans for product or business decisions. Use when success metrics, drivers, guardrails, targets, or the measurement a... |
 | [design-smell-detection](skills/design-smell-detection/SKILL.md) | optional | Detect structural and architectural design smells that indicate poor modularity, coupling, or separation of concerns. |
@@ -99,6 +100,7 @@ The library contains **211 skills**. All entrypoints are under `skills/<name>/SK
 | [implement](skills/implement/SKILL.md) | optional | Implement a piece of work based on a spec or set of tickets. |
 | [improve-skill](skills/improve-skill/SKILL.md) | optional | Turn plugin-eval findings into a concrete rewrite brief for a Codex skill. Use when the user already evaluated a skill and now wants Codex to improve it, especially after asking what to fix first. |
 | [incident-response](skills/incident-response/SKILL.md) | optional | Detect, stabilize, diagnose, and learn from production incidents with severity, rollback-first mitigation, and follow-up work items. |
+| [integration-planning](skills/integration-planning/SKILL.md) | optional | Sequence actual VBD interactions from approved scope and identify the earliest end-to-end use case, publication dependencies and independent checks. |
 | [integration-testing](skills/integration-testing/SKILL.md) | optional | Write technology-neutral integration tests that exercise components together across layers against real or emulated resources. |
 | [kpi-reporting](skills/kpi-reporting/SKILL.md) | optional | Prepare KPI readouts, scorecards, WBR/MBR/QBR updates, and executive summaries from quantitative business or product metrics; use when the task is to report status, compare against targets, explain... |
 | [list-plans](skills/list-plans/SKILL.md) | optional | Discovers valid migration plans in the workspace and returns the selected plan path. A valid plan is a subdirectory of .github/modernize/ that contains plan.md AND tasks.json (tasks.json may be in ... |
@@ -118,7 +120,9 @@ The library contains **211 skills**. All entrypoints are under `skills/<name>/SK
 | [post-implementation-cleanup](skills/post-implementation-cleanup/SKILL.md) | optional | Cleans up low-value agent artifacts after implementation while preserving durable documentation and operational knowledge. |
 | [prepare-task-handoff](skills/prepare-task-handoff/SKILL.md) | core | Prepare a concise, evidence-backed handoff of assigned work, current state, verification, and the next actionable step. |
 | [product-business-analysis](skills/product-business-analysis/SKILL.md) | optional | Analyze product or business data to support a decision or recommendation. Use when a decision depends on metric-backed evidence, such as choosing a direction, prioritizing an opportunity, evaluatin... |
+| [project-closure](skills/project-closure/SKILL.md) | optional | Reconcile full approved project scope, actual delivered features, application acceptance and operational handoff before PM closure. |
 | [project-decomposition](skills/project-decomposition/SKILL.md) | optional | Single-source codebase decomposition: scans a project scope, builds the module dependency graph, counts LOC by language, computes skip patterns (caller-supplied ∪ .gitignore ∪ baseline), and (when ... |
+| [project-initialization](skills/project-initialization/SKILL.md) | optional | Initialize an authorized suite, reconcile a restart and collect evidence for the Governance ready gate before normal project work. |
 | [project-recon](skills/project-recon/SKILL.md) | optional | Zero-dependency shell recon for any code repository — detect languages, count LOC, and report project scale. Pure POSIX find/wc or PowerShell, no Python or third-party tools required. Triggers: "ho... |
 | [propose-security-hardening](skills/propose-security-hardening/SKILL.md) | optional | Develop evidence-backed structural and architectural security hardening proposals from vulnerability disclosures, supplied findings, incident or assessment documents, source code, or a completed Co... |
 | [prototype](skills/prototype/SKILL.md) | optional | Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like. |
@@ -128,6 +132,7 @@ The library contains **211 skills**. All entrypoints are under `skills/<name>/SK
 | [repo-reconciliation](skills/repo-reconciliation/SKILL.md) | core | Audit and reconcile repository guidance across .agents, .github, docs, and workflows when architecture, project layout, release packaging, or canonical ownership changes. Use when project consolida... |
 | [reports-pdfs-and-slide-automation](skills/reports-pdfs-and-slide-automation/SKILL.md) | optional | Lay out and export data-rich reports and documents. Use when the user needs report structure, figure packaging, PDFs, PowerPoint or Google Slides automation, or programmatic insertion of visualizat... |
 | [reproducible-notebooks](skills/reproducible-notebooks/SKILL.md) | optional | Create, edit, or validate reproducible computational notebooks for analysis, experiments, diagnostics, or tutorials that are reviewable and rerunnable top to bottom. |
+| [requirements-completeness](skills/requirements-completeness/SKILL.md) | optional | Review an approved scope for missing requirements, assign unresolved questions and bind measurable acceptance criteria to the planned gate. |
 | [resolving-merge-conflicts](skills/resolving-merge-conflicts/SKILL.md) | optional | Use when you need to resolve an in-progress git merge/rebase conflict. |
 | [rfc-fixes-bundle](skills/rfc-fixes-bundle/SKILL.md) | optional | Routes RFC-focused fixes for Problem Details, JSON, JSON sequence, and JWT security by using RFC 9457, RFC 7807, RFC 8259, RFC 8091, and RFC 8725 references. |
 | [run-tests](skills/run-tests/SKILL.md) | optional | Detect the .NET test platform and generate or run the narrowest correct dotnet test command. |

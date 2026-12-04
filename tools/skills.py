@@ -200,6 +200,7 @@ class Library:
         for path in sorted(self.root.rglob('*')):
             relative = path.relative_to(self.root)
             if (not path.is_file() or '.git' in relative.parts or '__pycache__' in relative.parts
+                    or (relative.parts[0] == 'samples' and {'bin', 'obj'}.intersection(relative.parts[:-1]))
                     or relative.name == SOLUTION):
                 continue
             groups.setdefault(relative.parent.as_posix(), []).append(relative.as_posix())

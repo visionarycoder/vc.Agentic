@@ -5,7 +5,7 @@ description: "Select a small development core and optional stacks or domains."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 # Skill collections
@@ -69,7 +69,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [metric-diagnostics](skills/metric-diagnostics/SKILL.md)
 - [visualize-data](skills/visualize-data/SKILL.md)
 
-## Additional workflows, integrations, and specialist utilities (163)
+## Additional workflows, integrations, and specialist utilities (168)
 
 - [agent-instruction-maintenance](skills/agent-instruction-maintenance/SKILL.md)
 - [analyzing-architecture](skills/analyzing-architecture/SKILL.md)
@@ -101,6 +101,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [database-design-standards](skills/database-design-standards/SKILL.md)
 - [debug-live](skills/debug-live/SKILL.md)
 - [deep-security-scan](skills/deep-security-scan/SKILL.md)
+- [delivery-validation](skills/delivery-validation/SKILL.md)
 - [dependency-map](skills/dependency-map/SKILL.md)
 - [design-kpis](skills/design-kpis/SKILL.md)
 - [design-smell-detection](skills/design-smell-detection/SKILL.md)
@@ -142,6 +143,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [implement](skills/implement/SKILL.md)
 - [improve-skill](skills/improve-skill/SKILL.md)
 - [incident-response](skills/incident-response/SKILL.md)
+- [integration-planning](skills/integration-planning/SKILL.md)
 - [integration-testing](skills/integration-testing/SKILL.md)
 - [kpi-reporting](skills/kpi-reporting/SKILL.md)
 - [list-plans](skills/list-plans/SKILL.md)
@@ -159,7 +161,9 @@ Start with the recommended core and select optional capabilities for the actual 
 - [plugin-eval](skills/plugin-eval/SKILL.md)
 - [post-implementation-cleanup](skills/post-implementation-cleanup/SKILL.md)
 - [product-business-analysis](skills/product-business-analysis/SKILL.md)
+- [project-closure](skills/project-closure/SKILL.md)
 - [project-decomposition](skills/project-decomposition/SKILL.md)
+- [project-initialization](skills/project-initialization/SKILL.md)
 - [project-recon](skills/project-recon/SKILL.md)
 - [propose-security-hardening](skills/propose-security-hardening/SKILL.md)
 - [prototype](skills/prototype/SKILL.md)
@@ -168,6 +172,7 @@ Start with the recommended core and select optional capabilities for the actual 
 - [release-management](skills/release-management/SKILL.md)
 - [reports-pdfs-and-slide-automation](skills/reports-pdfs-and-slide-automation/SKILL.md)
 - [reproducible-notebooks](skills/reproducible-notebooks/SKILL.md)
+- [requirements-completeness](skills/requirements-completeness/SKILL.md)
 - [resolving-merge-conflicts](skills/resolving-merge-conflicts/SKILL.md)
 - [rfc-fixes-bundle](skills/rfc-fixes-bundle/SKILL.md)
 - [run-tests](skills/run-tests/SKILL.md)
