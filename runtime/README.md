@@ -10,13 +10,13 @@ updated: "2026-12-04"
 
 # Local agent runtime
 
-The [host](host.py) is a local command endpoint. An operator invokes it once per request under a dedicated OS account. SQLite serializes those invocations across processes. Idle workers need no process or inference call. An external scheduler invokes the supervisor, independent auditor and PM operations with separate credentials. This endpoint does not expose a network listener.
+The [host](host.py) is a local command endpoint. An operator invokes it once per request under a dedicated OS account. SQLite serializes those invocations across processes. Idle workers need no process or inference call. The [service runner](service.md) schedules the supervisor, independent auditor and PM in separate processes with separate credentials. This endpoint does not expose a network listener.
 
 ## Install and register
 
 1. Use the CEO launch grant and the [project initialization procedure](../.agents/skills/project-initialization/SKILL.md). Install the locked Agentic tree and Python 3.10 or later outside worker control. Build the [delivery adapter](../samples/delivery/README.md) and Governance validator from the approved baseline. Protect executables, dependencies, environment and operator inputs.
 2. Configure one absolute `VC_RUNTIME_HOME` per suite on the authorized host, outside all working trees. Set owner-only access (0700 on POSIX or an equivalent Windows ACL). Bind all worktrees to one protected canonical checkout. Never initialize a competing home from a clone. Keep its databases, tokens and qualification exports out of Git. Enforce exclusive OS access to the publication target during Scribe writes.
-3. Supply the protected `grant.json` below, replacing every placeholder. Use independent high-entropy credentials. Each operator value is lowercase SHA-256 of the corresponding UTF-8 token. Pass one original token as `VC_RUNTIME_TOKEN` through the trusted caller. Workers must have no access to this account or its files. An operator-controlled gateway must authenticate remote callers before mapping them to these credentials.
+3. Use [launch provisioning](service.md#launch) to generate the protected `grant.json` or supply the example below with every placeholder replaced. Use independent high-entropy credentials. Each operator value is lowercase SHA-256 of the corresponding UTF-8 token. Pass one original token as `VC_RUNTIME_TOKEN` through the trusted caller. Workers must have no access to this account or its files. An operator-controlled gateway must authenticate remote callers before mapping them to these credentials.
 4. Invoke `python runtime/host.py init --suite <canonical-checkout>` as CEO. The suite ID must match framework.json. Repeat the same request safely after interruption. Register the durable intake pair and activate the Ifx writer through the Scribe as described below. Complete [qualification](qualification.md) before starting.
 5. Run `python runtime/host.py start --suite <canonical-checkout>`. Submit command data with `--input <protected-request.json>`. A successful call prints JSON and exits zero. Treat any failure as requiring reconciliation before retry.
 
@@ -34,6 +34,7 @@ The [host](host.py) is a local command endpoint. An operator invokes it once per
     "agent/pm": "pm-token-digest",
     "agent/po": "po-token-digest",
     "agent/ta": "ta-token-digest",
+    "agent/observer": "observer-token-digest",
     "agent/scribe": "scribe-token-digest",
     "agent/auditor": "auditor-token-digest",
     "agent/supervisor": "supervisor-token-digest"
@@ -49,14 +50,32 @@ The [host](host.py) is a local command endpoint. An operator invokes it once per
 
 The optional `expires` field is a Unix timestamp. Revoke temporary installation permissions before readiness. The installed grant binds stable actor addresses, assignment routes, document ownership and provider selection. Map each activated agent to a [provider key](providers.md) or null for manual handling. Only explicitly authorized provider configurations may run. An optional `budget` object bounds aggregate `maxTokens` and `maxCostMicros` reservations for this launch. Each provider attempt reserves its configured maxima, including failed attempts. No reservation is refunded.
 
+## Assign work at the correct gate
+
+At `ready`, the PM may dispatch exact requests from the authenticated grant's `planning` map. Each stable ID binds a single `kind`, `to` and `message`. See the [launch example](service.md#launch). Send the ID alone, or supply the same recipient and instructions. Priority can affect ordering only. The host rejects any changed request or duplicate ID with superseded evidence. Reconcile the original and register a new ID after a change.
+
+| Planning purpose | Authorized recipient |
+| --- | --- |
+| `discovery` | `agent/po` |
+| `architecture` | `agent/ea`, `agent/sa`, `agent/aa/<component>`, `agent/devops-architect` or `agent/security-architect` |
+| `verification-design` | `agent/ta` |
+| `planning` | `agent/pm` |
+
+These purposes all map to the `planning` work kind in the Governance lifecycle. All other assignments, including implementation and executable tests, require `planned`. The host binds the required gate and the PM decision to the assignment and rechecks them when claiming work, retrying and recording a result. When a claim discovers superseded queued work, the host blocks it for reconciliation.
+
+For early design publication, list each approved Markdown path under `docs/business/`, `docs/design/`, `docs/adr/` or `docs/plan/` in `planningDocuments` and give its exact owner in `documents`. The owner must hold one of the roles above. Explicitly granted PO business documents remain available at readiness. Only the owner may propose a revision and only the Scribe publishes. Other publications require `planned`.
+
 ## Host operations
 
 | Caller | Command and protected request | Outcome |
 | --- | --- | --- |
 | CEO | init, start, pause, resume, stop, restart | Pause and stop prevent new work and acknowledgements. Resume keeps the lease generation. Start and restart replace it and block prior running assignments for reconciliation. |
+| CEO or PM | overview | Inspect status, active hold, job IDs and states, and advisory decisions. Messages, results and leases remain private. |
+| PM, auditor or supervisor | escalate with id and question | Open a durable decision request. Reuse the ID only for the identical question and sender. |
+| CEO | decide with id and answer | Record an immutable response. A response cannot clear a hold, qualify the deployment, reassign work or authorize dispatch. |
 | Any registered operator | status | Read counters, intake categories, reservations and agent activity. |
 | PO | discover | After the ready decision, inspect the ontology and requirements intake categories. Read original inputs from the adopted suite and obtain actual intake receipts from the Scribe. |
-| PM | send with id, to, message and optional integer priority | Enqueue once per unique ID. A duplicate must match the original request. Higher priorities run first, then earlier arrival. |
+| PM | send with id, to, message and optional integer priority, or a registered planning ID | Enqueue once per unique ID. A duplicate must match the original request. Higher priorities run first, then earlier arrival. |
 | Assigned actor | receive | Claim one manual message and obtain id, lease, deadline and body. Null means no eligible assignment. |
 | Assigned actor | ack or fail with id, lease and result | Persist the result or block the assignment. Expired or stale leases cannot complete work. |
 | PM | run | Claim one eligible provider message, dispatch and record its answer. Run concurrently up to the global and per-provider limits. |
@@ -69,10 +88,14 @@ The optional `expires` field is a Unix timestamp. Revoke temporary installation 
 | Scribe | publish with id | Check the owner proposal, replace the file in its existing directory and verify the digest. Retry the same ID after an uncertain write. |
 | Scribe | delivery with command and any required identifiers | Call the [Ifx journal bridge](../samples/delivery/README.md#protected-runtime-bridge) using protected evidence. Start with command init, then activate under an authorized handoff while stopped. |
 
-The ready decision covers discovery and explicitly granted PO documents under `docs/business/`. Normal assignment, other publication and governed transitions require planned evidence. Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records inference or manual responses only. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination.
+For journal transitions the Scribe stages the exact request, control and evidence under exclusive operator access. Match the current scope and delivery digests. At readiness the Scribe can request or define work and advance registered planning items whose worker matches the grant. The journal adapter independently enforces transition, generation, integrity and integration checks. A protected request to record a blocked item can proceed under a hold. Assessment and confirmation of existing publication receipts are available at readiness.
+
+Escalation and decision records remain available during holds. Keep their text free of sensitive details. A supervisor hold is visible in `overview` even if sending an alert failed. The operator must retain a separate route to the CEO for failures that prevent recording the alert.
+
+Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records inference or manual responses only. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination.
 
 ## Recovery and upgrades
 
-Keep the private runtime.db and delivery.db across process restarts. Audit independently and retain an external record of trusted receipts. The hash chain detects local inconsistencies and cannot attest to a complete database replacement. The supervisor must track scheduled service heartbeats, protect the CEO alert route and monitor PM and auditor availability outside the command process. A lease timeout alone cannot establish Governance recovery coverage. Do not approve any unexercised case.
+Keep the private runtime.db and delivery.db across process restarts. Service heartbeats update two local rows without extending the event log. Read-only status and heartbeat polling verify the current snapshot. The independent auditor and protected work operations verify the full chain. Audit independently and retain an external record of trusted receipts. The hash chain detects local inconsistencies and cannot attest to a complete database replacement. The supervisor must track scheduled service heartbeats, protect the CEO alert route and monitor PM and auditor availability outside the command process. A lease timeout alone cannot establish Governance recovery coverage. Do not approve any unexercised case.
 
 For a launch-preserving grant change, pause dispatch, reconcile all work and stop the host. Stage the approved replacement at next-grant.json in the protected home. The CEO invokes `rebind` with the exact file SHA-256 in `sha256`. After the database commits the successor pin, the operator replaces grant.json with the staged bytes. An interruption between these steps leaves the old grant blocked. Finish the approved replacement before resuming. Keep the same suite, canonical root and launch. Repeat qualification and obtain fresh decisions. Prior assignments linked to a superseded qualification cannot run. Preserve them for reconciliation and issue fresh assignment IDs.

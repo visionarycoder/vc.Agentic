@@ -1,0 +1,56 @@
+---
+metadata-version: "1.0.0"
+title: Provisioning and continuous dispatch
+description: "Derive the host grant from approved roles and schedule each service independently."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2026-12-04"
+---
+
+# Provisioning and continuous dispatch
+
+## Launch
+
+Follow the [host installation procedure](README.md#install-and-register). In the protected `VC_RUNTIME_HOME`, place an independently authenticated CEO launch inventory in `launch.json`. Use the [grant fields](README.md) with `roles` in place of `operators`, `agents` and `documents`. Keep the original authorization separately. The operator verifies its origin, installation digest, approved paths, expiry and scope before provisioning.
+
+The following fragment shows distinct actor bindings. Replace each placeholder with the SHA-256 digest of that actor's own high-entropy token. Register the deployment alias `agent/auditor` for Governance's `agent/governance-auditor` once. The observer has no mailbox or document grant. Add approved specialist roles as required. Add a provider key only to provision an assignment address. A null provider enables manual receipt. A named [provider](providers.md) must be explicitly enabled.
+
+~~~json
+{
+  "roles": [
+    {"address": "agent/ceo", "credential": "<ceo hash>"},
+    {"address": "agent/pm", "credential": "<pm hash>", "provider": null},
+    {"address": "agent/po", "credential": "<po hash>", "provider": null, "documents": ["docs/business/ontology.md"]},
+    {"address": "agent/sa", "credential": "<sa hash>", "provider": null, "documents": ["docs/design/README.md"]},
+    {"address": "agent/ta", "credential": "<ta hash>", "provider": null},
+    {"address": "agent/scribe", "credential": "<scribe hash>"},
+    {"address": "agent/auditor", "credential": "<auditor hash>"},
+    {"address": "agent/supervisor", "credential": "<supervisor hash>"},
+    {"address": "agent/observer", "credential": "<observer hash>"}
+  ],
+  "planning": {
+    "ontology-1": {"kind": "discovery", "to": "agent/po", "message": "Review candidate terms in the intake."},
+    "requirements-1": {"kind": "discovery", "to": "agent/po", "message": "Reconcile original inputs with proposed behavior."}
+  },
+  "planningDocuments": ["docs/business/ontology.md", "docs/design/README.md"]
+}
+~~~
+
+Run `vc framework provision --suite PATH` with the CEO credential. This creates the immutable grant and initializes stopped host state. Repeating the same launch preserves existing state. On a conflict use the [controlled rebind procedure](README.md#recovery-and-upgrades). The PM registers the resulting ownership mapping and the two intake records through the Scribe. Complete [independent qualification](qualification.md) before CEO start.
+
+## Scheduling
+
+After start, run each of these commands in a separate supervised process with only that principal's `VC_RUNTIME_TOKEN`. Keep provider credentials in the protected PM dispatch context. Route exit failures and supervisor alerts to the CEO outside the worker environment.
+
+~~~text
+vc framework serve --role supervisor --suite PATH
+vc framework serve --role auditor --suite PATH
+vc framework serve --role pm --suite PATH
+~~~
+
+The source equivalent uses `python runtime/service.py` in place of `vc framework`. The role flag checks the authenticated role. Use `--once` for one iteration that waits for any children it starts. Continuous operation checks state every two seconds. The PM and auditor issue their own pulses on the adopted recovery schedule. The auditor verifies the event chain. The supervisor fences expired leases and escalates missed heartbeats.
+
+The PM automatically submits each explicitly preauthorized planning request once per ID. Include only work eligible to start together. Normal implementation still requires a PM assignment and the planned decision. Provider workers claim queued work under the host's concurrency and budget checks. Manual mailboxes wait for the authorized actor. No assignment is retried automatically. A failed worker escalates and exits the PM service for reconciliation. Independent supervision and auditing continue. Preserve blocked work including exhausted retries. Inspect results before authorizing any recovery.
+
+Pause inhibits new dispatch while the processes keep monitoring. Stop ends the loops after in-flight workers return. Review uncertain effects and restart each service after an authorized restart or grant replacement. A copied checkout cannot authorize another runtime.

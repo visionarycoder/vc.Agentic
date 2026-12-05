@@ -20,7 +20,7 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def evidence(home, suite, grant, prepare=False):
+def context(home, suite, grant):
     folder = home / "qualification"
     args = argparse.Namespace(governance=Path(grant["governance"]), policy=None,
                               baseline=folder / "baseline.json", report=folder / "report.json",
@@ -32,6 +32,11 @@ def evidence(home, suite, grant, prepare=False):
             and baseline["governanceRevision"] == revision
             and baseline["harnessRevision"] == grant["harnessRevision"],
             "Qualification does not match the active suite, harness and Governance revision")
+    return args, baseline, expected
+
+
+def evidence(home, suite, grant, prepare=False):
+    args, baseline, expected = context(home, suite, grant)
     if prepare:
         with args.report.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps(expected, indent=2, ensure_ascii=False) + "\n")

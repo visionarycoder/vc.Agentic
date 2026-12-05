@@ -92,33 +92,42 @@ def prepare(args):
     return baseline, dict(baselineSha256=digest, cases=cases_from(onboarding))
 
 
+def observation(folder, key, baseline, expected):
+    receipt, receipt_hash = read_record(
+        folder / f"{key}.json",
+        "id baselineSha256 observer executionId timestamp candidateRevision observed outcome evidenceSha256")
+    require(all(text(v) for v in receipt.values()) and receipt["id"] == key
+            and receipt["observer"] == baseline["observer"]
+            and receipt["candidateRevision"] == baseline["harnessRevision"]
+            and receipt["baselineSha256"] == expected["baselineSha256"]
+            and receipt["outcome"] in ("passed", "failed"), f"{key} has invalid observation or outcome")
+    stamp = receipt["timestamp"]
+    require(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", stamp)
+            and datetime.fromisoformat(stamp.replace("Z", "+00:00")).tzinfo is not None,
+            f"{key} requires a timestamp with time zone")
+    evidence = (folder / f"{key}.evidence").read_bytes()
+    require(evidence.strip() and sha256(evidence).hexdigest() == receipt["evidenceSha256"],
+            f"{key} evidence is empty or changed")
+    return receipt, receipt_hash, evidence
+
+
+def reconcile(folder, baseline, expected):
+    seen = set()
+    cases = []
+    for case in expected["cases"]:
+        key = case["id"]
+        receipt, receipt_hash, _ = observation(folder, key, baseline, expected)
+        require(receipt["outcome"] == "passed" and receipt["evidenceSha256"] not in seen,
+                f"{key} failed or reuses evidence")
+        seen.add(receipt["evidenceSha256"])
+        cases.append({**case, "receiptSha256": receipt_hash})
+    return {**expected, "cases": cases}
+
+
 def check(args, baseline, expected):
     report, digest = read_record(args.report, "baselineSha256 cases")
-    cases = report["cases"]
-    require(report["baselineSha256"] == expected["baselineSha256"]
-            and isinstance(cases, list) and len(cases) == len(expected["cases"]),
-            "Report is stale or has an incorrect case count")
-    seen = set()
-    for case, required in zip(cases, expected["cases"]):
-        key = required["id"]
-        receipt, receipt_hash = read_record(
-            args.receipts / f"{key}.json",
-            "id baselineSha256 observer executionId timestamp candidateRevision observed outcome evidenceSha256")
-        require(case == {**required, "receiptSha256": receipt_hash},
-                f"{key} differs from the adopted case or external receipt")
-        require(all(text(v) for v in receipt.values()) and receipt["id"] == key
-                and receipt["observer"] == baseline["observer"]
-                and receipt["baselineSha256"] == expected["baselineSha256"]
-                and receipt["outcome"] == "passed", f"{key} has invalid observation or outcome")
-        stamp = receipt["timestamp"]
-        require(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", stamp)
-                and datetime.fromisoformat(stamp.replace("Z", "+00:00")).tzinfo is not None,
-                f"{key} requires a timestamp with time zone")
-        evidence = (args.receipts / f"{key}.evidence").read_bytes()
-        evidence_hash = sha256(evidence).hexdigest()
-        require(evidence.strip() and evidence_hash == receipt["evidenceSha256"] and evidence_hash not in seen,
-                f"{key} evidence is empty, changed or reused")
-        seen.add(evidence_hash)
+    require(report == reconcile(args.receipts, baseline, expected),
+            "Report differs from the adopted cases or external receipts")
     for role in ("testArchitect", "auditor"):
         decision, _ = read_record(args.receipts / f"{role}.json", "actor reportSha256 decision")
         require(decision == dict(actor=baseline[role], reportSha256=digest, decision="approved"),

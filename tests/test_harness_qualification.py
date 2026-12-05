@@ -65,7 +65,7 @@ class HarnessQualificationTests(unittest.TestCase):
             key = case["id"]
             data = self.receipts / f"{key}.evidence"
             data.write_bytes(f"Independent observation {key}\r\n".encode())
-            receipt = dict(id=key, baselineSha256=baseline_hash, observer="runner", candidateRevision="c1",
+            receipt = dict(id=key, baselineSha256=baseline_hash, observer=self.source["observer"], candidateRevision=self.source["harnessRevision"],
                            executionId=f"execution-{key}", timestamp="2026-12-03T01:23:45Z",
                            observed=f"Observed {key}", outcome="passed", evidenceSha256=digest(data))
             if key == "Q01":
@@ -118,7 +118,7 @@ class HarnessQualificationTests(unittest.TestCase):
 
     def test_approvals_cannot_mask_invalid_observations(self):
         for change in [dict(observer="builder"), dict(outcome="failed"), dict(observed=""),
-                       dict(candidateRevision=""),
+                       dict(candidateRevision=""), dict(candidateRevision="wrong-build"),
                        dict(baselineSha256="0" * 64), dict(timestamp="no timestamp"), dict(id="Q02")]:
             with self.subTest(change=change):
                 self.record(**change)

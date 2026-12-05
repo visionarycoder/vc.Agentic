@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.7.0"
+version: "1.8.0"
 updated: "2026-12-04"
 ---
 
 # VERSION
 
-1.7.0
+1.8.0
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.8.0 | 2026-12-04 | Added bounded planning dispatch, role provisioning, continuous services, CEO decisions and protected qualification capture. Requalify against the revised onboarding table. |
 | 1.7.0 | 2026-12-04 | Added the local operator runtime, protected delivery bridge, qualification checks, provider adapters and isolated runtime tests. |
 | 1.6.0 | 2026-12-04 | Aligned virtual actor, suite initialization and qualification skills with Governance 2.16.0 coordinated runtime and portable context. |
 | 1.5.0 | 2026-12-04 | Added an instruction acceptance job with pinned Governance checks and made solution ordering consistent across operating systems. |
