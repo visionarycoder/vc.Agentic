@@ -16,7 +16,7 @@ vc.Agentic is a reusable library of agent skills, supporting references, scripts
 
 The library is technology-neutral by design: it keeps process, quality, and decision guidance and leaves product- and framework-specific how-to to the model and the project. Main areas are planning and execution workflow, debugging and verification, testing and test quality, code review and refactoring, security scanning and hardening, volatility-based decomposition (VBD), documentation and writing, data analysis and visualization, and skill authoring and maintenance. Its maintenance tools validate skill packaging and keep the catalogs, inventory, and solution aligned with the library.
 
-A skill supplies task guidance. It does not grant decision or approval authority, implement a production framework, or provide an agent orchestration runtime.
+For execution, install the [local operator runtime](runtime/README.md) from the pinned Framework bundle. It coordinates authenticated commands, durable assignments, audit holds and publication. Read the [provider limits](runtime/providers.md) and [qualification procedure](runtime/qualification.md) before activation. Skills supply guidance and grant no authority.
 
 ## How to use it
 
@@ -28,9 +28,9 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 
 ## Agent harnesses
 
-Start governed suites with [project initialization](.agents/skills/project-initialization/SKILL.md). Use [delivery validation](.agents/skills/delivery-validation/SKILL.md) at each decision. The optional [suite delivery adapter](samples/delivery/README.md) exercises Governance 2.13 rules with Ifx SQLite storage.
+Start governed suites with [project initialization](.agents/skills/project-initialization/SKILL.md). Use [delivery validation](.agents/skills/delivery-validation/SKILL.md) at each decision. The optional [suite delivery adapter](samples/delivery/README.md) exercises the adopted Governance rules with Ifx SQLite storage.
 
-For Governance 2.16.0 and later, adopt the [agent runtime directory](https://github.com/visionarycoder/vc.Governance/blob/a1e1bd9e6ff30780262e404ad6dc3d7c02a14ade/docs/software-delivery-governance/infrastructure/durable-context-and-rehydration.md#agent-runtime-directory) through project initialization. The consuming suite hosts one coordinated runtime across humans, worktrees and platforms. Git carries approved portable records; local SQLite carries operational state. The [portable record checker](tools/README.md#portable-records) validates the reference format and supplies an ordered reconstruction plan. The virtual actor and qualification skills guide adoption; they do not implement the production runtime.
+For Governance 2.16.0 and later, adopt the [agent runtime directory](https://github.com/visionarycoder/vc.Governance/blob/a1e1bd9e6ff30780262e404ad6dc3d7c02a14ade/docs/software-delivery-governance/infrastructure/durable-context-and-rehydration.md#agent-runtime-directory) through project initialization. The consuming suite hosts one coordinated runtime across humans, worktrees and platforms. Git carries approved portable records; local SQLite carries operational state. The [portable record checker](tools/README.md#portable-records) validates the reference format and supplies an ordered reconstruction plan. Use the runtime only behind an operator-controlled boundary. Schedule supervision independently of workers.
 
 For Governance 2.12.0 and later, follow the [virtual actor lifecycle](.agents/skills/virtual-actor-lifecycle/SKILL.md) to route messages, put workers to sleep and restore them by address.
 
@@ -49,7 +49,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.6.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.7.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 

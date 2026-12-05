@@ -20,10 +20,16 @@ internal sealed class Scribe(SqliteRevisionStore journal)
 
     private const string PmFence = "runtime/pm";
 
-    public long AdvanceGeneration(string suite, string launch, long expectedGeneration)
+    private void RequireSuite(string suite, string launch)
     {
         Require(journal.Read("suite")?.Content == JsonSerializer.Serialize(new { suite, launch }),
             "Wrong suite or launch.");
+        Require(journal.Read("intake/ontology") != null && journal.Read("intake/discovery") != null, "Incomplete setup.");
+    }
+
+    public long AdvanceGeneration(string suite, string launch, long expectedGeneration)
+    {
+        RequireSuite(suite, launch);
         return journal.AdvanceFence(PmFence, expectedGeneration);
     }
 
@@ -31,8 +37,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
     {
         var suite = control.Suite;
         var launch = control.Launch;
-        Require(journal.Read("suite")?.Content == JsonSerializer.Serialize(new { suite, launch }), "Wrong suite or launch.");
-        Require(journal.Read("intake/ontology") != null && journal.Read("intake/discovery") != null, "Incomplete setup.");
+        RequireSuite(suite, launch);
         Require(!string.IsNullOrWhiteSpace(change.Item) && change.Item == control.Item && change.Kind == control.Kind,
             "Outside assignment.");
         Require(!string.IsNullOrWhiteSpace(change.Actor) && !string.IsNullOrWhiteSpace(change.Generation)
