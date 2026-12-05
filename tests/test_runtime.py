@@ -1,0 +1,263 @@
+"""Isolated host and provider exercises. Fixtures cannot qualify a live installation."""
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import os
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+from threading import Thread
+import unittest
+from unittest.mock import patch
+
+import test_harness_qualification as fixture
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime"))
+import providers
+import qualify
+
+
+class QualificationTests(unittest.TestCase):
+    def test_bind_evidence_and_pm_decision(self):
+        f = fixture.HarnessQualificationTests()
+        f.setUp()
+        self.addCleanup(f.doCleanups)
+        home, suite = f.root / "home", f.root / "suite"
+        suite.mkdir()
+        folder = home / "qualification"
+        folder.mkdir(parents=True)
+        f.baseline.rename(folder / "baseline.json")
+        f.baseline = folder / "baseline.json"
+        f.report = folder / "report.json"
+        f.receipts.rename(folder / "receipts")
+        f.receipts = folder / "receipts"
+        validator = home / "GovernanceValidator.dll"
+        grant = dict(suiteId="example", launch="launch@1", governance=str(f.root),
+                     validator=str(validator), harnessRevision="h1")
+        fixture.write(home / "scope.json", dict(suite="example", launch="launch@1"))
+        grant_hash = fixture.write(home / "grant.json", grant)
+        config_hash = fixture.write(suite / "framework.json", dict(suiteId="example"))
+        lock_hash = fixture.write(suite / "framework-lock.json", {"repositories": {"governance": {"revision": "g1"}}})
+        self.assertEqual(qualify.evidence(home, suite, grant, prepare=True)["cases"], 25)
+        with self.assertRaises(FileExistsError):
+            qualify.evidence(home, suite, grant, prepare=True)
+        with self.assertRaises(OSError):
+            qualify.verify(home, suite, grant)
+        f.record()
+        decision = dict(actor="agent/pm", decision="approved", gate="ready", reportSha256=fixture.digest(f.report),
+                        grantSha256=grant_hash, configurationSha256=config_hash, lockSha256=lock_hash,
+                        deliverySha256=fixture.write(home / "delivery.json", {}), validatorSha256=fixture.write(validator, {}))
+        fixture.write(home / "pm.json", decision)
+        with patch("qualify.subprocess.run") as run:
+            run.return_value.returncode = 0
+            ready = qualify.verify(home, suite, grant)
+            self.assertTrue(ready)
+            self.assertIn("ready", run.call_args.args[0])
+            with self.assertRaises(ValueError):
+                qualify.verify(home, suite, grant, "planned")
+            fixture.write(home / "pm.json", dict(decision, gate="planned"))
+            self.assertNotEqual(ready, qualify.verify(home, suite, grant, "planned"))
+            self.assertIn("planned", run.call_args.args[0])
+            run.return_value.returncode = 1
+            with self.assertRaises(ValueError):
+                qualify.verify(home, suite, grant)
+            run.return_value.returncode = 0
+            for path in (f.receipts / "auditor.json", suite / "framework.json", validator):
+                data = path.read_bytes()
+                path.write_bytes(b"{} " if path.name == "auditor.json" else data + b" ")
+                with self.assertRaises(ValueError):
+                    qualify.verify(home, suite, grant)
+                path.write_bytes(data)
+
+
+class ProviderTests(unittest.TestCase):
+    def test_cli_receives_only_message_and_its_credential(self):
+        with patch.dict(os.environ, VC_RUNTIME_TOKEN="private", PROVIDER_SECRET="api"), patch("providers.subprocess.run") as run:
+            run.return_value.returncode = 1
+            for name, flag in (("codex", "exec"), ("claude", "-p"), ("gemini", "--approval-mode"), ("opencode", "run")):
+                with self.assertRaises(RuntimeError):
+                    providers.dispatch(dict(enabled=True, kind=name, executable=sys.executable, keyEnv="PROVIDER_SECRET"), "--input")
+                args, options = run.call_args
+                self.assertEqual(args[0][1], flag)
+                self.assertNotIn("--input", args[0])
+                self.assertEqual(options["input"], b"--input")
+                self.assertNotIn("VC_RUNTIME_TOKEN", options["env"])
+                self.assertIn("api", options["env"].values())
+
+    def test_limits_and_local_protocols(self):
+        requests = []
+
+        class Local(BaseHTTPRequestHandler):
+            def do_POST(self):
+                requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                answer = {"message": {"content": "ack"}}
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(answer if self.path == "/api/chat" else {"choices": [answer]}).encode())
+
+            def log_message(self, *args):
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Local) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                for kind in ("ollama", "openai", "hermes"):
+                    path = "/api/chat" if kind == "ollama" else "/v1/chat/completions"
+                    config = dict(kind=kind, model="test", maxTokens=4, enabled=True,
+                                  url=f"http://127.0.0.1:{server.server_port}{path}")
+                    self.assertEqual(providers.dispatch(config, "work"), "ack")
+                    self.assertEqual(requests[-1]["messages"], [{"role": "user", "content": "work"}])
+                self.assertEqual(requests[0]["options"]["num_predict"], 4)
+                self.assertEqual(requests[1]["max_completion_tokens"], 4)
+                self.assertEqual(requests[2]["max_tokens"], 4)
+                with self.assertRaises(PermissionError):
+                    providers.dispatch(dict(config, enabled=False), "work")
+                with self.assertRaises(ValueError):
+                    providers.dispatch(dict(config, maxCostMicros=1, inputMicrosPerToken=1, outputMicrosPerToken=1), "work")
+                with self.assertRaises(ValueError):
+                    providers.dispatch(dict(config, url="http://example.com"), "work")
+                self.assertEqual(len(requests), 3)
+            finally:
+                server.shutdown()
+                thread.join()
+
+
+class RuntimeTests(unittest.TestCase):
+    def setUp(self):
+        import host
+        self.host = host
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name).resolve()
+        self.home, self.suite = root / "private", root / "suite"
+        self.home.mkdir(mode=0o700)
+        self.suite.mkdir()
+        roles = ["ceo", "pm", "po", "auditor", "supervisor", "scribe"]
+        operators = {"agent/" + key: sha256(key.encode()).hexdigest() for key in roles}
+        self.grant = dict(root=str(self.suite), suiteId="test", launch="launch@1",
+                          operators=operators, agents={"agent/po": None}, documents={"test.md": "agent/po", "docs/business/ontology.md": "agent/po"})
+        fixture.write(self.home / "grant.json", self.grant)
+        fixture.write(self.suite / "framework.json", {"suiteId": "test"})
+        self.call("init")
+        gate = patch("qualify.verify", return_value="test-report")
+        self.verify = gate.start()
+        self.addCleanup(gate.stop)
+        self.call("start")
+        self.assertEqual(self.verify.call_args.args[-1], "ready")
+
+    def call(self, command, role="ceo", **data):
+        with patch.dict(os.environ, VC_RUNTIME_TOKEN=role):
+            grant, actor = self.host.authenticate(self.home, self.suite)
+            return self.host.execute(command, self.home, self.suite, grant, actor, data)
+
+    def test_authority_and_revocation(self):
+        with self.assertRaises(ValueError):
+            self.call("status", "unknown")
+        with self.assertRaises(ValueError):
+            self.call("stop", "po")
+        self.call("hold", "auditor", reason="audit")
+        with self.assertRaises(ValueError):
+            self.call("resume")
+        self.call("release", "auditor")
+        self.call("resume")
+        self.call("stop")
+        with patch("qualify.verify", side_effect=ValueError("unapproved")), self.assertRaises(ValueError):
+            self.call("start")
+        self.assertEqual(self.call("status")["state"], "stopped")
+        fixture.write(self.home / "grant.json", dict(self.grant, launch="launch@2"))
+        with self.assertRaises(ValueError):
+            self.call("start")
+
+    def test_recovery_fences_old_leases(self):
+        self.assertEqual(len(self.call("discover", "po")["intake"]), 2)
+        job = dict(id="one", to="agent/po", message="task")
+        for _ in range(2):
+            self.call("send", "pm", **job)
+        self.assertEqual(self.verify.call_args.args[-1], "planned")
+        self.assertEqual(self.call("status")["queued"], 1)
+        with self.assertRaises(ValueError):
+            self.call("send", "pm", **dict(job, message="replacement"))
+        lease = self.call("receive", "po")["lease"]
+        self.assertIsNone(self.call("receive", "po"))
+        self.call("pause")
+        self.call("restart")
+        self.assertEqual(self.call("status")["blocked"], 1)
+        self.call("retry", "pm", id="one", reconciliation="recovery@1")
+        current = self.call("receive", "po")["lease"]
+        with self.assertRaises(ValueError):
+            self.call("ack", "po", id="one", lease=lease, result="stale")
+        self.call("ack", "po", id="one", lease=current, result="done")
+        self.assertEqual(self.call("status")["completed"], 1)
+        self.assertTrue(self.call("audit", "auditor")["valid"])
+        with sqlite3.connect(self.home / "runtime.db") as db:
+            db.execute("UPDATE events SET detail='{}' WHERE seq=1")
+        db.close()
+        with self.assertRaises(ValueError):
+            self.call("audit", "auditor")
+
+    def test_timeout_requires_supervised_reconciliation(self):
+        self.call("send", "pm", id="one", to="agent/po", message="task")
+        work = self.call("receive", "po")
+        with patch("host.time.time", return_value=work["until"] + 1):
+            self.assertEqual(self.call("tick", "supervisor")["expired"], ["one"])
+        self.assertIsNone(self.call("receive", "po"))
+
+    def test_owner_scribe_separation_and_conflict(self):
+        record = dict(id="one", path="test.md", expected=None, content="first")
+        with self.assertRaises(ValueError):
+            self.call("propose", "scribe", **record)
+        self.call("propose", "po", **record)
+        with self.assertRaises(ValueError):
+            self.call("publish", "po", id="one")
+        self.call("publish", "scribe", id="one")
+        self.call("propose", "po", **dict(record, id="two", content="second"))
+        with self.assertRaises(ValueError):
+            self.call("publish", "scribe", id="two")
+        self.assertEqual((self.suite / "test.md").read_text(), "first")
+        (self.suite / "test.md").write_text("external change")
+        with self.assertRaises(ValueError):
+            self.call("publish", "scribe", id="one")
+
+    def test_pending_work_is_bound_to_authorization(self):
+        for index in (1, 2):
+            self.call("send", "pm", id=str(index), priority=index, message="work", to="agent/po")
+        claim = self.call("receive", "po")
+        self.assertEqual(claim["id"], "2")
+        self.assertIsNone(self.call("receive", "po"))
+        self.verify.return_value = "another PM decision"
+        with self.assertRaises(ValueError):
+            self.call("ack", "po", id="2", lease=claim["lease"], result="obsolete")
+
+    def test_rebind_interrupt_and_independent_supervision(self):
+        self.call("stop")
+        next_grant = self.home / "next-grant.json"
+        grant_hash = fixture.write(next_grant, dict(self.grant, governance=str(self.home)))
+        with self.assertRaises(ValueError):
+            self.call("rebind", sha256="bad")
+        self.call("rebind", sha256=grant_hash)
+        with self.assertRaises(ValueError):
+            self.call("start")
+        next_grant.replace(self.home / "grant.json")
+        self.call("start")
+        with patch.dict(qualify.checker, load_policy=lambda _: dict(pmRecoverySeconds=5, auditorHeartbeatSeconds=5,
+                                                                  missedHeartbeatThreshold=2)):
+            with patch("host.time.monotonic", return_value=10):
+                self.call("pulse", "pm")
+                self.call("pulse", "auditor")
+            with patch("host.time.monotonic", return_value=16):
+                self.assertEqual(self.call("tick", "supervisor")["alerts"], ["agent/pm"])
+        self.assertEqual(self.call("status")["state"], "paused")
+        with self.assertRaises(ValueError):
+            self.call("resume")
+        fixture.write(self.home / "grant.json", dict(self.grant, operators={"agent/ceo": "invalid"}))
+        with self.assertRaisesRegex(ValueError, "credentials"):
+            self.call("status")
+
+    def test_po_discovery_before_implementation(self):
+        (self.suite / "docs/business").mkdir(parents=True)
+        self.call("propose", "po", id="draft", path="docs/business/ontology.md", expected=None, content="proposal")
+        self.assertEqual(self.verify.call_args.args[-1], "ready")
+        self.call("publish", "scribe", id="draft")
+        self.assertEqual(self.verify.call_args.args[-1], "ready")

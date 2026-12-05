@@ -11,6 +11,9 @@ import tempfile
 from governance_links import check_governance_links
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "runtime"))
+from delivery import execute
+
 adapter = root / "samples/delivery/bin/Release/net10.0/Delivery.dll"
 governance = Path(sys.argv[1]).resolve()
 
@@ -56,13 +59,19 @@ def advance(item, revision, target, *, worker=False, kind="contract", execution=
 
 
 with tempfile.TemporaryDirectory() as folder:
-    db, action, control = (Path(folder) / name for name in ("store.db", "request.json", "control.json"))
+    home = Path(folder)
+    db, action, control = (home / name for name in ("delivery.db", "request.json", "control.json"))
+    grant = dict(suiteId="orders", launch="decision/launch@1", delivery=str(adapter))
+
+    def bridge(command, **payload):
+        return execute(home, home / "checkout", grant, command, payload)["result"]
+
     evidence = Path(folder) / "evidence"
     evidence.mkdir()
     for source in [delivery / "scope.json", delivery / "delivery.json", templates / "logical-software-integrity/change-set.lsi.json"]:
         (evidence / source.name).write_bytes(source.read_bytes())
-    for _ in range(2):
-        run("init", db, "orders", "decision/launch@1")
+    bridge("init")
+    run("init", db, "orders", "decision/launch@1")
     run("init", db, "orders", "decision/launch@2", reject="Request ID")
     for address in ("suite", "intake/ontology", "intake/discovery"):
         check(json.loads(run("read", db, address))["Revision"] == 1)
@@ -74,13 +83,21 @@ with tempfile.TemporaryDirectory() as folder:
     action.write_text(json.dumps(changed))
     run("gate", "integrated", delivery / "scope.json", action, reject="Substitutes")
     advance("unowned", 0, "Requested", reject="missing durable PM generation")
-    check(run("activate", db, "orders", "decision/launch@1", "0").strip() == "1")
+    (home / "handoff.json").write_text(json.dumps(dict(suiteId="orders", launch=grant["launch"],
+                                                      expectedGeneration=0)))
+    try:
+        bridge("activate", expectedGeneration=0)
+        raise AssertionError("Accepted a caller-supplied generation")
+    except ValueError:
+        pass
+    check(bridge("activate") == 1)
     run("activate", db, "orders", "decision/launch@1", "0", reject="Fence generation changed")
     service = dict(kind="service", dependencies={"contract": 7})
     advance("service", 0, "Requested", **service)
     advance("service", 1, "Defined", **service)
     advance("service", 2, "Assigned", reject="Missing or stale dependency", **service)
     first = advance("contract", 0, "Requested")
+    check(bridge("advance") == json.loads(first))
     check(first == advance("contract", 0, "Requested"))
     advance("contract", 0, "Defined", reject="Request ID conflict")
     advance("contract", 1, "Defined", worker=True, reject="Expected actor")
@@ -114,9 +131,11 @@ with tempfile.TemporaryDirectory() as folder:
     advance("service", 6, "In Progress", kind="service", worker=True, execution="run1", reject="Reconcile")
     check(json.loads(run("read", db, "work/service"))["Revision"] == 6)
     run("confirm", db, "bootstrap/discovery", reject="out-of-order")
-    pending = json.loads(run("next", db))
+    pending = bridge("next")
     check(pending["RequestId"] == "bootstrap")
-    run("confirm-at", db, pending["RequestId"], "protected-revision", pending["Sha256"])
+    (home / "publication.json").write_text(json.dumps(dict(requestId=pending["RequestId"],
+        destinationRevision="protected-revision", sha256=pending["Sha256"])))
+    bridge("confirm-at")
     check(json.loads(run("publication-revision", db, pending["RequestId"])) == "protected-revision")
     run("confirm-at", db, pending["RequestId"], "another-revision", pending["Sha256"], reject="conflicts")
     check(json.loads(run("history", db, "suite"))[0] == pending)

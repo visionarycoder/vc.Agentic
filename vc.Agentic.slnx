@@ -1402,6 +1402,15 @@
   <Folder Name="/.vscode/">
     <File Path=".vscode/settings.json" />
   </Folder>
+  <Folder Name="/runtime/">
+    <File Path="runtime/README.md" />
+    <File Path="runtime/delivery.py" />
+    <File Path="runtime/host.py" />
+    <File Path="runtime/providers.md" />
+    <File Path="runtime/providers.py" />
+    <File Path="runtime/qualification.md" />
+    <File Path="runtime/qualify.py" />
+  </Folder>
   <Folder Name="/samples/components/">
     <File Path="samples/components/README.md" />
   </Folder>
@@ -1438,11 +1447,13 @@
   <Folder Name="/tests/">
     <File Path="tests/delivery_smoke.py" />
     <File Path="tests/governance_links.py" />
+    <File Path="tests/runtime_smoke.py" />
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />
     <File Path="tests/test_instruction_consistency.py" />
     <File Path="tests/test_portable_records.py" />
+    <File Path="tests/test_runtime.py" />
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />

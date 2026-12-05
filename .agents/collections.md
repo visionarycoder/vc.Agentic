@@ -5,7 +5,7 @@ description: "Select a small development core and optional stacks or domains."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # Skill collections

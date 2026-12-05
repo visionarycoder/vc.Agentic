@@ -12,7 +12,7 @@ updated: "2026-12-04"
 
 ## Start here
 
-vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name>/SKILL.md`), task templates, and illustrative component samples. It is not an application, a production framework, or an agent runtime. Skills guide work; they do not grant authority.
+vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name>/SKILL.md`), task templates, and illustrative component samples. The [operator runtime](runtime/README.md) is a separate executable component for authorized local deployments. Skills guide work; they do not grant authority.
 
 - For governed suite work, read [the assignment rules](#working-on-a-governed-assignment). For Governance 2.10.0 and later, confirm current [harness qualification](.agents/skills/harness-qualification/SKILL.md) before normal delivery.
 - To do a task using the library: read `.agents/skills/skill-discovery-guide/SKILL.md` when the right skill is unclear, then `.agents/skills/skill-selection/SKILL.md` to pick the smallest relevant set. Browse `.agents/README.md` or `.agents/inventory.csv` for the full catalog. Read only the skills the task needs.

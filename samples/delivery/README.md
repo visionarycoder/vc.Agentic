@@ -47,6 +47,21 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | `history DB ADDRESS` | Read validated revisions in order. |
 | `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256` | Reconstruct an isolated portable event projection; refuses an existing database. |
 
+### Protected runtime bridge
+
+Set `delivery` in the host grant to the absolute path of the trusted, deployed `Delivery.dll` outside the suite checkout. Install the complete build output with its dependencies. The [Scribe bridge](../../runtime/delivery.py) accepts the host's `delivery` operation with a JSON payload such as `{"command":"init"}`. The protected operator supplies these records under the private runtime home. Keep records immutable during an operation.
+
+| Command | Protected input |
+| --- | --- |
+| `init` | Grant fields `suiteId` and `launch`. The journal is `delivery.db`. Repeat after interruption to complete both intake records. |
+| `activate` | After authorized handoff and reconciliation, stage `handoff.json` containing matching `suiteId`, `launch` and integer `expectedGeneration`. Remove it after reconciliation. |
+| `advance` | Stage `request.json`, independently sourced `control.json` and frozen `evidence/`. |
+| `confirm-at` | After independent destination verification stage `publication.json` with `requestId`, `destinationRevision` and `sha256`. |
+
+Use `next` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
+
+### Transition evidence
+
 Use the exact field names from [Transition](Transition.cs) and [Control](Control.cs). The protected host supplies the control record separately. RequestHash is lowercase SHA-256 of the exact request bytes. Generation is a revision reference such as `pm@1`, derived from the durable generation returned by `activate`. Init and portable replay never activate a writer. An authorized host calls activate after verifying exclusive ownership and completing reconciliation. A stale request is rejected even when its request and control observations agree. The generation is checked again inside the transition transaction. Dependencies map work IDs to completed revisions. Expected is the current revision or zero for creation. Use one unique request ID per mutation. Record the active worker execution at assignment and rotate on reassignment. The PM records acceptance only after independently verified decisions.
 
 The evidence directory is a frozen read-only snapshot containing scope.json, delivery.json and the applicable change-set.lsi.json. Digests maps those filenames to independently verified lowercase SHA-256 hashes. Receipts maps the [transition table](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/templates/project-delivery/transitions.json) checks and the additional work-kind conditions to authoritative address@revision references. The suite verifies that the LSI manifest, receipts and candidate belong together. The adapter checks the supplied facts and cannot authenticate them. See the [fixture](../../tests/delivery_smoke.py) for executable payload examples.
