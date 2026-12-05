@@ -41,6 +41,12 @@ Run `vc framework qualify ACTION --suite <checkout>` with the appropriate creden
 
 Any grant, runtime or baseline change requires reconciliation and a fresh qualification run. For earlier exports whose candidate field named an individual build, preserve the historical records and collect new evidence under the current harness binding.
 
+## Development readiness
+
+On the protected development host, run `python runtime/host.py readiness --suite SUITE` as the CEO, PM or auditor. This read-only check verifies the same evidence as startup and reports the decision digest, state and generation. A missing or stale approval, expired grant or hold blocks the check. Preserve the result with the protected decision record. A successful check permits the approved planning scope once started. Implementation still requires `planned`.
+
+The host under review is the development harness. Application installation, release authorization and end-user acceptance require their own evidence. They cannot substitute for development controls, and development readiness grants none of them.
+
 ## Run and review the exercises
 
 The TA gives the independent Test Developer a copy of the prepared report. Transfer only the draft to a separate test account on an authorized disposable target. Keep the protected host stopped and its credentials, storage and approval files out of the test account. Verify the draft digest with the TA. Use a fresh private output directory per run.

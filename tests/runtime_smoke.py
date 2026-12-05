@@ -78,18 +78,34 @@ def run(f, governance, validator, provider):
     grant = qualify.read(home / "grant.json")
     grant_hash = digest(home / "grant.json")
     call("qualify", "prepare")
+    call("host", "readiness", blocked=True)
     call("host", "start", blocked=True)
     f.cases = qualify.read(f.report)["cases"]
     if len(f.cases) < 53:
         raise ValueError("Expected the complete onboarding table through at least Q53")
     f.record()
     call("qualify", "check")
+    call("host", "readiness", blocked=True)
     call("host", "start", blocked=True)
     decision = dict(actor="agent/pm", decision="approved", gate="ready",
                     reportSha256=digest(f.report), grantSha256=grant_hash, configurationSha256=config_hash,
                     lockSha256=lock_hash, deliverySha256=digest(home / "delivery.json"),
                     validatorSha256=digest(validator))
     write(home / "pm.json", decision)
+    before = call("host", "status")
+    expected = qualify.sha256(json.dumps(decision, sort_keys=True).encode()).hexdigest()
+    for role in ("ceo", "pm", "auditor"):
+        view = call("host", "readiness", role)
+        if (view["scope"], view["gate"], view["decisionSha256"], view["state"]) != (
+                "development", "ready", expected, "stopped"):
+            raise AssertionError("Readiness must identify the verified development decision")
+    call("host", "readiness", "sa", blocked=True)
+    call("host", "readiness", blocked=True, gate="planned")
+    call("host", "hold", "auditor", reason="review")
+    call("host", "readiness", blocked=True)
+    call("host", "release", "auditor")
+    if call("host", "status") != before:
+        raise AssertionError("Readiness changed the stopped runtime")
     call("host", "start")
     task = dict(id="implementation", to="agent/sa", message="Write code")
     call("host", "send", "pm", blocked=True, **task)
@@ -102,6 +118,7 @@ def run(f, governance, validator, provider):
     call("host", "send", "pm", **task)
     qualify.verify(home, suite, grant, "planned")
     (f.receipts / "Q53.evidence").unlink()
+    call("host", "readiness", blocked=True)
     call("host", "restart", blocked=True)
     print(f"Runtime smoke passed with {len(f.cases)} synthetic case records. Live qualification remains separate.")
 

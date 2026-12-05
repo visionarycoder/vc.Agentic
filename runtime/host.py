@@ -146,7 +146,7 @@ def execute(command, home, suite, grant, actor, payload):
         if command in ("start", "restart", "resume"):
             db.executemany("INSERT OR REPLACE INTO heartbeats VALUES(?,?)",
                            [(service, time.monotonic()) for service in ("agent/pm", "agent/auditor")])
-        if command in ("status", "overview", "audit", "read"):
+        if command in ("status", "overview", "audit", "read", "readiness"):
             return result
         snapshot = encode(state)
         if not item or snapshot != item[0]:
@@ -285,7 +285,10 @@ def apply(command, home, suite, grant, actor, p, state):
             return {"state": target}
     require("hold" not in state, "audit hold")
     from qualify import verify
-    if command in (*transitions, "discover", "receive", "run"):
+    if command == "readiness":
+        require(actor in ("agent/ceo", "agent/pm", "agent/auditor") and not p,
+                "Readiness inspection requires CEO, PM or auditor and no input")
+    if command in (*transitions, "discover", "receive", "run", "readiness"):
         gate = "ready"
     if command == "send":
         role("pm")
@@ -307,6 +310,9 @@ def apply(command, home, suite, grant, actor, p, state):
     require(evidence, "missing qualification")
     now = time.time()
     require(now < grant.get("expires", float("inf")), "grant expired")
+    if command == "readiness":
+        return dict(scope="development", gate=gate, decisionSha256=evidence,
+                    state=state["state"], generation=state["generation"])
     if command in transitions:
         if command != "resume":
             state["generation"] += 1
