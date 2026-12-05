@@ -18,6 +18,8 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 - To do a task using the library: read `.agents/skills/skill-discovery-guide/SKILL.md` when the right skill is unclear, then `.agents/skills/skill-selection/SKILL.md` to pick the smallest relevant set. Browse `.agents/README.md` or `.agents/inventory.csv` for the full catalog. Read only the skills the task needs.
 - To change the library itself: follow the maintenance rules below and `tools/README.md`.
 
+For the 2.18 Governance baseline, see [service roles](runtime/service.md) and [qualification](runtime/qualification.md). Dispatch planning only against the exact protected assignment and current readiness decision. Independent operator credentials are required. Treat answers in the CEO overview as recorded guidance. Only a protected gate decision can expand authority.
+
 ## Working on a governed assignment
 
 Resolve the suite’s adopted [instruction and ownership rules](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/authority/ownership.md#resolving-instructions) before loading a skill. Repository links identify reference revisions. Use the suite’s adopted checkout for decisions. Where an imported guide combines roles, separate the steps by the approved assignments. Treat example paths, named agents, technologies, thresholds, publishing commands and review gates as conditional on the active plan. A guide cannot authorize writes, automatic commits, delegation or deletion. Stop affected work and escalate unresolved conflicts through the governing authority path.

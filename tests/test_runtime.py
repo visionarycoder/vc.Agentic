@@ -134,10 +134,14 @@ class RuntimeTests(unittest.TestCase):
         self.home, self.suite = root / "private", root / "suite"
         self.home.mkdir(mode=0o700)
         self.suite.mkdir()
-        roles = ["ceo", "pm", "po", "auditor", "supervisor", "scribe"]
+        roles = ["ceo", "pm", "po", "auditor", "supervisor", "scribe", "sa"]
         operators = {"agent/" + key: sha256(key.encode()).hexdigest() for key in roles}
         self.grant = dict(root=str(self.suite), suiteId="test", launch="launch@1",
-                          operators=operators, agents={"agent/po": None}, documents={"test.md": "agent/po", "docs/business/ontology.md": "agent/po"})
+                          operators=operators, agents={"agent/po": None, "agent/sa": None},
+                          planning={"design": dict(kind="architecture", to="agent/sa", message="Review interfaces")},
+                          planningDocuments=["docs/design/system.md"],
+                          documents={"test.md": "agent/po", "docs/business/ontology.md": "agent/po",
+                                     "docs/design/system.md": "agent/sa", "src/other.md": "agent/sa"})
         fixture.write(self.home / "grant.json", self.grant)
         fixture.write(self.suite / "framework.json", {"suiteId": "test"})
         self.call("init")
@@ -147,10 +151,10 @@ class RuntimeTests(unittest.TestCase):
         self.call("start")
         self.assertEqual(self.verify.call_args.args[-1], "ready")
 
-    def call(self, command, role="ceo", **data):
+    def call(self, action, role="ceo", **data):
         with patch.dict(os.environ, VC_RUNTIME_TOKEN=role):
             grant, actor = self.host.authenticate(self.home, self.suite)
-            return self.host.execute(command, self.home, self.suite, grant, actor, data)
+            return self.host.execute(action, self.home, self.suite, grant, actor, data)
 
     def test_authority_and_revocation(self):
         with self.assertRaises(ValueError):
@@ -261,3 +265,77 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.verify.call_args.args[-1], "ready")
         self.call("publish", "scribe", id="draft")
         self.assertEqual(self.verify.call_args.args[-1], "ready")
+
+    def test_planning_cannot_authorize_other_work(self):
+        def ready(home, suite, grant, gate):
+            if gate != "ready":
+                raise ValueError("planned decision required")
+            return "planning"
+
+        self.verify.side_effect = ready
+        for request in (dict(id="design", to="agent/sa", message="Write implementation"),
+                        dict(id="design", to="agent/po", message="Review interfaces"),
+                        dict(id="other", to="agent/sa", message="Review interfaces")):
+            with self.assertRaises(ValueError):
+                self.call("send", "pm", **request)
+        self.call("send", "pm", id="design")
+        claim = self.call("receive", "sa")
+        self.assertEqual(claim["message"], "Review interfaces")
+        self.call("fail", "sa", id="design", lease=claim["lease"], result="interrupted")
+        self.call("retry", "pm", id="design", reconciliation="recovery@1")
+        lease = self.call("receive", "sa")["lease"]
+        self.call("ack", "sa", id="design", lease=lease, result="reviewed")
+        (self.suite / "docs/design").mkdir(parents=True)
+        with self.assertRaises(ValueError):
+            self.call("propose", "sa", id="other", path="src/other.md", expected=None, content="draft")
+        self.call("propose", "sa", id="system", path="docs/design/system.md", expected=None, content="draft")
+        self.call("publish", "scribe", id="system")
+        self.assertEqual((self.suite / "docs/design/system.md").read_text(), "draft")
+
+    def test_decision_is_advisory_and_private(self):
+        self.call("send", "pm", id="task", to="agent/po", message="private prompt")
+        claim = self.call("receive", "po")
+        self.call("hold", "auditor", reason="review")
+        with self.assertRaises(ValueError):
+            self.call("overview", "po")
+        issue = dict(id="issue", question="Resume?")
+        self.call("escalate", "pm", **issue)
+        with self.assertRaises(ValueError):
+            self.call("escalate", "pm", id="issue", question="Replacement")
+        with self.assertRaises(ValueError):
+            self.call("decide", "pm", id="issue", answer="Proceed")
+        self.call("decide", id="issue", answer="Proceed")
+        with self.assertRaises(ValueError):
+            self.call("decide", id="issue", answer="Replacement")
+        view = self.call("overview")
+        self.assertEqual(view["decisions"][0]["answer"], "Proceed")
+        self.assertEqual(view["hold"], "review")
+        self.assertNotIn(claim["lease"], json.dumps(view))
+        self.assertNotIn("private prompt", json.dumps(view))
+        with self.assertRaises(ValueError):
+            self.call("resume")
+
+    def test_planning_delivery_requires_the_registered_worker_and_current_evidence(self):
+        def advance(worker="agent/sa", target="Assigned", current=True):
+            request = dict(Kind="planning", Item="design", Target=target)
+            hashes = {k: fixture.write(self.home / k, {}) for k in ("scope.json", "delivery.json")}
+            if not current:
+                hashes["scope.json"] = "0" * 64
+            fixture.write(self.home / "control.json", dict(Suite="test", Launch="launch@1", Worker=worker,
+                          RequestHash=fixture.write(self.home / "request.json", request), Digests=hashes))
+            self.call("delivery", "scribe", command="advance")
+
+        with patch("delivery.execute") as bridge:
+            with self.assertRaises(ValueError):
+                advance(worker="agent/po")
+            with self.assertRaises(ValueError):
+                advance(current=False)
+            bridge.assert_not_called()
+            advance()
+            bridge.assert_called_once()
+            self.assertEqual(self.verify.call_args.args[-1], "ready")
+            self.call("hold", "auditor", reason="review")
+            with self.assertRaises(ValueError):
+                advance()
+            advance(target="Blocked")
+            self.assertEqual(bridge.call_count, 2)

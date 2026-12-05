@@ -10,7 +10,7 @@ The protected operator sets `VC_RUNTIME_HOME` and supplies the caller's `VC_RUNT
 
 1. Set `governance` and `validator` in the host grant to the absolute paths of the adopted Governance directory and independently built GovernanceValidator.dll. Set `harnessRevision` to the approved revision covering the implementation, configuration and environment. Verify the installation against the release manifest.
 2. Place the current [trusted baseline](../.agents/skills/harness-qualification/SKILL.md#evidence-contract) at `qualification/baseline.json` below the protected home. Match `suite` to the grant's `suiteId`, `governanceRevision` to the suite lock and `harnessRevision` to the grant. Use the adopted default recovery policy.
-3. As CEO or TA, run `python runtime/qualify.py prepare --suite <checkout>`. The command exclusively creates `qualification/report.json`. Preserve prior runs separately. An independent Test Developer exercises every listed case in an isolated environment. The observer supplies the evidence and receipts under `qualification/receipts/`. Freeze the report with each receipt digest and obtain distinct TA and auditor decisions there.
+3. Run the [deployed inspection](#deployed-inspection) preflight. As CEO or TA, run `python runtime/qualify.py prepare --suite <checkout>`. The command exclusively creates `qualification/report.json`. Preserve prior runs separately. An independent Test Developer exercises every listed case in an isolated environment. The observer supplies the evidence and receipts under `qualification/receipts/`. Freeze the report with each receipt digest and obtain distinct TA and auditor decisions there.
 4. Run `python runtime/qualify.py check --suite <checkout>`. This reconciles the report and source evidence. It cannot approve readiness or replace the live exercises.
 5. Export the independently approved `scope.json` and current `delivery.json` to the protected home. Reconcile grants, receipts, holds and generation with the active suite. Obtain the PM decision there as `pm.json`. Record exactly the fields below. The operator must revoke that export on supersession or a new hold.
 
@@ -22,3 +22,21 @@ The protected operator sets `VC_RUNTIME_HOME` and supplies the caller's `VC_RUNT
 | validatorSha256 | Digest of GovernanceValidator.dll |
 
 Use lowercase SHA-256 of exact file bytes. The host checks live evidence and invokes the Governance delivery validator before guarded actions. A planned decision also covers readiness. The delivery record binds the approved scope digest. Changes require fresh decisions, and changes to the harness, adopted baseline or enforcement configuration require fresh qualification.
+
+## Deployed inspection
+
+Use a dedicated, stopped instance of the installed host in the protected qualification environment. The independent Test Developer exercises the candidate in an isolated target under the approved test plan. The independent observer records actual effects, including absence of prohibited changes on rejection. Never use the integration fixture as live evidence.
+
+Provision distinct operator credentials for `agent/observer`, `agent/ta` and `agent/auditor`. Use these exact addresses in `observer`, `testArchitect` and `auditor` in the baseline. Register the observer without document ownership or worker dispatch. Keep the identity mapping, original evidence, execution records and protected exports outside contributor control. The operator serializes collection and freezing.
+
+Run `vc framework qualify ACTION --suite <checkout>` with the appropriate credential for each action. From source use `python runtime/inspection.py` for preflight, capture and freeze, and `python runtime/qualify.py` for prepare and check.
+
+| Action | Caller and effect |
+| --- | --- |
+| `preflight` | A registered operator checks the active host, Governance and harness binding, deployed validator and delivery paths, independent identities and the entire adopted table through at least Q53. The missing list records absent files only. An empty list cannot establish a pass. |
+| `prepare` | CEO or TA creates a fresh report. Archive prior runs outside the active evidence folder. |
+| `capture --input <home>/qualification/incoming/Q01.json` | The observer supplies the complete [receipt](../.agents/skills/harness-qualification/SKILL.md#evidence-contract) and matching Q01.evidence in the same protected incoming folder. Set candidateRevision to the baseline harnessRevision. Capture once per case with the actual passed or failed outcome. A retry can only reproduce identical bytes. Preserve any failed run before remediation and a fresh run. |
+| `freeze` | The TA binds the prepared report to the complete ordered set of distinct, passing observations. Capture cannot change a frozen report. Obtain separate TA and auditor decisions on its returned digest. |
+| `check` | Reconcile the frozen report, original receipts, evidence and both decisions. The PM separately resolves the current delivery gate. |
+
+Any grant, runtime or baseline change requires reconciliation and a fresh qualification run. For earlier exports whose candidate field named an individual build, preserve the historical records and collect new evidence under the current harness binding.

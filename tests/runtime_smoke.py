@@ -1,9 +1,12 @@
 """Exercise the real validator against disposable, synthetic evidence. Never use as a readiness record."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+from threading import Thread
 
 from test_harness_qualification import HarnessQualificationTests, digest, write
 
@@ -12,7 +15,18 @@ sys.path.insert(0, str(RUNTIME))
 import qualify
 
 
-def run(f, governance, validator):
+class LocalProvider(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.server.prompts.append(json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"][0]["content"])
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"message":{"content":"draft"}}')
+
+    def log_message(self, *args):
+        pass
+
+
+def run(f, governance, validator, provider):
     home, suite = f.root / "host", f.root / "suite"
     suite.mkdir()
     home.mkdir(mode=0o700)
@@ -20,27 +34,49 @@ def run(f, governance, validator):
     folder.mkdir()
     f.baseline, f.report, f.receipts = folder / "baseline.json", folder / "report.json", folder / "receipts"
     f.receipts.mkdir()
-    env = dict(os.environ, VC_RUNTIME_HOME=str(home), VC_RUNTIME_TOKEN="fixture")
 
-    def call(tool, command, blocked=False):
-        result = subprocess.run([sys.executable, RUNTIME / (tool + ".py"), command, "--suite", suite],
-                                env=env, capture_output=True, timeout=45)
+    def call(tool, command, role="ceo", blocked=False, **payload):
+        args = [sys.executable, RUNTIME / (tool + ".py"), command, "--suite", suite]
+        if command == "serve":
+            args += ["--once", "--role", role]
+        if payload:
+            write(home / "payload.json", payload)
+            args += ["--input", home / "payload.json"]
+        env = dict(os.environ, VC_RUNTIME_HOME=str(home), VC_RUNTIME_TOKEN=role)
+        result = subprocess.run(args, env=env, capture_output=True, timeout=45)
         if result.returncode != int(blocked) or b"Traceback" in result.stderr:
             raise RuntimeError(command, result.stdout, result.stderr)
+        return json.loads(result.stdout)
 
     for name in ("scope.json", "delivery.json"):
         shutil.copyfile(governance / "templates/project-delivery" / name, home / name)
     scope = qualify.read(home / "scope.json")
-    grant = dict(suiteId=scope["suite"], launch=scope["launch"], governance=str(governance), root=str(suite),
-                 validator=str(validator), harnessRevision="fixture", operators={"agent/ceo": qualify.sha256(b"fixture").hexdigest()})
+    roles = [dict(address="agent/" + role, credential=qualify.sha256(role.encode()).hexdigest())
+             for role in ("ceo", "pm", "po", "ta", "scribe", "auditor", "supervisor", "sa")]
+    roles[-1]["provider"] = "local"
+    launch = dict(suiteId=scope["suite"], launch=scope["launch"], governance=str(governance), root=str(suite),
+                  validator=str(validator), harnessRevision="fixture", roles=roles,
+                  providers={"local": dict(enabled=True, kind="ollama", model="fixture",
+                                           url=f"http://127.0.0.1:{provider.server_port}/api/chat")},
+                  planning={"design": dict(kind="architecture", to="agent/sa", message="Design the service")})
     f.source.update(suite=scope["suite"], governanceRevision="fixture", harnessRevision="fixture",
                     onboardingSha256=digest(governance / "docs/ONBOARDING.md"),
                     policySha256=digest(governance / "templates/agent-context/recovery-policy.json"))
     write(f.baseline, f.source)
-    grant_hash = write(home / "grant.json", grant)
     config_hash = write(suite / "framework.json", dict(suiteId=scope["suite"]))
     lock_hash = write(suite / "framework-lock.json", {"repositories": {"governance": {"revision": "fixture"}}})
-    call("host", "init")
+    for invalid in (roles[1:], [*roles, roles[0]],
+                    [dict(roles[0], documents=["../other.md"]), *roles[1:]],
+                    [*roles[:-1], dict(roles[-1], credential=roles[0]["credential"])]):
+        write(home / "launch.json", dict(launch, roles=invalid))
+        call("service", "provision", blocked=True)
+    write(home / "launch.json", launch)
+    call("service", "provision", "pm", blocked=True)
+    if (home / "grant.json").exists():
+        raise AssertionError("Invalid launch should leave no active grant")
+    call("service", "provision")
+    grant = qualify.read(home / "grant.json")
+    grant_hash = digest(home / "grant.json")
     call("qualify", "prepare")
     call("host", "start", blocked=True)
     f.cases = qualify.read(f.report)["cases"]
@@ -49,10 +85,21 @@ def run(f, governance, validator):
     f.record()
     call("qualify", "check")
     call("host", "start", blocked=True)
-    write(home / "pm.json", dict(actor="agent/pm", decision="approved", gate="planned",
-          reportSha256=digest(f.report), grantSha256=grant_hash, configurationSha256=config_hash,
-          lockSha256=lock_hash, deliverySha256=digest(home / "delivery.json"), validatorSha256=digest(validator)))
+    decision = dict(actor="agent/pm", decision="approved", gate="ready",
+                    reportSha256=digest(f.report), grantSha256=grant_hash, configurationSha256=config_hash,
+                    lockSha256=lock_hash, deliverySha256=digest(home / "delivery.json"),
+                    validatorSha256=digest(validator))
+    write(home / "pm.json", decision)
     call("host", "start")
+    task = dict(id="implementation", to="agent/sa", message="Write code")
+    call("host", "send", "pm", blocked=True, **task)
+    for actor in ("auditor", "supervisor", "pm", "pm"):
+        call("service", "serve", actor)
+    job = call("host", "read", "pm", id="design")
+    if job["state"] != "completed" or job["result"] != "draft" or provider.prompts != ["Design the service"]:
+        raise AssertionError("Expected a single authorized design dispatch at ready")
+    write(home / "pm.json", dict(decision, gate="planned"))
+    call("host", "send", "pm", **task)
     qualify.verify(home, suite, grant, "planned")
     (f.receipts / "Q53.evidence").unlink()
     call("host", "restart", blocked=True)
@@ -63,6 +110,12 @@ if __name__ == "__main__":
     fixture = HarnessQualificationTests()
     fixture.setUp()
     try:
-        run(fixture, Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+        with HTTPServer(("127.0.0.1", 0), LocalProvider) as provider:
+            provider.prompts = []
+            Thread(target=provider.serve_forever, daemon=True).start()
+            try:
+                run(fixture, Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), provider)
+            finally:
+                provider.shutdown()
     finally:
         fixture.doCleanups()

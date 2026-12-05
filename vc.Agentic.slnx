@@ -1406,10 +1406,13 @@
     <File Path="runtime/README.md" />
     <File Path="runtime/delivery.py" />
     <File Path="runtime/host.py" />
+    <File Path="runtime/inspection.py" />
     <File Path="runtime/providers.md" />
     <File Path="runtime/providers.py" />
     <File Path="runtime/qualification.md" />
     <File Path="runtime/qualify.py" />
+    <File Path="runtime/service.md" />
+    <File Path="runtime/service.py" />
   </Folder>
   <Folder Name="/samples/components/">
     <File Path="samples/components/README.md" />
@@ -1451,6 +1454,7 @@
     <File Path="tests/test_agent_entry.py" />
     <File Path="tests/test_harness_qualification.py" />
     <File Path="tests/test_harness_recovery.py" />
+    <File Path="tests/test_inspection.py" />
     <File Path="tests/test_instruction_consistency.py" />
     <File Path="tests/test_portable_records.py" />
     <File Path="tests/test_runtime.py" />

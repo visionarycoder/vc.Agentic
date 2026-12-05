@@ -16,7 +16,7 @@ vc.Agentic is a reusable library of agent skills, supporting references, scripts
 
 The library is technology-neutral by design: it keeps process, quality, and decision guidance and leaves product- and framework-specific how-to to the model and the project. Main areas are planning and execution workflow, debugging and verification, testing and test quality, code review and refactoring, security scanning and hardening, volatility-based decomposition (VBD), documentation and writing, data analysis and visualization, and skill authoring and maintenance. Its maintenance tools validate skill packaging and keep the catalogs, inventory, and solution aligned with the library.
 
-For execution, install the [local operator runtime](runtime/README.md) from the pinned Framework bundle. It coordinates authenticated commands, durable assignments, audit holds and publication. Read the [provider limits](runtime/providers.md) and [qualification procedure](runtime/qualification.md) before activation. Skills supply guidance and grant no authority.
+For execution, install the [local operator runtime](runtime/README.md) from the pinned Framework bundle. Use [provisioning and continuous service roles](runtime/service.md) to bind the approved launch and schedule assignments. The host records decisions and audit holds. A ready decision permits explicitly granted planning work. Implementation still requires planned evidence. Read the [provider limits](runtime/providers.md) and [qualification procedure](runtime/qualification.md) before activation. Skills supply guidance and grant no authority.
 
 ## How to use it
 
@@ -49,7 +49,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.7.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.8.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 
