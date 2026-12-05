@@ -27,9 +27,9 @@ if len(cases) < minimum_cases:
 
 def run(*args, reject=None):
     result = subprocess.run(["dotnet", str(adapter), *map(str, args)], capture_output=True, text=True)
-    if reject is None:
-        result.check_returncode()
-    elif result.returncode != 1 or reject not in result.stderr:
+    if reject is None and result.returncode != 0:
+        raise RuntimeError(f"Adapter failed: {result.stdout} {result.stderr}")
+    if reject is not None and (result.returncode != 1 or reject not in result.stderr):
         raise RuntimeError(f"Expected {reject}, received {result.stdout} {result.stderr}")
     return result.stdout.strip()
 
@@ -73,6 +73,9 @@ with tempfile.TemporaryDirectory() as folder:
     changed["runs"]["UC1"]["mode"] = "substitute"
     action.write_text(json.dumps(changed))
     run("gate", "integrated", delivery / "scope.json", action, reject="Substitutes")
+    advance("unowned", 0, "Requested", reject="missing durable PM generation")
+    check(run("activate", db, "orders", "decision/launch@1", "0").strip() == "1")
+    run("activate", db, "orders", "decision/launch@1", "0", reject="Fence generation changed")
     service = dict(kind="service", dependencies={"contract": 7})
     advance("service", 0, "Requested", **service)
     advance("service", 1, "Defined", **service)
@@ -111,9 +114,6 @@ with tempfile.TemporaryDirectory() as folder:
     advance("service", 6, "In Progress", kind="service", worker=True, execution="run1", reject="Reconcile")
     check(json.loads(run("read", db, "work/service"))["Revision"] == 6)
     run("confirm", db, "bootstrap/discovery", reject="out-of-order")
-    advance("unowned", 0, "Requested", reject="missing durable PM generation")
-    check(run("activate", db, "orders", "decision/launch@1", "0").strip() == "1")
-    run("activate", db, "orders", "decision/launch@1", "0", reject="Fence generation changed")
     pending = json.loads(run("next", db))
     check(pending["RequestId"] == "bootstrap")
     run("confirm-at", db, pending["RequestId"], "protected-revision", pending["Sha256"])

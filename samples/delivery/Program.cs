@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using vc.Agentic.Samples.Delivery;
+using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
 
 var options = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,

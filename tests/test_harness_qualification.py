@@ -79,6 +79,15 @@ class HarnessQualificationTests(unittest.TestCase):
             write(self.receipts / f"{role}.json",
                   dict(actor=self.source[role], reportSha256=report_hash, decision="approved"))
 
+    def test_prepare_includes_continuation_after_a_blank_line(self):
+        with self.guide.open("ab") as stream:
+            stream.write(b"\n| Q26 | Exercise continuation | Result 26 |\n")
+        self.source["onboardingSha256"] = digest(self.guide)
+        write(self.baseline, self.source)
+        self.invoke("prepare", valid=True)
+        draft = json.loads(self.report.read_bytes())
+        self.assertEqual([case["id"] for case in draft["cases"]], [case["id"] for case in self.cases] + ["Q26"])
+
     def test_prepare_has_all_cases_but_cannot_pass_without_evidence(self):
         self.invoke("prepare", valid=True)
         draft = json.loads(self.report.read_bytes())

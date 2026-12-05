@@ -60,7 +60,9 @@ def cases_from(onboarding):
     require(index + 1 < len(lines) and re.fullmatch(r"\|(?: *:?-{3,}:? *\|){3}", lines[index + 1]),
             "Missing qualification table separator")
     rows = []
-    for line in lines[index + 2:]:
+    for position, line in enumerate(lines[index + 2:], start=index + 2):
+        if not line.strip() and position + 1 < len(lines) and lines[position + 1].startswith("| Q"):
+            continue
         if not line.startswith("|"):
             break
         cells = [cell.strip() for cell in line.strip("|").split("|")]
