@@ -10,6 +10,30 @@ from host import authenticate, execute
 from qualify import checker, context, digest, read, require
 
 
+def observe(folder, case, baseline, expected):
+    key = case["id"]
+    for suffix in (".json", ".log", ".review", ".evidence"):
+        path = folder / (key + suffix)
+        require(path.resolve() == path, "Indirect exercise input")
+    result = read(folder / (key + ".json"))
+    review = read(folder / (key + ".review"))
+    trace = folder / (key + ".log")
+    evidence = folder / (key + ".evidence")
+    require(result["task"] == dict(id=key, baselineSha256=expected["baselineSha256"],
+            action=case["action"], expected=case["expected"]) and
+            review["executionId"] == result["executionId"] and review["logSha256"] == result["logSha256"]
+            == digest(trace), "Exercise or observer binding mismatch")
+    require(review["outcome"] == "failed" or (result["completed"] is True and
+            trace.read_bytes().strip()), "An incomplete exercise cannot pass")
+    require(review["evidenceSha256"] == digest(evidence) != result["logSha256"],
+            "Supply separate independent evidence")
+    require(checker["text"](review["observed"]), "Describe the independently observed effect")
+    return dict(observed=review["observed"] + " [trace " + result["logSha256"] + "]",
+                id=key, baselineSha256=expected["baselineSha256"], observer=baseline["observer"],
+                candidateRevision=baseline["harnessRevision"], **{k: review[k] for k in
+                ("executionId", "timestamp", "outcome", "evidenceSha256")})
+
+
 def inspect(action, home, suite, source=None):
     grant, actor = authenticate(home, suite)
     status = execute("status", home, suite, grant, actor, {})
@@ -30,16 +54,28 @@ def inspect(action, home, suite, source=None):
                         not (args.receipts / (key + suffix)).is_file() for suffix in (".json", ".evidence"))])
     require(status["state"] == "stopped", "Stop the target before collecting or freezing evidence")
     draft = read(args.report)
-    if action == "capture":
+    if action in ("capture", "observe"):
         require(actor == baseline["observer"] and draft == expected, "Observer and fresh draft required")
-        require(source and source.stem in ids and source.resolve() == args.report.parent / "incoming" / (source.stem + ".json"),
-                "Supply one protected incoming case receipt")
-        key = source.stem
         folder = args.report.parent / "incoming"
-        require((folder / (key + ".evidence")).resolve() == folder / (key + ".evidence"), "Indirect evidence path")
-        receipt, receipt_hash, evidence = checker["observation"](folder, key, baseline, expected)
-        data = source.read_bytes()
-        require(sha256(data).hexdigest() == receipt_hash, "Receipt changed during capture")
+        if action == "observe" and source is None:
+            results = [inspect(action, home, suite, folder / (name + ".review")) for name in ids]
+            failed = [r["id"] for r in results if r["outcome"] == "failed"]
+            return dict(reviewed=len(results), failed=failed)
+        extension = ".review" if action == "observe" else ".json"
+        require(source and source.stem in ids and source.resolve() == folder / (source.stem + extension),
+                "Supply one protected incoming case record")
+        key = source.stem
+        evidence_path = folder / (key + ".evidence")
+        require(evidence_path.resolve() == evidence_path, "Indirect evidence path")
+        with tempfile.TemporaryDirectory(dir=args.report.parent) as tmp:
+            if action == "observe":
+                review = observe(folder, expected["cases"][ids.index(key)], baseline, expected)
+                folder = Path(tmp)
+                (folder / (key + ".json")).write_bytes(json.dumps(review, sort_keys=True).encode())
+                (folder / (key + ".evidence")).write_bytes(evidence_path.read_bytes())
+            receipt, receipt_hash, evidence = checker["observation"](folder, key, baseline, expected)
+            data = (folder / (key + ".json")).read_bytes()
+            require(sha256(data).hexdigest() == receipt_hash, "Receipt changed during capture")
         args.receipts.mkdir(exist_ok=True)
         for suffix, content in ((".evidence", evidence), (".json", data)):
             destination = args.receipts / (key + suffix)
@@ -62,7 +98,7 @@ def inspect(action, home, suite, source=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("preflight", "capture", "freeze"))
+    parser.add_argument("action", choices=("preflight", "capture", "observe", "freeze"))
     parser.add_argument("--suite", type=Path, required=True)
     parser.add_argument("--input", type=Path)
     args = parser.parse_args()

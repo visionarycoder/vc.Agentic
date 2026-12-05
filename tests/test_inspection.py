@@ -80,3 +80,49 @@ class Inspection(unittest.TestCase):
             self.call("capture", "observer", "Q01")
         with self.assertRaises(ValueError):
             self.call("freeze", "ta")
+
+    def test_exercise_to_observer(self):
+        import exercise
+        from hashlib import sha256
+        from json import loads
+        import subprocess
+        folder = self.f.receipts
+        report = folder.parent / "report.json"
+        def driver(args, **kw):
+            return subprocess.CompletedProcess(args, 0, loads(kw["input"])["task"]["id"].encode())
+        with patch.dict(os.environ, {}, clear=True), patch.object(subprocess, "run", side_effect=driver) as proc:
+            for _ in range(2):
+                self.assertEqual(exercise.run(report, folder, ["fixture"])["exercised"], 53)
+            self.assertEqual(proc.call_count, 53)
+        for case in self.f.cases:
+            key = case["id"]
+            result = qualify.read(folder / (key + ".json"))
+            evidence = folder / (key + ".evidence")
+            evidence.write_bytes(("independent fixture " + key).encode())
+            review = folder / (key + ".review")
+            fixture.write(review, dict(executionId=result["executionId"], logSha256=result["logSha256"],
+                evidenceSha256=sha256(evidence.read_bytes()).hexdigest(), observed="fixture",
+                outcome="passed", timestamp="2026-12-04T18:00:00Z"))
+            if key == "Q01":
+                with patch.dict(os.environ, VC_RUNTIME_TOKEN="ta"), self.assertRaises(ValueError):
+                    inspection.inspect("observe", self.home, self.suite, review)
+                (folder / "Q01.log").write_bytes(b"changed")
+                with patch.dict(os.environ, VC_RUNTIME_TOKEN="observer"), self.assertRaises(ValueError):
+                    inspection.inspect("observe", self.home, self.suite, review)
+                (folder / "Q01.log").write_bytes(b"Q01")
+        with patch.dict(os.environ, VC_RUNTIME_TOKEN="observer"):
+            for _ in range(2):
+                self.assertEqual(inspection.inspect("observe", self.home, self.suite), dict(reviewed=53, failed=[]))
+        self.assertEqual(self.call("freeze", "ta")["cases"], 53)
+        with self.assertRaises(OSError):
+            qualify.evidence(self.home, self.suite, self.grant)
+
+    def test_failed_driver_is_not_replayed(self):
+        import exercise
+        folder = self.f.receipts
+        with patch.dict(os.environ, {}, clear=True):
+            for _ in range(2):
+                with self.assertRaises((ValueError, FileExistsError)):
+                    exercise.run(folder.parent / "report.json", folder, [sys.executable, "-c", "exit(2)"])
+        self.assertFalse(qualify.read(folder / "Q01.json")["completed"])
+        self.assertFalse((folder / "Q02.started").exists())

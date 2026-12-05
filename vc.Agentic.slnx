@@ -1405,6 +1405,7 @@
   <Folder Name="/runtime/">
     <File Path="runtime/README.md" />
     <File Path="runtime/delivery.py" />
+    <File Path="runtime/exercise.py" />
     <File Path="runtime/host.py" />
     <File Path="runtime/inspection.py" />
     <File Path="runtime/providers.md" />
