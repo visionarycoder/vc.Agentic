@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
@@ -17,6 +18,15 @@ internal sealed class Scribe(SqliteRevisionStore journal)
                 JsonSerializer.Serialize(new { suite, launch, package, owner = "PO" }));
     }
 
+    private const string PmFence = "runtime/pm";
+
+    public long AdvanceGeneration(string suite, string launch, long expectedGeneration)
+    {
+        Require(journal.Read("suite")?.Content == JsonSerializer.Serialize(new { suite, launch }),
+            "Wrong suite or launch.");
+        return journal.AdvanceFence(PmFence, expectedGeneration);
+    }
+
     public RecordRevision Apply(Transition change, Control control, string evidence)
     {
         var suite = control.Suite;
@@ -28,6 +38,9 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         Require(!string.IsNullOrWhiteSpace(change.Actor) && !string.IsNullOrWhiteSpace(change.Generation)
             && change.Generation == control.Generation && !string.IsNullOrWhiteSpace(change.Execution)
             && change.Execution == control.Execution, "Obsolete or missing dispatch.");
+        long generation = journal.ReadFence(PmFence);
+        Require(generation > 0 && change.Generation == "pm@" + generation.ToString(CultureInfo.InvariantCulture),
+            "Obsolete or missing durable PM generation.");
         string role = change.Actor == control.Manager ? "PM" : change.Actor == control.Worker ? "Worker" : "";
         Require(role.Length > 0 && control.Manager != control.Worker, "Unknown actor or overlapping grant.");
         string address = "work/" + change.Item;
@@ -36,7 +49,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         if (journal.Receipt(request) is { } replay)
         {
             Require(replay.Address == address && Parse(replay).Control.RequestHash == control.RequestHash, "Request ID conflict.");
-            return replay;
+            return journal.CommitIfCurrent(PmFence, generation, address, change.Expected, request, replay.Content);
         }
         var current = journal.Read(address);
         Require((current?.Revision ?? 0) == change.Expected, "Stale work item.");
@@ -76,7 +89,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
                 Require(previous!.Control.Receipts["candidate"] == control.Receipts["candidate"], "Changed candidate.");
         }
         var entry = new Entry(change, control, notify);
-        return journal.Commit(address, change.Expected, request, JsonSerializer.Serialize(entry));
+        return journal.CommitIfCurrent(PmFence, generation, address, change.Expected, request, JsonSerializer.Serialize(entry));
     }
 
     // The PM supplies the already-approved priority order. This read does not reserve or dispatch work.

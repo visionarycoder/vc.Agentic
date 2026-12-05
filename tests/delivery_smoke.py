@@ -27,9 +27,9 @@ if len(cases) < minimum_cases:
 
 def run(*args, reject=None):
     result = subprocess.run(["dotnet", str(adapter), *map(str, args)], capture_output=True, text=True)
-    if reject is None:
-        result.check_returncode()
-    elif result.returncode != 1 or reject not in result.stderr:
+    if reject is None and result.returncode != 0:
+        raise RuntimeError(f"Adapter failed: {result.stdout} {result.stderr}")
+    if reject is not None and (result.returncode != 1 or reject not in result.stderr):
         raise RuntimeError(f"Expected {reject}, received {result.stdout} {result.stderr}")
     return result.stdout.strip()
 
@@ -40,16 +40,16 @@ def check(condition):
 
 
 def advance(item, revision, target, *, worker=False, kind="contract", execution="run1",
-            dependencies=None, omit=None, held=False, candidate="build@1", reject=None, generation="pm@1"):
+            dependencies=None, omit=None, held=False, candidate="build@1", reject=None, generation="pm@1", control_generation="pm@1"):
     request = dict(Item=item, Kind=kind, Target=target, Expected=revision, RequestId=f"{item}-{revision}",
                    Actor="developer" if worker else "manager", Execution=execution, Generation=generation,
                    Dependencies=dependencies or {})
     keys = "observation request scope criteria owners assignment reviewerList dependencies plan authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation planned publication lsi integrated"
     receipts = {key: key + "@1" for key in keys.split() if key != omit}
-    receipts.update(candidate=candidate, generation="pm@1")
+    receipts.update(candidate=candidate, generation=control_generation)
     digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in evidence.iterdir()}
     action.write_bytes(json.dumps(request).encode())
-    control.write_text(json.dumps(dict(Suite="orders", Launch="decision/launch@1", Generation="pm@1",
+    control.write_text(json.dumps(dict(Suite="orders", Launch="decision/launch@1", Generation=control_generation,
         Manager="manager", Item=item, Kind=kind, Worker="developer", Execution=execution,
         RequestHash=hashlib.sha256(action.read_bytes()).hexdigest(), Held=held, Receipts=receipts, Digests=digests)))
     return run("advance", db, action, control, evidence, reject=reject)
@@ -73,6 +73,9 @@ with tempfile.TemporaryDirectory() as folder:
     changed["runs"]["UC1"]["mode"] = "substitute"
     action.write_text(json.dumps(changed))
     run("gate", "integrated", delivery / "scope.json", action, reject="Substitutes")
+    advance("unowned", 0, "Requested", reject="missing durable PM generation")
+    check(run("activate", db, "orders", "decision/launch@1", "0").strip() == "1")
+    run("activate", db, "orders", "decision/launch@1", "0", reject="Fence generation changed")
     service = dict(kind="service", dependencies={"contract": 7})
     advance("service", 0, "Requested", **service)
     advance("service", 1, "Defined", **service)
@@ -135,4 +138,7 @@ with tempfile.TemporaryDirectory() as folder:
     check(sorted(r.returncode for r in results) == [0, 1])
     check(any("Stale work item" in r.stderr or "Record revision changed" in r.stderr for r in results))
     check(json.loads(run("read", db, "work/race"))["Revision"] == 1)
+    check(run("activate", db, "orders", "decision/launch@1", "1").strip() == "2")
+    advance("contract", 0, "Requested", reject="Obsolete or missing durable PM generation")
+    advance("fresh", 0, "Requested", generation="pm@2", control_generation="pm@2")
 print(f"PASS delivery fixture, {len(cases)} cases discovered. Live qualification is separate.")
