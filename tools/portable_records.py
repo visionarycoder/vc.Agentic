@@ -259,8 +259,11 @@ def check(repo, suite, revision, base=None):
                     and sha256(raw) == head["sha256"], "Checkpoint head mismatch")
             seen_heads.add(key)
 
+    references = {item["sha256"] for record in [*(e[0] for e in events.values()),
+                                                *proposals.values(), *checkpoints.values()]
+                  for item in record["artifactRefs"]}
     return dict(schemaVersion=1, suiteId=suite, revision=commit, baseline=baseline, events=ordered,
-                proposals=sorted(proposals), checkpoints=sorted(checkpoints))
+                proposals=sorted(proposals), checkpoints=sorted(checkpoints), artifacts=sorted(references))
 
 
 def main():

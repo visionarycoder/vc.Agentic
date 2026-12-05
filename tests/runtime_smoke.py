@@ -55,6 +55,7 @@ def run(f, governance, validator, provider):
              for role in ("ceo", "pm", "po", "ta", "scribe", "auditor", "supervisor", "sa")]
     roles[-1]["provider"] = "local"
     launch = dict(suiteId=scope["suite"], launch=scope["launch"], governance=str(governance), root=str(suite),
+                  authorityHome=str(home.parent / "authority"),
                   validator=str(validator), harnessRevision="fixture", roles=roles,
                   providers={"local": dict(enabled=True, kind="ollama", model="fixture",
                                            url=f"http://127.0.0.1:{provider.server_port}/api/chat")},

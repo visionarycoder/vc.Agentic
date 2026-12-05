@@ -43,13 +43,16 @@ def check(condition):
 
 
 def advance(item, revision, target, *, worker=False, kind="contract", execution="run1",
-            dependencies=None, omit=None, held=False, candidate="build@1", reject=None, generation="pm@1", control_generation="pm@1"):
+            dependencies=None, omit=None, held=False, candidate="build@1", reject=None, generation="pm@1",
+            control_generation="pm@1", publication="publication@1"):
     request = dict(Item=item, Kind=kind, Target=target, Expected=revision, RequestId=f"{item}-{revision}",
                    Actor="developer" if worker else "manager", Execution=execution, Generation=generation,
                    Dependencies=dependencies or {})
     keys = "observation request scope criteria owners assignment reviewerList dependencies plan authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation planned publication lsi integrated"
     receipts = {key: key + "@1" for key in keys.split() if key != omit}
     receipts.update(candidate=candidate, generation=control_generation)
+    if omit != "publication":
+        receipts["publication"] = publication
     digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in evidence.iterdir()}
     action.write_bytes(json.dumps(request).encode())
     control.write_text(json.dumps(dict(Suite="orders", Launch="decision/launch@1", Generation=control_generation,
@@ -121,25 +124,36 @@ with tempfile.TemporaryDirectory() as folder:
     advance("contract", 6, "Completed")
     check(json.loads(run("assess", db, "service"))[0]["dependenciesReady"])
     advance("service", 2, "Assigned", omit="publication", reject="publication", **service)
-    advance("service", 2, "Assigned", **service)
-    advance("contract", 7, "Blocked", held=True)
-    advance("service", 3, "In Progress", worker=True, reject="stale dependency", **service)
-    advance("service", 3, "Blocked", held=True, **service)
-    advance("service", 4, "Defined", kind="service")
-    advance("service", 5, "Assigned", kind="service", reject="Retired execution")
-    advance("service", 5, "Assigned", kind="service", execution="run2")
-    advance("service", 6, "In Progress", kind="service", worker=True, execution="run1", reject="Reconcile")
-    check(json.loads(run("read", db, "work/service"))["Revision"] == 6)
+    advance("service", 2, "Assigned", reject="Missing verified publication", **service)
     run("confirm", db, "bootstrap/discovery", reject="out-of-order")
     pending = bridge("next")
     check(pending["RequestId"] == "bootstrap")
-    (home / "publication.json").write_text(json.dumps(dict(requestId=pending["RequestId"],
-        destinationRevision="protected-revision", sha256=pending["Sha256"])))
-    bridge("confirm-at")
+    published = home / "published"
+    published.mkdir()
+
+    def confirm(record, destination="protected-revision"):
+        (published / record["Sha256"]).write_bytes(record["Content"].encode())
+        (home / "publication.json").write_text(json.dumps(dict(requestId=record["RequestId"],
+            destinationRevision=destination, sha256=record["Sha256"])))
+        bridge("confirm-at")
+
+    confirm(pending)
     check(json.loads(run("publication-revision", db, pending["RequestId"])) == "protected-revision")
     run("confirm-at", db, pending["RequestId"], "another-revision", pending["Sha256"], reject="conflicts")
     check(json.loads(run("history", db, "suite"))[0] == pending)
     check(json.loads(run("next", db))["RequestId"] == "bootstrap/ontology")
+    while next_record := bridge("next"):
+        confirm(next_record)
+    publication = bridge("contract-publication", dependencies=service["dependencies"])["Reference"]
+    advance("service", 2, "Assigned", reject="Publication receipt differs", **service)
+    advance("service", 2, "Assigned", publication=publication, **service)
+    advance("contract", 7, "Blocked", held=True)
+    advance("service", 3, "In Progress", worker=True, publication=publication, reject="stale dependency", **service)
+    advance("service", 3, "Blocked", held=True, **service)
+    advance("service", 4, "Defined", kind="service")
+    advance("service", 5, "Assigned", kind="service", reject="Retired execution")
+    advance("service", 5, "Assigned", kind="service", execution="run2", reject="requires a published contract")
+    check(json.loads(run("read", db, "work/service"))["Revision"] == 5)
     # Competing writer exercise in the disposable store. Production uses one Scribe.
     attempts = []
     for suffix in ("a", "b"):

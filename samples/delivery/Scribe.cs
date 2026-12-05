@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
@@ -31,6 +32,12 @@ internal sealed class Scribe(SqliteRevisionStore journal)
     {
         RequireSuite(suite, launch);
         return journal.AdvanceFence(PmFence, expectedGeneration);
+    }
+
+    public long ReadGeneration(string suite, string launch)
+    {
+        RequireSuite(suite, launch);
+        return journal.ReadFence(PmFence);
     }
 
     public RecordRevision Apply(Transition change, Control control, string evidence)
@@ -89,7 +96,12 @@ internal sealed class Scribe(SqliteRevisionStore journal)
                     "Dependencies changed during execution.");
             }
             if (change.Target is "Assigned" or "In Progress" or "Ready for Review" or "Accepted" or "Completed")
+            {
                 CheckDependencies(change.Dependencies!, new HashSet<string> { change.Item });
+                if (change.Kind == "service")
+                    Require(control.Receipts["publication"] == ContractPublication(change.Dependencies!).Reference,
+                        "Publication receipt differs from the accepted contract revisions.");
+            }
             if (change.Target is "Accepted" or "Completed")
                 Require(previous!.Control.Receipts["candidate"] == control.Receipts["candidate"], "Changed candidate.");
         }
@@ -130,6 +142,25 @@ internal sealed class Scribe(SqliteRevisionStore journal)
             if (visited.Add(id)) CheckDependencies(dependency.Dependencies, visited);
         }
     }
+
+    public Publication ContractPublication(Dictionary<string, long> dependencies)
+    {
+        CheckDependencies(dependencies, new HashSet<string>());
+        var contracts = dependencies.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+            .Select(pair => journal.Read("work/" + pair.Key)!)
+            .Where(record => Parse(record).Change.Kind == "contract")
+            .Select(record => new
+            {
+                record.Address, record.Revision, record.Sha256,
+                Destination = journal.ReadPublicationRevision(record.RequestId)
+                    ?? throw new InvalidDataException("Missing verified publication for " + record.Address + ".")
+            }).ToArray();
+        Require(contracts.Length != 0, "Service work requires a published contract.");
+        string digest = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(contracts)));
+        return new Publication("publication/" + digest + "@1", contracts.Select(contract => contract.Sha256).ToArray());
+    }
+
+    internal sealed record Publication(string Reference, string[] Artifacts);
 
     private static Entry Parse(RecordRevision record) => JsonSerializer.Deserialize<Entry>(record.Content)
         ?? throw new InvalidDataException("Missing work history.");
