@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -78,6 +79,10 @@ try
     {
         case ["init", _, var suite, var launch]:
             scribe.Initialize(suite, launch);
+            break;
+        case ["activate", _, var activeSuite, var activeLaunch, var expected]:
+            Console.WriteLine(scribe.AdvanceGeneration(activeSuite, activeLaunch,
+                long.Parse(expected, NumberStyles.None, CultureInfo.InvariantCulture)));
             break;
         case ["advance", _, var requestPath, var controlPath, var evidence]:
             var request = File.ReadAllBytes(requestPath);
