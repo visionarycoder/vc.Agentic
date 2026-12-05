@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
-import tempfile
 import time
 
 
@@ -65,6 +64,10 @@ def authenticate(home, suite, grant=None):
             and grant["suiteId"] and grant["launch"], "suite or launch mismatch")
     token = os.environ.get("VC_RUNTIME_TOKEN", "")
     operators = grant["operators"]
+    identities = grant.get("principals", {})
+    require(isinstance(identities, dict) and identities.keys() <= operators.keys()
+            and all(isinstance(value, str) and value.strip() for value in identities.values()),
+            "invalid recorded principal identities")
     require(token and len(set(operators.values())) == len(operators) and
             all(re.fullmatch("[0-9a-f]{64}", key) for key in operators.values()), "invalid credentials")
     for actor, key in operators.items():
@@ -88,30 +91,20 @@ def record(db, actor, kind, data):
     db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (*row, digest(previous + encode(row))))
 
 
-def publish(suite, proposal):
-    path = suite / proposal["path"]
-    require(path.is_relative_to(suite) and path.resolve() == path and path.suffix == ".md"
-            and ".git" not in path.parts, "unapproved destination")
-    data = proposal["content"].encode()
-    current = digest(path.read_bytes()) if path.exists() else None
-    if current != digest(data):  # a crash may have occurred after replacement
-        require(current == proposal["expected"], "destination revision changed")
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        temp = Path(stream.name)
-        try:
-            os.replace(temp, path)
-        finally:
-            temp.unlink(missing_ok=True)
-    require(digest(path.read_bytes()) == digest(data), "publication verification failed")
-    return digest(data)
-
-
 def execute(command, home, suite, grant, actor, payload):
+    if command in ("write", "publish"):
+        _execute("prepare-" + command, home, suite, grant, actor, payload)
+        command = "apply-" + command
+    return _execute(command, home, suite, grant, actor, payload)
+
+
+def _execute(command, home, suite, grant, actor, payload):
+    from authority import verify as verify_authority
     from qualify import read
     require(read(home / "grant.json") == grant, "host grant changed")
+    if command == "init":
+        require(actor == "agent/ceo", "CEO required")
+    verify_authority(home, suite, grant, command == "init")
     path = home / "runtime.db"
     require(not path.is_symlink() and (path.exists() or command == "init"), "initialize host first")
     with closing(sqlite3.connect(path, timeout=30)) as db, db:
@@ -142,11 +135,27 @@ def execute(command, home, suite, grant, actor, payload):
             return {"actor": actor}
         if command == "tick":
             payload = dict(db.execute("SELECT actor,stamp FROM heartbeats"))
-        result = apply(command, home, suite, grant, actor, payload, state)
+        require(read(home / "grant.json") == grant, "host grant changed")
+        failure = None
+        try:
+            result = apply(command, home, suite, grant, actor, payload, state)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            if command not in ("prepare-write", "apply-write", "prepare-publish", "apply-publish"):
+                raise
+            failure = error
+            job = state["jobs"].get(str(payload.get("assignment")), {})
+            proposal = state["proposals"].get(str(payload.get("id")), {})
+            owner = proposal.get("owner") or job.get("construction", {}).get("owner")
+            report = dict(actor=actor, owner=owner, action=command, id=payload.get("id"),
+                          assignment=payload.get("assignment"), path=proposal.get("path", payload.get("path")),
+                          reason=str(error), requestSha256=digest(encode(payload)))
+            state.setdefault("notices", {}).setdefault(digest(encode(report)), report)
+            if job.get("state") == "running" and job.get("executor") == actor and job.get("lease") == payload.get("lease"):
+                job.update(state="blocked", reason="denied write, reconcile effects")
         if command in ("start", "restart", "resume"):
             db.executemany("INSERT OR REPLACE INTO heartbeats VALUES(?,?)",
                            [(service, time.monotonic()) for service in ("agent/pm", "agent/auditor")])
-        if command in ("status", "overview", "audit", "read", "readiness"):
+        if command in ("status", "overview", "audit", "read", "readiness", "notices", "verification-task"):
             return result
         snapshot = encode(state)
         if not item or snapshot != item[0]:
@@ -156,7 +165,9 @@ def execute(command, home, suite, grant, actor, payload):
         if not item or snapshot != item[0] or command == "delivery":
             record(db, actor, command, {"snapshot": digest(snapshot), "request": digest(encode(payload)),
                                        "id": payload.get("id"), "generation": state["generation"]})
-        return result
+    if failure is not None:
+        raise failure
+    return result
 
 
 def apply(command, home, suite, grant, actor, p, state):
@@ -188,6 +199,9 @@ def apply(command, home, suite, grant, actor, p, state):
             require(isinstance(p["answer"], str) and p["answer"].strip()
                     and item.setdefault("answer", p["answer"]) == p["answer"], "invalid or conflicting decision")
         return item
+    if command == "notices":
+        return [note for note in state.get("notices", {}).values()
+                if actor in ("agent/ceo", "agent/pm", "agent/auditor", note["owner"], note["actor"])]
     if command in ("status", "init", "overview"):
         status = {k: state[k] for k in ("state", "generation", "intake", "reserved")}
         status.update({key: sum(j["state"] == key for j in jobs.values())
@@ -196,8 +210,11 @@ def apply(command, home, suite, grant, actor, p, state):
         if command == "overview":
             require(actor in ("agent/ceo", "agent/pm"), "CEO or PM required")
             status.update(hold=state.get("hold"), decisions=list(state.get("decisions", {}).values()),
-                          jobs=[{k: j[k] for k in ("id", "to", "state", "attempts", "reason", "generation")
-                                 if k in j} for j in jobs.values()])
+                          notices=list(state.get("notices", {}).values()),
+                          jobs=[{**{k: j[k] for k in ("id", "to", "state", "attempts", "reason", "generation") if k in j},
+                                 "providerReady": not (j.get("construction") or j.get("verification"))
+                                 and all(jobs[k]["state"] == "completed" for k in j.get("after", []))}
+                                for j in jobs.values()])
         return status
     if command == "rebind":
         role("ceo")
@@ -207,8 +224,20 @@ def apply(command, home, suite, grant, actor, p, state):
         require(digest(raw) == p["sha256"], "unapproved successor grant")
         successor = json.loads(raw)
         validate_planning(successor)
-        require(all(grant[k] == successor[k] for k in ("suiteId", "root", "launch"))
-                and successor["operators"]["agent/ceo"], "different launch or missing CEO")
+        require(all(grant.get(k) == successor.get(k) for k in ("suiteId", "root", "launch", "authorityHome"))
+                and successor["operators"]["agent/ceo"], "different launch, authority registry or missing CEO")
+        from construction import principal
+        replaced = {a for a in agents if a not in successor["agents"] or
+                    agents[a] != successor["agents"][a] or
+                    grant["operators"][a] != successor["operators"].get(a)}
+        require(not any(job["to"] in replaced and job["state"] != "completed" for job in jobs.values()),
+                "resolve outstanding obligations before changing an address")
+        retired = set(state.get("retired", [])) | (grant["operators"].keys() - successor["operators"].keys()) | (
+            agents.keys() - successor["agents"].keys())
+        require(not retired & successor["operators"].keys(), "retired address cannot be registered")
+        require(all(principal(grant, a) == principal(successor, a)
+                    for a in grant["operators"].keys() & successor["operators"].keys()), "principal identity changed")
+        state["retired"] = sorted(retired)
         state["grant"] = digest(encode(successor))
         return {"approved": p["sha256"]}
     if command == "read":
@@ -248,7 +277,7 @@ def apply(command, home, suite, grant, actor, p, state):
         action = p["command"]
         def journal():
             return deliver(home, suite, grant, action, {k: v for k, v in p.items() if k != "command"})
-        if action in ("read", "history", "next", "publication-revision"):
+        if action in ("read", "history", "next", "publication-revision", "contract-publication", "generation"):
             return journal()
         if action in ("confirm-at", "assess"):
             gate = "ready"
@@ -268,6 +297,16 @@ def apply(command, home, suite, grant, actor, p, state):
             elif request["Target"] in ("Requested", "Defined"):
                 gate = "ready"
             for name in ("scope.json", "delivery.json"):
+                if name == "delivery.json" and request["Kind"] == "integration" and request["Target"] in ("Accepted", "Completed"):
+                    from files import target
+                    final = target(home, "evidence/delivery.json")
+                    require(control["Digests"][name] == digest(final.read_bytes()), "unconfirmed integration evidence")
+                    baseline = read(home / name)
+                    integrated = read(final)
+                    changed = {"candidate", "runs", "features", "applications", "closure"}
+                    require({k: v for k, v in integrated.items() if k not in changed} ==
+                            {k: v for k, v in baseline.items() if k not in changed}, "integrated plan differs from approval")
+                    continue
                 require(control["Digests"][name] == digest((home / name).read_bytes()),
                         "journal evidence differs from active decision")
         if action in ("init", "activate"):
@@ -292,16 +331,17 @@ def apply(command, home, suite, grant, actor, p, state):
         gate = "ready"
     if command == "send":
         role("pm")
-        require(p.keys() <= {"id", "to", "message", "priority"} and
+        require(p.keys() <= {"id", "to", "message", "priority", "after", "verification"} and
                 ("id" in p and (p["id"] in plans or {"to", "message"} <= p.keys())), "invalid dispatch fields")
         if p["id"] in plans:
             item = plans[p["id"]]
             p = {"to": item["to"], "message": item["message"], **p}
-            require(all(p[k] == item[k] for k in ("to", "message")), "planning assignment mismatch")
+            require(all(p[k] == item[k] for k in ("to", "message")) and not p.keys() & {"after", "verification"},
+                    "planning assignment mismatch")
             gate = "ready"
     if command in ("retry", "ack", "fail"):
         gate = jobs[p["id"]].get("gate", "planned")
-    if command in ("propose", "publish"):
+    if command in ("propose", "prepare-publish", "apply-publish"):
         path = p["path"] if command == "propose" else state["proposals"][p["id"]]["path"]
         if path in grant.get("planningDocuments", []) or (
                 grant["documents"][path] == "agent/po" and path.startswith("docs/business/")):
@@ -314,46 +354,141 @@ def apply(command, home, suite, grant, actor, p, state):
         return dict(scope="development", gate=gate, decisionSha256=evidence,
                     state=state["state"], generation=state["generation"])
     if command in transitions:
-        if command != "resume":
-            state["generation"] += 1
-            for job in active:
-                job.update(state="blocked", reason="previous activation, reconcile effects")
+        if (home / "delivery.db").exists():
+            from delivery import execute as deliver
+            current = deliver(home, suite, grant, "generation", {})["result"]
+            generation = state["generation"]
+            if current == generation:
+                current = deliver(home, suite, grant, "activate", {}, expected_generation=generation)["result"]
+            require(current == generation + 1, "reconcile the delivery generation before activation")
+        state["generation"] += 1
+        for job in active:
+            job.update(state="blocked", reason="previous activation, reconcile effects")
         state.pop("beats", None)
         state["state"] = "running"
         return {"state": "running", "generation": state["generation"]}
     require(state["state"] == "running", "host is not running")
     if command == "delivery":
+        if action == "advance" and request["Kind"] != "planning":
+            from provenance import candidate, integrity
+            if request["Target"] not in ("Requested", "Defined"):
+                job = jobs.get(request["Item"])
+                require(job and job.get("generation") == state["generation"] and job["evidence"] == evidence
+                        and job.get("execution") == control["Execution"]
+                        and control["Generation"] == f"pm@{state['generation']}"
+                        and control["Worker"] == job["to"] and control["Manager"] == "agent/pm",
+                        "delivery transition differs from the active assignment")
+                if request["Kind"] == "service":
+                    result = deliver(home, suite, grant, "contract-publication",
+                                     {"dependencies": request["Dependencies"]})["result"]
+                    require(control["Receipts"].get("publication") == result["Reference"],
+                            "delivery contract publication changed")
+            if request["Target"] == "Ready for Review":
+                item = candidate(suite, state, control["Receipts"]["candidate"], evidence)
+                require(item["item"] == request["Item"], "candidate belongs to another item")
+            elif request["Target"] in ("Accepted", "Completed"):
+                integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
         return journal()
     if command == "discover":
         role("po")
         return {"intake": state["intake"], "suiteId": grant["suiteId"]}
+    if command in ("audit-debt", "justify-debt", "defer-debt", "request-increment-closure", "close-increment"):
+        import debt
+        if command == "audit-debt":
+            role("auditor")
+            return debt.scan(home, suite, grant, state, p, evidence)
+        if command == "justify-debt":
+            role("sa")
+            return debt.justify(suite, grant, state, p, evidence)
+        if command == "defer-debt":
+            role("ceo")
+            return debt.defer(suite, grant, state, p, evidence)
+        if command == "request-increment-closure":
+            role("pm")
+            return debt.request_closure(home, suite, grant, state, p, evidence)
+        role("scribe")
+        return debt.close(home, suite, grant, state, p, evidence)
+    if command in ("freeze-candidate", "approve-verification-plan", "verification-task",
+                   "observe-verification", "approve-verification", "review-candidate"):
+        import provenance
+        if command == "freeze-candidate":
+            role("pm")
+            return provenance.freeze(suite, grant, state, p, evidence)
+        if command == "verification-task":
+            return provenance.task(suite, grant, actor, state, p, evidence, now)
+        if command == "observe-verification":
+            role("observer")
+            return provenance.observe(home, suite, grant, state, p, evidence, now)
+        if command == "review-candidate":
+            return provenance.review_candidate(home, suite, grant, actor, state, p, evidence)
+        role("ta")
+        if command == "approve-verification-plan":
+            return provenance.design(suite, grant, state, p, evidence)
+        return provenance.approve(home, suite, grant, state, p, evidence)
+    if command in ("approve-plan", "prepare-write", "apply-write"):
+        from construction import approve, write
+        if command == "approve-plan":
+            return approve(home, suite, grant, actor, state, p, evidence)
+        return write(home, suite, grant, actor, state, p, evidence, now, command == "prepare-write")
     if command == "propose":
+        from files import target
         require(grant["documents"][p["path"]] == actor and actor != "agent/scribe" and p["content"] and "expected" in p,
                 "owner and expected revision required")
+        require(target(suite, p["path"]).suffix == ".md", "Scribe only publishes Markdown")
         proposal = {"owner": actor, "path": p["path"], "content": p["content"],
                     "expected": p["expected"], "evidence": evidence}
-        require(state["proposals"].setdefault(p["id"], proposal) == proposal, "proposal ID reused")
+        saved = state["proposals"].setdefault(p["id"], proposal)
+        require(all(saved[k] == v for k, v in proposal.items()), "proposal ID reused")
         return {"id": p["id"]}
-    if command == "publish":
+    if command in ("prepare-publish", "apply-publish"):
+        from files import record_effect, replace, revision, target
         role("scribe")
         proposal = state["proposals"][p["id"]]
         require(proposal["evidence"] == evidence, "stale proposal")
+        destination = target(suite, proposal["path"])
+        data = proposal["content"].encode()
+        expected = digest(data)
+        actual = revision(destination)
         if "published" in proposal:
-            destination = suite / proposal["path"]
-            require(destination.resolve() == destination and digest(destination.read_bytes()) == proposal["published"],
-                    "published destination changed")
-        else:
-            proposal["published"] = publish(suite, proposal)
-        return {"sha256": proposal["published"]}
+            require(actual == proposal["published"], "published destination changed")
+        elif not proposal.get("prepared"):
+            require(command == "prepare-publish" and actual == proposal["expected"], "destination revision changed")
+            proposal["prepared"] = True
+        elif command == "apply-publish":
+            if actual != expected:
+                require(actual == proposal["expected"], "destination revision changed")
+                replace(destination, data)
+            require(revision(destination) == expected, "publication verification failed")
+            proposal["published"] = expected
+            record_effect(state, proposal)
+        return {"sha256": expected}
     if command == "send":
         require(p["to"] in agents and isinstance(p["message"], str) and p["message"]
                 and isinstance(p["id"], str) and p["id"] and type(p.get("priority", 0)) is int,
                 "invalid assignment")
-        job = jobs.setdefault(p["id"], dict(id=p["id"], to=p["to"], message=p["message"],
-                              priority=p.get("priority", 0), created=time.time_ns(), attempts=0,
-                              state="queued", request=digest(encode(p)), gate=gate, evidence=evidence))
-        require(job["request"] == digest(encode(p)) and job["evidence"] == evidence,
-                "message ID reused or superseded")
+        key = p["id"]
+        request = digest(encode(p))
+        if key in jobs:
+            job = jobs[key]
+            require(job["request"] == request and job["evidence"] == evidence, "message ID reused or superseded")
+            return {"id": key, "state": job["state"]}
+        after = p.get("after", [])
+        require(isinstance(after, list) and len(set(after)) == len(after) and all(k in jobs for k in after),
+                "assignments can wait only on distinct registered dependencies")
+        job = dict(id=key, to=p["to"], message=p["message"], priority=p.get("priority", 0),
+                   created=time.time_ns(), attempts=0, state="queued", request=request,
+                   gate=gate, evidence=evidence, after=after)
+        if key in grant.get("construction", {}):
+            from construction import authorize_assignment
+            from provenance import snapshot
+            require(gate == "planned" and "verification" not in p, "construction requires the planned gate")
+            job["construction"] = authorize_assignment(home, suite, grant, state, key, p["to"], evidence)
+            job["baseline"] = snapshot(suite)
+            job["baselineSequence"] = state.get("fileEffectSequence", 0)
+        if "verification" in p:
+            from provenance import verification_assignment
+            job["verification"] = verification_assignment(suite, grant, state, key, p["to"], p["verification"], evidence)
+        jobs[key] = job
         return {"id": p["id"], "state": job["state"]}
     if command == "retry":
         role("pm")
@@ -361,6 +496,11 @@ def apply(command, home, suite, grant, actor, p, state):
         require(job["state"] == "blocked" and p["reconciliation"] and job["evidence"] == evidence,
                 "reconciliation required")
         require(job["attempts"] <= min(grant.get("retries", 3), 3), "recovery exhausted")
+        require(job["id"] not in state.get("verificationRuns", {}), "observed result requires a new assignment")
+        if job.get("construction"):
+            from construction import authorize_assignment, reconcile
+            authorize_assignment(home, suite, grant, state, job["id"], job["to"], evidence)
+            reconcile(suite, state, job["id"])
         job.pop("reason", None)
         job.update(state="queued", reconciliation=p["reconciliation"])
         return {"state": "queued"}
@@ -379,7 +519,9 @@ def apply(command, home, suite, grant, actor, p, state):
             if job["evidence"] != evidence:
                 job.update(state="blocked", reason="superseded assignment, issue a new ID")
                 continue
-            if address in busy:
+            if address in busy or any(jobs[k]["state"] != "completed" for k in job.get("after", [])):
+                continue
+            if command == "run" and (job.get("construction") or job.get("verification")):
                 continue
             provider = agents[address]
             if command == "run" and not provider:
@@ -399,15 +541,22 @@ def apply(command, home, suite, grant, actor, p, state):
                         require(0 < config[key] and amount <= grant["budget"][key], "budget exhausted")
                         state["reserved"][key] = amount
             job.update(state="running", attempts=job["attempts"] + 1, lease=secrets.token_hex(32),
+                       execution=secrets.token_hex(16),
                        until=now + config.get("timeout", grant.get("leaseSeconds", 600)) + (10 if config else 0),
                        executor=actor, generation=state["generation"])
-            return {k: job[k] for k in ("id", "to", "message", "lease", "until")}
+            return {k: job[k] for k in ("id", "to", "message", "lease", "until", "execution", "verification") if k in job}
         return None
     require(command in ("ack", "fail"), "unknown command")
     job = jobs[p["id"]]
     require(job.get("executor") == actor and job["lease"] == p["lease"] and
             job["generation"] == state["generation"] and job["state"] == "running"
             and job["until"] > now and job["evidence"] == evidence, "inactive lease")
+    if command == "ack":
+        require(not any(v["assignment"] == job["id"] and v["state"] == "prepared"
+                        for v in state.get("sourceEffects", {}).values()), "reconcile pending file effects first")
+        if "verification" in job:
+            run = state.get("verificationRuns", {}).get(job["id"])
+            require(run and run["execution"] == job["execution"], "controlled test execution is missing")
     if command == "fail":
         job["reason"] = "failed assignment, reconcile effects"
     job.update(state="completed" if command == "ack" else "blocked", result=p["result"])

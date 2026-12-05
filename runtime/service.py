@@ -105,7 +105,7 @@ def serve(home, suite, once=False, role=None):
                 if key not in existing:
                     jobs.append(dict(call("send", id=key), to=item["to"]))
             ready = {j["to"] for j in jobs if j["state"] == "queued" and grant["agents"].get(j["to"])
-                     and status["agents"].get(j["to"]) != "running"}
+                     and j.get("providerReady", True) and status["agents"].get(j["to"]) != "running"}
             for _ in range(min(len(ready), grant.get("concurrency", 1) - len(workers))):
                 workers.append(subprocess.Popen([sys.executable, "-E", "-s", host.__file__, "run", "--suite", suite],
                                                  stdout=subprocess.DEVNULL))

@@ -137,6 +137,7 @@ class RuntimeTests(unittest.TestCase):
         roles = ["ceo", "pm", "po", "auditor", "supervisor", "scribe", "sa"]
         operators = {"agent/" + key: sha256(key.encode()).hexdigest() for key in roles}
         self.grant = dict(root=str(self.suite), suiteId="test", launch="launch@1",
+                          authorityHome=str(root / "authority"),
                           operators=operators, agents={"agent/po": None, "agent/sa": None},
                           planning={"design": dict(kind="architecture", to="agent/sa", message="Review interfaces")},
                           planningDocuments=["docs/design/system.md"],
