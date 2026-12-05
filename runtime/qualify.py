@@ -64,7 +64,7 @@ def verify(home, suite, grant, gate="ready"):
 
 
 if __name__ == "__main__":
-    from host import authenticate
+    from host import authenticate, execute
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "check"))
@@ -74,6 +74,7 @@ if __name__ == "__main__":
         home = Path(os.environ["VC_RUNTIME_HOME"]).resolve()
         suite = args.suite.resolve()
         grant, actor = authenticate(home, suite)
+        execute("status", home, suite, grant, actor, {})
         if args.action == "prepare":
             require(actor in ("agent/ceo", "agent/ta"), "CEO or TA required for preparation")
         print(json.dumps(dict(action=args.action, **evidence(home, suite, grant, args.action == "prepare"))))

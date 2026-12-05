@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 # Fixed arguments prevent messages and model output from becoming shell input.
 CLI = {
-    "codex": (["exec", "--ephemeral", "--sandbox", "read-only", "--skip-git-repo-check"], "OPENAI_API_KEY"),
+    "codex": (["exec", "--ephemeral", "--sandbox", "read-only", "--skip-git-repo-check"], "CODEX_API_KEY"),
     "claude": (["-p", "--tools", "", "--no-session-persistence"], "ANTHROPIC_API_KEY"),
     "gemini": (["--approval-mode", "plan", "-p", "Answer the supplied message."], "GEMINI_API_KEY"),
     "opencode": (["run", "--agent", "plan"], "OPENAI_API_KEY"),

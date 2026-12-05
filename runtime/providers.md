@@ -43,7 +43,7 @@ Set `kind` to `codex`, `claude`, `gemini` or `opencode` and `executable` to an a
 
 | Kind | Invocation | Credential destination |
 | --- | --- | --- |
-| [codex](https://developers.openai.com/codex/cli/reference/) | exec, ephemeral read-only sandbox | OPENAI_API_KEY |
+| [codex](https://developers.openai.com/codex/cli/reference/) | exec, ephemeral read-only sandbox | CODEX_API_KEY |
 | [claude](https://code.claude.com/docs/en/cli-reference) | print with tools disabled and no session persistence | ANTHROPIC_API_KEY |
 | [gemini](https://geminicli.com/docs/cli/headless/) | headless plan mode | GEMINI_API_KEY |
 | [opencode](https://opencode.ai/docs/cli/commands/) | run with the plan agent | OPENAI_API_KEY |

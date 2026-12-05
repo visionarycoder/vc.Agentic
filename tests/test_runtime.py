@@ -72,6 +72,19 @@ class QualificationTests(unittest.TestCase):
 
 
 class ProviderTests(unittest.TestCase):
+    def test_cli_receives_only_message_and_its_credential(self):
+        with patch.dict(os.environ, VC_RUNTIME_TOKEN="private", PROVIDER_SECRET="api"), patch("providers.subprocess.run") as run:
+            run.return_value.returncode = 1
+            for name, flag in (("codex", "exec"), ("claude", "-p"), ("gemini", "--approval-mode"), ("opencode", "run")):
+                with self.assertRaises(RuntimeError):
+                    providers.dispatch(dict(enabled=True, kind=name, executable=sys.executable, keyEnv="PROVIDER_SECRET"), "--input")
+                args, options = run.call_args
+                self.assertEqual(args[0][1], flag)
+                self.assertNotIn("--input", args[0])
+                self.assertEqual(options["input"], b"--input")
+                self.assertNotIn("VC_RUNTIME_TOKEN", options["env"])
+                self.assertIn("api", options["env"].values())
+
     def test_limits_and_local_protocols(self):
         requests = []
 
@@ -124,7 +137,7 @@ class RuntimeTests(unittest.TestCase):
         roles = ["ceo", "pm", "po", "auditor", "supervisor", "scribe"]
         operators = {"agent/" + key: sha256(key.encode()).hexdigest() for key in roles}
         self.grant = dict(root=str(self.suite), suiteId="test", launch="launch@1",
-                          operators=operators, agents={"agent/po": None}, documents={"test.md": "agent/po"})
+                          operators=operators, agents={"agent/po": None}, documents={"test.md": "agent/po", "docs/business/ontology.md": "agent/po"})
         fixture.write(self.home / "grant.json", self.grant)
         fixture.write(self.suite / "framework.json", {"suiteId": "test"})
         self.call("init")
@@ -203,3 +216,48 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call("publish", "scribe", id="two")
         self.assertEqual((self.suite / "test.md").read_text(), "first")
+        (self.suite / "test.md").write_text("external change")
+        with self.assertRaises(ValueError):
+            self.call("publish", "scribe", id="one")
+
+    def test_pending_work_is_bound_to_authorization(self):
+        for index in (1, 2):
+            self.call("send", "pm", id=str(index), priority=index, message="work", to="agent/po")
+        claim = self.call("receive", "po")
+        self.assertEqual(claim["id"], "2")
+        self.assertIsNone(self.call("receive", "po"))
+        self.verify.return_value = "another PM decision"
+        with self.assertRaises(ValueError):
+            self.call("ack", "po", id="2", lease=claim["lease"], result="obsolete")
+
+    def test_rebind_interrupt_and_independent_supervision(self):
+        self.call("stop")
+        next_grant = self.home / "next-grant.json"
+        grant_hash = fixture.write(next_grant, dict(self.grant, governance=str(self.home)))
+        with self.assertRaises(ValueError):
+            self.call("rebind", sha256="bad")
+        self.call("rebind", sha256=grant_hash)
+        with self.assertRaises(ValueError):
+            self.call("start")
+        next_grant.replace(self.home / "grant.json")
+        self.call("start")
+        with patch.dict(qualify.checker, load_policy=lambda _: dict(pmRecoverySeconds=5, auditorHeartbeatSeconds=5,
+                                                                  missedHeartbeatThreshold=2)):
+            with patch("host.time.monotonic", return_value=10):
+                self.call("pulse", "pm")
+                self.call("pulse", "auditor")
+            with patch("host.time.monotonic", return_value=16):
+                self.assertEqual(self.call("tick", "supervisor")["alerts"], ["agent/pm"])
+        self.assertEqual(self.call("status")["state"], "paused")
+        with self.assertRaises(ValueError):
+            self.call("resume")
+        fixture.write(self.home / "grant.json", dict(self.grant, operators={"agent/ceo": "invalid"}))
+        with self.assertRaisesRegex(ValueError, "credentials"):
+            self.call("status")
+
+    def test_po_discovery_before_implementation(self):
+        (self.suite / "docs/business").mkdir(parents=True)
+        self.call("propose", "po", id="draft", path="docs/business/ontology.md", expected=None, content="proposal")
+        self.assertEqual(self.verify.call_args.args[-1], "ready")
+        self.call("publish", "scribe", id="draft")
+        self.assertEqual(self.verify.call_args.args[-1], "ready")
