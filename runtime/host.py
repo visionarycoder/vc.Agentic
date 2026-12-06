@@ -32,6 +32,11 @@ PLANNERS = {
     "verification-design": r"agent/ta",
     "planning": r"agent/pm",
 }
+DESIGN_PURPOSES = ("architecture", "verification-design")
+
+
+def planning_gate(item):
+    return "design" if item["kind"] in DESIGN_PURPOSES else "ready"
 
 
 def validate_planning(grant):
@@ -264,7 +269,8 @@ def apply(command, home, suite, grant, actor, p, state):
             if request["Kind"] == "planning":
                 require(request["Item"] in plans and plans[request["Item"]]["to"] == control["Worker"],
                         "unregistered planning transition")
-                gate = "ready"
+                gate = ("ready" if request["Target"] in ("Requested", "Defined")
+                        else planning_gate(plans[request["Item"]]))
             elif request["Target"] in ("Requested", "Defined"):
                 gate = "ready"
             for name in ("scope.json", "delivery.json"):
@@ -284,7 +290,15 @@ def apply(command, home, suite, grant, actor, p, state):
             state["state"] = target
             return {"state": target}
     require("hold" not in state, "audit hold")
-    from qualify import verify
+    from qualify import DesignPrerequisitePending, verify
+
+    def observed_gate(required):
+        current = {key: state["proposals"][key] for key in state.get("publications", {}).values()}
+        return verify(home, suite, grant, required, current)
+
+    def assignment_gate(item_id):
+        return planning_gate(plans[item_id]) if item_id in plans else "planned"
+
     if command == "readiness":
         require(actor in ("agent/ceo", "agent/pm", "agent/auditor") and not p,
                 "Readiness inspection requires CEO, PM or auditor and no input")
@@ -298,15 +312,20 @@ def apply(command, home, suite, grant, actor, p, state):
             item = plans[p["id"]]
             p = {"to": item["to"], "message": item["message"], **p}
             require(all(p[k] == item[k] for k in ("to", "message")), "planning assignment mismatch")
-            gate = "ready"
+            gate = planning_gate(item)
     if command in ("retry", "ack", "fail"):
-        gate = jobs[p["id"]].get("gate", "planned")
+        gate = assignment_gate(p["id"])
+        require(jobs[p["id"]].get("gate", "planned") == gate, "superseded assignment")
     if command in ("propose", "publish"):
         path = p["path"] if command == "propose" else state["proposals"][p["id"]]["path"]
-        if path in grant.get("planningDocuments", []) or (
-                grant["documents"][path] == "agent/po" and path.startswith("docs/business/")):
+        owner = grant["documents"][path]
+        if owner == "agent/po" and path.startswith("docs/business/"):
             gate = "ready"
-    evidence = verify(home, suite, grant, gate)
+        elif path in grant.get("planningDocuments", []):
+            design = path.startswith("docs/design/") or any(
+                re.fullmatch(PLANNERS[kind], owner) for kind in DESIGN_PURPOSES)
+            gate = "design" if design else "ready"
+    evidence = observed_gate(gate)
     require(evidence, "missing qualification")
     now = time.time()
     require(now < grant.get("expires", float("inf")), "grant expired")
@@ -344,6 +363,7 @@ def apply(command, home, suite, grant, actor, p, state):
                     "published destination changed")
         else:
             proposal["published"] = publish(suite, proposal)
+            state.setdefault("publications", {})[proposal["path"]] = p["id"]
         return {"sha256": proposal["published"]}
     if command == "send":
         require(p["to"] in agents and isinstance(p["message"], str) and p["message"]
@@ -352,7 +372,7 @@ def apply(command, home, suite, grant, actor, p, state):
         job = jobs.setdefault(p["id"], dict(id=p["id"], to=p["to"], message=p["message"],
                               priority=p.get("priority", 0), created=time.time_ns(), attempts=0,
                               state="queued", request=digest(encode(p)), gate=gate, evidence=evidence))
-        require(job["request"] == digest(encode(p)) and job["evidence"] == evidence,
+        require(job["request"] == digest(encode(p)) and job["evidence"] == evidence and job.get("gate", "planned") == gate,
                 "message ID reused or superseded")
         return {"id": p["id"], "state": job["state"]}
     if command == "retry":
@@ -376,7 +396,8 @@ def apply(command, home, suite, grant, actor, p, state):
             address = job["to"]
             if job["state"] != "queued" or (command == "receive" and address != actor):
                 continue
-            if job["evidence"] != evidence:
+            required = assignment_gate(job["id"])
+            if job["evidence"] != evidence or job.get("gate", "planned") != required:
                 job.update(state="blocked", reason="superseded assignment, issue a new ID")
                 continue
             if address in busy:
@@ -384,8 +405,12 @@ def apply(command, home, suite, grant, actor, p, state):
             provider = agents[address]
             if command == "run" and not provider:
                 continue
-            if job.get("gate", "planned") == "planned":
-                require(verify(home, suite, grant, "planned") == evidence, "assignment decision changed")
+            if required != "ready":
+                try:
+                    require(observed_gate(required) == evidence, "assignment decision changed")
+                except DesignPrerequisitePending:
+                    job.update(state="blocked", reason="ontology prerequisite changed, issue a new ID")
+                    continue
                 now = time.time()
                 require(now < grant.get("expires", float("inf")), "grant expired")
             config = grant.get("providers", {}).get(provider, {}) if command == "run" else {}

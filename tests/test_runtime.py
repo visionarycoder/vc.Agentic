@@ -33,8 +33,11 @@ class QualificationTests(unittest.TestCase):
         f.receipts.rename(folder / "receipts")
         f.receipts = folder / "receipts"
         validator = home / "GovernanceValidator.dll"
+        path = "docs/business/ontology.md"
+        publication = "publication/ontology@1"
+        artifact_hash = "1" * 64
         grant = dict(suiteId="example", launch="launch@1", governance=str(f.root),
-                     validator=str(validator), harnessRevision="h1")
+                     validator=str(validator), harnessRevision="h1", documents={path: "agent/po"})
         fixture.write(home / "scope.json", dict(suite="example", launch="launch@1"))
         grant_hash = fixture.write(home / "grant.json", grant)
         config_hash = fixture.write(suite / "framework.json", dict(suiteId="example"))
@@ -45,19 +48,30 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaises(OSError):
             qualify.verify(home, suite, grant)
         f.record()
+        record = dict(ontologies=[dict(path=path, publication=publication, sha256=artifact_hash)])
+        proposals = {publication: dict(path=path, owner="agent/po", published=artifact_hash)}
         decision = dict(actor="agent/pm", decision="approved", gate="ready", reportSha256=fixture.digest(f.report),
                         grantSha256=grant_hash, configurationSha256=config_hash, lockSha256=lock_hash,
-                        deliverySha256=fixture.write(home / "delivery.json", {}), validatorSha256=fixture.write(validator, {}))
+                        deliverySha256=fixture.write(home / "delivery.json", record), validatorSha256=fixture.write(validator, {}))
         fixture.write(home / "pm.json", decision)
         with patch("qualify.subprocess.run") as run:
             run.return_value.returncode = 0
             ready = qualify.verify(home, suite, grant)
             self.assertTrue(ready)
             self.assertIn("ready", run.call_args.args[0])
+            with self.assertRaises(qualify.DesignPrerequisitePending):
+                qualify.verify(home, suite, grant, "design")
+            for change in (dict(owner="agent/sa"), dict(published="stale"), dict(path="docs/design/ontology.md")):
+                with self.assertRaises(qualify.DesignPrerequisitePending):
+                    qualify.verify(home, suite, grant, "design", {publication: dict(proposals[publication], **change)})
+            self.assertEqual(ready, qualify.verify(home, suite, grant, "design", proposals))
+            self.assertEqual(run.call_args.args[0][-1], str(suite))
             with self.assertRaises(ValueError):
                 qualify.verify(home, suite, grant, "planned")
             fixture.write(home / "pm.json", dict(decision, gate="planned"))
-            self.assertNotEqual(ready, qualify.verify(home, suite, grant, "planned"))
+            with self.assertRaisesRegex(ValueError, "Scribe publication"):
+                qualify.verify(home, suite, grant, "planned")
+            self.assertNotEqual(ready, qualify.verify(home, suite, grant, "planned", proposals))
             self.assertIn("planned", run.call_args.args[0])
             run.return_value.returncode = 1
             with self.assertRaises(ValueError):
@@ -149,7 +163,7 @@ class RuntimeTests(unittest.TestCase):
         self.verify = gate.start()
         self.addCleanup(gate.stop)
         self.call("start")
-        self.assertEqual(self.verify.call_args.args[-1], "ready")
+        self.assertEqual(self.verify.call_args.args[3], "ready")
 
     def call(self, action, role="ceo", **data):
         with patch.dict(os.environ, VC_RUNTIME_TOKEN=role):
@@ -179,7 +193,7 @@ class RuntimeTests(unittest.TestCase):
         job = dict(id="one", to="agent/po", message="task")
         for _ in range(2):
             self.call("send", "pm", **job)
-        self.assertEqual(self.verify.call_args.args[-1], "planned")
+        self.assertEqual(self.verify.call_args.args[3], "planned")
         self.assertEqual(self.call("status")["queued"], 1)
         with self.assertRaises(ValueError):
             self.call("send", "pm", **dict(job, message="replacement"))
@@ -262,23 +276,24 @@ class RuntimeTests(unittest.TestCase):
     def test_po_discovery_before_implementation(self):
         (self.suite / "docs/business").mkdir(parents=True)
         self.call("propose", "po", id="draft", path="docs/business/ontology.md", expected=None, content="proposal")
-        self.assertEqual(self.verify.call_args.args[-1], "ready")
+        self.assertEqual(self.verify.call_args.args[3], "ready")
         self.call("publish", "scribe", id="draft")
-        self.assertEqual(self.verify.call_args.args[-1], "ready")
+        self.assertEqual(self.verify.call_args.args[3], "ready")
 
     def test_planning_cannot_authorize_other_work(self):
-        def ready(home, suite, grant, gate):
-            if gate != "ready":
+        def design_ready(home, suite, grant, gate, proposals):
+            if gate == "planned":
                 raise ValueError("planned decision required")
             return "planning"
 
-        self.verify.side_effect = ready
+        self.verify.side_effect = design_ready
         for request in (dict(id="design", to="agent/sa", message="Write implementation"),
                         dict(id="design", to="agent/po", message="Review interfaces"),
                         dict(id="other", to="agent/sa", message="Review interfaces")):
             with self.assertRaises(ValueError):
                 self.call("send", "pm", **request)
         self.call("send", "pm", id="design")
+        self.assertEqual(self.verify.call_args.args[3], "design")
         claim = self.call("receive", "sa")
         self.assertEqual(claim["message"], "Review interfaces")
         self.call("fail", "sa", id="design", lease=claim["lease"], result="interrupted")
@@ -291,6 +306,26 @@ class RuntimeTests(unittest.TestCase):
         self.call("propose", "sa", id="system", path="docs/design/system.md", expected=None, content="draft")
         self.call("publish", "scribe", id="system")
         self.assertEqual((self.suite / "docs/design/system.md").read_text(), "draft")
+
+    def test_design_waits_for_ontology_and_rechecks_on_claim_and_publication(self):
+        def pending(home, suite, grant, gate, proposals):
+            if gate == "design":
+                raise qualify.DesignPrerequisitePending("awaiting ontology")
+            return "test-report"
+
+        self.verify.side_effect = pending
+        with self.assertRaises(qualify.DesignPrerequisitePending):
+            self.call("send", "pm", id="design")
+        self.verify.side_effect = None
+        self.call("send", "pm", id="design")
+        self.call("propose", "sa", id="draft", path="docs/design/system.md", expected=None, content="draft")
+        self.verify.side_effect = pending
+        self.assertIsNone(self.call("receive", "sa"))
+        self.assertEqual(self.call("read", "pm", id="design")["state"], "blocked")
+        with self.assertRaises(qualify.DesignPrerequisitePending):
+            self.call("publish", "scribe", id="draft")
+        with self.assertRaises(qualify.DesignPrerequisitePending):
+            self.call("retry", "pm", id="design", reconciliation="checked")
 
     def test_decision_is_advisory_and_private(self):
         self.call("send", "pm", id="task", to="agent/po", message="private prompt")
@@ -333,7 +368,7 @@ class RuntimeTests(unittest.TestCase):
             bridge.assert_not_called()
             advance()
             bridge.assert_called_once()
-            self.assertEqual(self.verify.call_args.args[-1], "ready")
+            self.assertEqual(self.verify.call_args.args[3], "design")
             self.call("hold", "auditor", reason="review")
             with self.assertRaises(ValueError):
                 advance()

@@ -30,6 +30,7 @@ def run(f, governance, validator, provider):
     home, suite = f.root / "host", f.root / "suite"
     suite.mkdir()
     home.mkdir(mode=0o700)
+    suite = suite.resolve()
     folder = home / "qualification"
     folder.mkdir()
     f.baseline, f.report, f.receipts = folder / "baseline.json", folder / "report.json", folder / "receipts"
@@ -51,14 +52,23 @@ def run(f, governance, validator, provider):
     for name in ("scope.json", "delivery.json"):
         shutil.copyfile(governance / "templates/project-delivery" / name, home / name)
     scope = qualify.read(home / "scope.json")
+    publication, = qualify.read(home / "delivery.json")["ontologies"]
+    ontology = suite / publication["path"]
+    ontology.parent.mkdir(parents=True)
+    approved = (governance / "templates/project-delivery" / publication["path"]).read_bytes()
     roles = [dict(address="agent/" + role, credential=qualify.sha256(role.encode()).hexdigest())
              for role in ("ceo", "pm", "po", "ta", "scribe", "auditor", "supervisor", "sa")]
-    roles[-1]["provider"] = "local"
+    roles[-1]["provider"] = "local" if provider else None
+    po = next(role for role in roles if role["address"] == "agent/po")
+    po.update(provider=None, documents=[publication["path"]])
+    providers = ({"local": dict(enabled=True, kind="ollama", model="fixture",
+                                url=f"http://127.0.0.1:{provider.server_port}/api/chat")} if provider else {})
     launch = dict(suiteId=scope["suite"], launch=scope["launch"], governance=str(governance), root=str(suite),
-                  validator=str(validator), harnessRevision="fixture", roles=roles,
-                  providers={"local": dict(enabled=True, kind="ollama", model="fixture",
-                                           url=f"http://127.0.0.1:{provider.server_port}/api/chat")},
-                  planning={"design": dict(kind="architecture", to="agent/sa", message="Design the service")})
+                  validator=str(validator), harnessRevision="fixture", roles=roles, providers=providers,
+                  planning={
+                      "design": dict(kind="architecture", to="agent/sa", message="Design the service"),
+                      "discovery": dict(kind="discovery", to="agent/po", message="Approve the business terms")
+                  })
     f.source.update(suite=scope["suite"], governanceRevision="fixture", harnessRevision="fixture",
                     onboardingSha256=digest(governance / "docs/ONBOARDING.md"),
                     policySha256=digest(governance / "templates/agent-context/recovery-policy.json"))
@@ -75,7 +85,6 @@ def run(f, governance, validator, provider):
     if (home / "grant.json").exists():
         raise AssertionError("Invalid launch should leave no active grant")
     call("service", "provision")
-    grant = qualify.read(home / "grant.json")
     grant_hash = digest(home / "grant.json")
     call("qualify", "prepare")
     call("host", "readiness", blocked=True)
@@ -109,14 +118,42 @@ def run(f, governance, validator, provider):
     call("host", "start")
     task = dict(id="implementation", to="agent/sa", message="Write code")
     call("host", "send", "pm", blocked=True, **task)
-    for actor in ("auditor", "supervisor", "pm", "pm"):
+    for actor in ("auditor", "supervisor"):
         call("service", "serve", actor)
+    call("host", "send", "pm", blocked=True, id="design")
+    waiting = call("service", "serve", "pm")
+    if waiting.get("waitingForOntology") != ["design"]:
+        raise AssertionError("Expected design to wait while discovery is eligible")
+    discovery = call("host", "receive", "po")
+    if discovery["id"] != "discovery":
+        raise AssertionError("Expected discovery without a published ontology")
+    call("host", "ack", "po", id=discovery["id"], lease=discovery["lease"], result="Reviewed terms")
+    ontology.write_bytes(approved)
+    call("host", "send", "pm", blocked=True, id="design")
+    call("host", "propose", "po", id=publication["publication"], path=publication["path"],
+         content=approved.decode(), expected=digest(ontology))
+    call("host", "send", "pm", blocked=True, id="design")
+    call("host", "publish", "scribe", id=publication["publication"])
+    for _ in range(2):
+        call("service", "serve", "pm")
+    if not provider:
+        design = call("host", "receive", "sa")
+        if design["message"] != "Design the service":
+            raise AssertionError("Expected the authorized design assignment")
+        call("host", "ack", "sa", id=design["id"], lease=design["lease"], result="draft")
     job = call("host", "read", "pm", id="design")
-    if job["state"] != "completed" or job["result"] != "draft" or provider.prompts != ["Design the service"]:
-        raise AssertionError("Expected a single authorized design dispatch at ready")
+    if job["state"] != "completed" or job["result"] != "draft" or (provider and provider.prompts != ["Design the service"]):
+        raise AssertionError("Expected one authorized design dispatch after ontology publication")
     write(home / "pm.json", dict(decision, gate="planned"))
     call("host", "send", "pm", **task)
-    qualify.verify(home, suite, grant, "planned")
+    ontology.write_bytes(approved + b"Unpublished revision")
+    call("host", "send", "pm", blocked=True, **dict(task, id="stale-implementation"))
+    ontology.write_bytes(approved)
+    replacement = "publication/ontology/orders@2"
+    call("host", "propose", "po", id=replacement, path=publication["path"],
+         content=approved.decode(), expected=digest(ontology))
+    call("host", "publish", "scribe", id=replacement)
+    call("host", "send", "pm", blocked=True, **dict(task, id="superseded-publication"))
     (f.receipts / "Q53.evidence").unlink()
     call("host", "readiness", blocked=True)
     call("host", "restart", blocked=True)
@@ -127,12 +164,16 @@ if __name__ == "__main__":
     fixture = HarnessQualificationTests()
     fixture.setUp()
     try:
-        with HTTPServer(("127.0.0.1", 0), LocalProvider) as provider:
-            provider.prompts = []
-            Thread(target=provider.serve_forever, daemon=True).start()
-            try:
-                run(fixture, Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), provider)
-            finally:
-                provider.shutdown()
+        governance, validator = (Path(value).resolve() for value in sys.argv[1:3])
+        if sys.argv[3:] == ["--manual"]:
+            run(fixture, governance, validator, None)
+        else:
+            with HTTPServer(("127.0.0.1", 0), LocalProvider) as provider:
+                provider.prompts = []
+                Thread(target=provider.serve_forever, daemon=True).start()
+                try:
+                    run(fixture, governance, validator, provider)
+                finally:
+                    provider.shutdown()
     finally:
         fixture.doCleanups()

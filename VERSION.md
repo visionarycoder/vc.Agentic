@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.10.0"
-updated: "2026-12-04"
+version: "1.10.1"
+updated: "2026-12-05"
 ---
 
 # VERSION
 
-1.10.0
+1.10.1
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.10.1 | 2026-12-05 | Enforced the current PO-approved ontology and Scribe publication before design and implementation dispatch with Governance 2.18.1. |
 | 1.10.0 | 2026-12-04 | Added read-only development readiness verification independent of application release and acceptance. |
 | 1.9.0 | 2026-12-04 | Added resumable guided and automated qualification exercises and independent trace review. |
 | 1.8.0 | 2026-12-04 | Added bounded planning dispatch, role provisioning, continuous services, CEO decisions and protected qualification capture. Requalify against the revised onboarding table. |

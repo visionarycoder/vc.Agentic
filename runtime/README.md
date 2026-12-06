@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # Local agent runtime
@@ -52,18 +52,18 @@ The optional `expires` field is a Unix timestamp. Revoke temporary installation 
 
 ## Assign work at the correct gate
 
-At `ready`, the PM may dispatch exact requests from the authenticated grant's `planning` map. Each stable ID binds a single `kind`, `to` and `message`. See the [launch example](service.md#launch). Send the ID alone, or supply the same recipient and instructions. Priority can affect ordering only. The host rejects any changed request or duplicate ID with superseded evidence. Reconcile the original and register a new ID after a change.
+The PM dispatches exact requests from the authenticated grant's `planning` map once their gate passes. Each stable ID binds a single `kind`, `to` and `message`. See the [launch example](service.md#launch). Send the ID alone, or supply the same recipient and instructions. Priority can affect ordering only. The host rejects any changed request or duplicate ID with superseded evidence. Reconcile the original and register a new ID after a change.
 
-| Planning purpose | Authorized recipient |
-| --- | --- |
-| `discovery` | `agent/po` |
-| `architecture` | `agent/ea`, `agent/sa`, `agent/aa/<component>`, `agent/devops-architect` or `agent/security-architect` |
-| `verification-design` | `agent/ta` |
-| `planning` | `agent/pm` |
+| Planning purpose | Authorized recipient | Required check |
+| --- | --- | --- |
+| `discovery` | `agent/po` | `ready` |
+| `architecture` | `agent/ea`, `agent/sa`, `agent/aa/<component>`, `agent/devops-architect` or `agent/security-architect` | `design` |
+| `verification-design` | `agent/ta` | `design` |
+| `planning` | `agent/pm` | `ready` |
 
 These purposes all map to the `planning` work kind in the Governance lifecycle. All other assignments, including implementation and executable tests, require `planned`. The host binds the required gate and the PM decision to the assignment and rechecks them when claiming work, retrying and recording a result. When a claim discovers superseded queued work, the host blocks it for reconciliation.
 
-For early design publication, list each approved Markdown path under `docs/business/`, `docs/design/`, `docs/adr/` or `docs/plan/` in `planningDocuments` and give its exact owner in `documents`. The owner must hold one of the roles above. Explicitly granted PO business documents remain available at readiness. Only the owner may propose a revision and only the Scribe publishes. Other publications require `planned`.
+For planning publications, list each approved Markdown path under `docs/business/`, `docs/design/`, `docs/adr/` or `docs/plan/` in `planningDocuments` and give its exact owner in `documents`. The owner must hold one of the roles above. Explicitly granted PO business documents remain available at readiness. The PO proposes the approved ontology and the Scribe publishes it. Design publications require the `design` check. Other publications require `planned`.
 
 ## Host operations
 
@@ -89,7 +89,7 @@ For early design publication, list each approved Markdown path under `docs/busin
 | Scribe | publish with id | Check the owner proposal, replace the file in its existing directory and verify the digest. Retry the same ID after an uncertain write. |
 | Scribe | delivery with command and any required identifiers | Call the [Ifx journal bridge](../samples/delivery/README.md#protected-runtime-bridge) using protected evidence. Start with command init, then activate under an authorized handoff while stopped. |
 
-For journal transitions the Scribe stages the exact request, control and evidence under exclusive operator access. Match the current scope and delivery digests. At readiness the Scribe can request or define work and advance registered planning items whose worker matches the grant. The journal adapter independently enforces transition, generation, integrity and integration checks. A protected request to record a blocked item can proceed under a hold. Assessment and confirmation of existing publication receipts are available at readiness.
+For journal transitions the Scribe stages the exact request, control and evidence under exclusive operator access. Match the current scope and delivery digests. At readiness the Scribe can request or define work. Advancing a registered planning item beyond definition requires its gate and the worker named in the grant. The journal adapter independently enforces transition, generation, integrity and integration checks. A protected request to record a blocked item can proceed under a hold. Assessment and confirmation of existing publication receipts are available at readiness.
 
 Escalation and decision records remain available during holds. Keep their text free of sensitive details. A supervisor hold is visible in `overview` even if sending an alert failed. The operator must retain a separate route to the CEO for failures that prevent recording the alert.
 

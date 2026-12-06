@@ -5,7 +5,7 @@ description: "Reusable agent skills, supporting resources, task templates, and i
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # vc.Agentic
@@ -49,7 +49,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **1.10.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current version: **1.10.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 

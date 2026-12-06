@@ -10,7 +10,7 @@ import time
 
 import host
 from host import encode, require
-from qualify import checker, read
+from qualify import DesignPrerequisitePending, checker, read
 
 CONTROLS = {"agent/ceo", "agent/scribe", "agent/auditor", "agent/supervisor"}
 REQUIRED = CONTROLS | {"agent/pm", "agent/po", "agent/ta"}
@@ -103,7 +103,10 @@ def serve(home, suite, once=False, role=None):
                     call("escalate", id=key, question="Review blocked assignment " + job["id"] + " before retry.")
             for key, item in grant.get("planning", {}).items():
                 if key not in existing:
-                    jobs.append(dict(call("send", id=key), to=item["to"]))
+                    try:
+                        jobs.append(dict(call("send", id=key), to=item["to"]))
+                    except DesignPrerequisitePending:
+                        result.setdefault("waitingForOntology", []).append(key)
             ready = {j["to"] for j in jobs if j["state"] == "queued" and grant["agents"].get(j["to"])
                      and status["agents"].get(j["to"]) != "running"}
             for _ in range(min(len(ready), grant.get("concurrency", 1) - len(workers))):
