@@ -40,22 +40,27 @@ def resolve(home, suite, grant, item):
     return assignment
 
 
-def bind(assignment, *, worker, message, purpose):
+def bind(assignment, *, worker, message, purpose, operators):
     require(assignment["state"] == "Assigned", "work item must be Assigned before dispatch")
     require(assignment["worker"] == worker and valid_address(worker), "assignment recipient changed")
     require(assignment["purpose"] == purpose and (assignment["kind"] == "planning") == (purpose is not None),
             "assignment work kind or planning purpose changed")
     scope = assignment["scope"]
-    validate_scope(scope, assignment["plan"], worker)
+    validate_scope(scope, assignment["plan"], worker, operators)
     require(scope["messageSha256"] == sha256(message.encode()).hexdigest(), "assignment instructions changed")
     return fingerprint(assignment)
 
 
-def validate_scope(scope, plan, worker):
-    required = {"outcome", "messageSha256", "planSha256", "inputs", "markdown"}
+def validate_scope(scope, plan, worker, operators):
+    required = {"owner", "outcome", "preserve", "messageSha256", "planSha256", "inputs", "markdown"}
     require(isinstance(scope, dict) and required <= scope.keys() <= required | {"component"}
-            and isinstance(scope["outcome"], str) and bool(scope["outcome"].strip()),
-            "missing approved assignment scope")
+            and nonempty(scope["outcome"]), "missing approved assignment scope")
+    require(valid_address(scope["owner"]) and scope["owner"] in operators, "missing registered assignment owner")
+    require(isinstance(scope["preserve"], dict)
+            and all(matches(SLUG, key) and isinstance(criterion, dict)
+                    and criterion.keys() == {"expected", "verification"}
+                    and all(nonempty(value) for value in criterion.values())
+                    for key, criterion in scope["preserve"].items()), "invalid preserved behavior criteria")
     require(matches(REFERENCE, plan) and matches(DIGEST, scope["planSha256"])
             and matches(DIGEST, scope["messageSha256"]), "missing plan revision or assignment digest")
     require(isinstance(scope["inputs"], dict)
@@ -67,6 +72,10 @@ def validate_scope(scope, plan, worker):
                     for path, operations in scope["markdown"].items()), "invalid assignment write scope")
     component = architect_component(worker)
     require(component is None or scope.get("component") == component, "assignment component differs from architect")
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
 
 
 def matches(pattern, value):

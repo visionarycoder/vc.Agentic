@@ -1432,10 +1432,14 @@
     <File Path="samples/components/PricingEngine/PricingEngine.cs" />
   </Folder>
   <Folder Name="/samples/delivery/">
+    <File Path="samples/delivery/ContractArtifact.cs" />
+    <File Path="samples/delivery/ContractObservation.cs" />
+    <File Path="samples/delivery/ContractPublication.cs" />
     <File Path="samples/delivery/Control.cs" />
     <File Path="samples/delivery/Delivery.csproj" />
     <File Path="samples/delivery/Entry.cs" />
     <File Path="samples/delivery/Evidence.cs" />
+    <File Path="samples/delivery/Preservation.cs" />
     <File Path="samples/delivery/Program.cs" />
     <File Path="samples/delivery/README.md" />
     <File Path="samples/delivery/Scribe.cs" />

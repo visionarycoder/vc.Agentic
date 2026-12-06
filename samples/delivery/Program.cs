@@ -99,6 +99,11 @@ try
         case ["assignment", _, var assignedSuite, var assignedLaunch, var item] when !string.IsNullOrWhiteSpace(item):
             Console.WriteLine(JsonSerializer.Serialize(scribe.ReadAssignment(assignedSuite, assignedLaunch, item)));
             break;
+        case ["publish-contract", _, var observationPath, var artifactPath]:
+            var observation = JsonSerializer.Deserialize<ContractObservation>(File.ReadAllBytes(observationPath), options)
+                ?? throw new InvalidDataException("Missing contract publication observation.");
+            Console.WriteLine(JsonSerializer.Serialize(scribe.PublishContract(observation, artifactPath)));
+            break;
         case ["assess", _, .. var items] when items.Length > 0:
             Console.WriteLine(JsonSerializer.Serialize(scribe.Assess(items)));
             break;

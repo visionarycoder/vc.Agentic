@@ -97,9 +97,11 @@ def serve(home, suite, once=False, role=None):
             jobs = status["jobs"]
             existing = {job["id"] for job in jobs}
             escalated = {d["id"] for d in status["decisions"]}
+            if status["pendingClarifications"]:
+                result["waitingForClarification"] = status["pendingClarifications"]
             for job in jobs:
                 key = f"blocked-{job['id']}-{job['attempts']}"
-                if job["state"] in ("blocked", "needs-clarification") and key not in escalated:
+                if job["state"] == "blocked" and job.get("reason") != "owner clarification pending" and key not in escalated:
                     call("escalate", id=key, question="Review assignment " + job["id"] + ": " + job["reason"])
             for key, item in grant.get("planning", {}).items():
                 if key not in existing:

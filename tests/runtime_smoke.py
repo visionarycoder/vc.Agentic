@@ -157,7 +157,9 @@ def run(f, governance, validator, adapter, provider):
     call("host", "publish", "scribe", id=publication["publication"])
     call("host", "ack", "po", id=discovery["id"], lease=discovery["lease"],
          disposition="submitted", result="Reviewed terms")
-    work.assign("design", "aa/manager/orders", "Design the service", purpose="architecture", component="manager/orders")
+    work.assign("design", "aa/manager/orders", "Design the service", purpose="architecture", component="manager/orders",
+                owner="agent/po", preserve={"order-terms": dict(expected="Published terms retain their meaning.",
+                                                                verification="Compare against the approved ontology.")})
     call("host", "send", "pm", blocked=True, id="wrong", item="design", to="agent/aa/engine/pricing")
     for _ in range(2):
         call("service", "serve", "pm")
@@ -167,7 +169,31 @@ def run(f, governance, validator, adapter, provider):
         design = call("host", "receive", "aa/manager/orders")
         if design["message"] != "Design the service":
             raise AssertionError("Expected the authorized design assignment")
-        call("host", "ack", "aa/manager/orders", id=design["id"], lease=design["lease"], result="draft")
+        original = design["assignment"]["sha256"]
+        call("host", "confirm-assignment", "aa/manager/orders", blocked=True, id=design["id"], lease=design["lease"],
+             assignment=original, understanding=design["message"], outcome=design["message"], preserve=[])
+        call("host", "ack", "aa/manager/orders", id=design["id"], lease=design["lease"],
+             disposition="needs-clarification", result="Which published terms govern this design?")
+        service = call("service", "serve", "pm")
+        if (service.get("waitingForClarification") != ["design"]
+                or call("host", "overview", "pm")["decisions"]):
+            raise AssertionError("Routine clarification must wait with the PM without an automatic CEO decision")
+        call("host", "retry", "pm", blocked=True, id=design["id"])
+        work.advance("design", "In Progress", denied=True)
+        issue, = call("host", "clarifications", "po")
+        resolution = call("host", "resolve-clarification", "po", id=design["id"], assignment=issue["assignment"],
+                          answer="Use the approved ontology for this launch.")["receipt"]
+        work.advance("design", "Blocked")
+        work.advance("design", "Defined", denied=True)
+        work.advance("design", "Defined", resolution=resolution)
+        work.items["design"]["execution"] += 1
+        work.advance("design", "Assigned")
+        call("host", "retry", "pm", id=design["id"])
+        fresh = call("host", "receive", "aa/manager/orders")
+        if fresh["assignment"]["sha256"] == original or fresh["lease"] == design["lease"]:
+            raise AssertionError("A clarification requires a fresh assignment and lease")
+        work.start("aa/manager/orders", fresh)
+        call("host", "ack", "aa/manager/orders", id=fresh["id"], lease=fresh["lease"], result="draft")
     job = call("host", "read", "pm", id="design")
     if job["state"] != "responded" or job["result"] != "draft" or (provider and provider.prompts != ["Design the service"]):
         raise AssertionError("Expected one authorized design dispatch after ontology publication")
