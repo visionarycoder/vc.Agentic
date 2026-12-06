@@ -1,10 +1,21 @@
 """Bind a suite to one local operator home independently of its checkout."""
 from contextlib import closing
+import json
 import os
 from pathlib import Path
 import sqlite3
 
 from host import encode, require
+
+
+def matches_directory(saved, current):
+    if saved == str(current):
+        return True
+    reference = Path(saved)
+    try:
+        return reference == current and reference.samefile(current)
+    except OSError:
+        return False
 
 
 def verify(home, suite, grant, initialize):
@@ -29,4 +40,6 @@ def verify(home, suite, grant, initialize):
             db.execute("CREATE TABLE IF NOT EXISTS authority(suite TEXT PRIMARY KEY, identity TEXT NOT NULL)")
             db.execute("INSERT OR IGNORE INTO authority VALUES(?,?)", (grant["suiteId"], identity))
         row = db.execute("SELECT identity FROM authority WHERE suite=?", (grant["suiteId"],)).fetchone()
-        require(row == (identity,), "suite already has a different authoritative host")
+        saved = json.loads(row[0]) if row else {}
+        require(saved.get("launch") == grant["launch"] and matches_directory(saved["home"], home)
+                and matches_directory(saved["checkout"], suite), "suite already has a different authoritative host")
