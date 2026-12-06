@@ -1,7 +1,7 @@
 ---
 title: Runtime qualification and release decisions
 status: active
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 # Runtime qualification and release decisions
@@ -22,6 +22,8 @@ The protected operator sets `VC_RUNTIME_HOME` and supplies the caller's `VC_RUNT
 | validatorSha256 | Digest of GovernanceValidator.dll |
 
 Use lowercase SHA-256 of exact file bytes. The host checks live evidence and invokes the Governance delivery validator before guarded actions. A planned decision also covers readiness. The delivery record binds the approved scope digest. Changes require fresh decisions, and changes to the harness, adopted baseline or enforcement configuration require fresh qualification.
+
+Adopt Governance 2.18.1 with this runtime. The `design` prerequisite uses the current PM readiness or planned decision, the approved outcome domains, and the suite's live ontology files. For each `ontologies` item in `delivery.json`, put the protected, Scribe-confirmed proposal ID in `publication`. The host verifies the path, authenticated PO proposal and confirmed publication digest in its own runtime record. The validator reads the artifact and checks its bytes, domain coverage and version. The `planned` check also verifies the outcome plans' entry revisions and digests.
 
 ## Deployed inspection
 

@@ -5,7 +5,7 @@ description: "Derive the host grant from approved roles and schedule each servic
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # Provisioning and continuous dispatch
@@ -51,6 +51,6 @@ vc framework serve --role pm --suite PATH
 
 The source equivalent uses `python runtime/service.py` in place of `vc framework`. The role flag checks the authenticated role. Use `--once` for one iteration that waits for any children it starts. Continuous operation checks state every two seconds. The PM and auditor issue their own pulses on the adopted recovery schedule. The auditor verifies the event chain. The supervisor fences expired leases and escalates missed heartbeats.
 
-The PM automatically submits each explicitly preauthorized planning request once per ID. Include only work eligible to start together. Normal implementation still requires a PM assignment and the planned decision. Provider workers claim queued work under the host's concurrency and budget checks. Manual mailboxes wait for the authorized actor. No assignment is retried automatically. A failed worker escalates and exits the PM service for reconciliation. Independent supervision and auditing continue. Preserve blocked work including exhausted retries. Inspect results before authorizing any recovery.
+The PM submits each explicitly preauthorized planning request once per ID when its gate passes. Design requests waiting for a current ontology appear in `waitingForOntology` on inspection while discovery and scheduling proceed. Normal implementation requires a PM assignment and the planned decision. Provider workers claim queued work under the host's concurrency and budget checks. Manual mailboxes wait for the authorized actor. A failed worker escalates and exits the PM service for reconciliation. Independent supervision and auditing continue. Preserve blocked work including exhausted retries. Inspect results before authorizing any recovery.
 
 Pause inhibits new dispatch while the processes keep monitoring. Stop ends the loops after in-flight workers return. Review uncertain effects and restart each service after an authorized restart or grant replacement. A copied checkout cannot authorize another runtime.
