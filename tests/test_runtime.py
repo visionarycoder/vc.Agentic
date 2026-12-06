@@ -180,6 +180,32 @@ class RuntimeTests(unittest.TestCase):
             grant, actor = self.host.authenticate(self.home, self.suite)
             return self.host.execute(action, self.home, self.suite, grant, actor, data)
 
+    @unittest.skipUnless(os.name == "nt", "Windows path case")
+    def test_authority_accepts_case_variants_of_registered_directories(self):
+        from authority import verify
+
+        home = self.home.with_name(self.home.name.upper())
+        suite = self.suite.with_name(self.suite.name.upper())
+        self.assertNotEqual(str(home), str(self.home))
+        self.assertNotEqual(str(suite), str(self.suite))
+        verify(home, suite, self.grant, False)
+
+    def test_authority_rejects_different_directories_and_launch(self):
+        from authority import verify
+
+        home = self.home.with_name("another-runtime")
+        suite = self.suite.with_name("another-checkout")
+        home.mkdir()
+        suite.mkdir()
+        for candidate_home, candidate_suite, grant in (
+            (home, self.suite, self.grant),
+            (self.home, suite, self.grant),
+            (self.home, self.suite, dict(self.grant, launch="launch@2")),
+        ):
+            with self.subTest(home=candidate_home, suite=candidate_suite, launch=grant["launch"]):
+                with self.assertRaisesRegex(ValueError, "different authoritative host"):
+                    verify(candidate_home, candidate_suite, grant, False)
+
     def test_restart_reconciles_a_committed_journal_generation(self):
         (self.home / "delivery.db").touch()
         journal_generation = 1
