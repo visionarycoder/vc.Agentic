@@ -45,7 +45,7 @@ def check(condition):
 def advance(item, revision, target, *, worker=False, kind="contract", execution="run1",
             dependencies=None, omit=None, held=False, candidate="build@1", reject=None,
             generation="pm@1", control_generation="pm@1", planning_purpose=None,
-            artifact=None, publications=None, scope=None, publication=None, preservation=None):
+            artifact=None, publications=None, scope=None, publication=None, preservation=None, release_artifact=None):
     request = dict(Item=item, Kind=kind, Target=target, Expected=revision, RequestId=f"{item}-{revision}",
                    Actor="developer" if worker else "manager", Execution=execution, Generation=generation,
                    Dependencies=dependencies or {})
@@ -61,7 +61,7 @@ def advance(item, revision, target, *, worker=False, kind="contract", execution=
         Manager="manager", Item=item, Kind=kind, Worker="developer", Execution=execution,
         RequestHash=hashlib.sha256(action.read_bytes()).hexdigest(), Held=held, Receipts=receipts,
         Digests=digests, PlanningPurpose=planning_purpose, Assignment=scope,
-        ContractArtifact=artifact, ContractPublications=publications)))
+        ContractArtifact=artifact, ContractPublications=publications, ReleaseArtifact=release_artifact)))
     return run("advance", db, action, control, evidence, suite, reject=reject)
 
 
@@ -197,6 +197,45 @@ with tempfile.TemporaryDirectory() as folder:
     advance("service", 4, "Defined", kind="service")
     advance("service", 5, "Assigned", kind="service", execution="run2", reject="Missing contract publication dependencies")
     check(json.loads(run("read", db, "work/service"))["Revision"] == 5)
+    candidate = json.loads((evidence / "delivery.json").read_bytes())["candidate"]
+    integration = dict(kind="integration", candidate=candidate)
+    for revision, target in enumerate(("Requested", "Defined", "Assigned", "In Progress", "Ready for Review")):
+        advance("release", revision, target, worker=revision in (3, 4), **integration)
+
+    release_bytes = b"approved release package"
+    release = dict(Artifact="package/orders@1", Sha256=hashlib.sha256(release_bytes).hexdigest())
+    release_readback = evidence / "release-artifact.bin"
+    advance("release", 5, "Accepted", reject="Missing release artifact.", **integration)
+    advance("release", 5, "Accepted", release_artifact=release, reject="Missing protected release artifact bytes.",
+            **integration)
+    release_readback.write_bytes(release_bytes)
+    advance("release", 5, "Accepted", release_artifact=release, **integration)
+    release_readback.write_bytes(b"changed release package")
+    advance("release", 6, "Completed", release_artifact=release, reject="differ from the approved digest",
+            **integration)
+    check(json.loads(run("read", db, "work/release"))["Revision"] == 6)
+    release_readback.write_bytes(release_bytes)
+    completed = json.loads(advance("release", 6, "Completed", release_artifact=release, **integration))
+
+    promotion_path = home / "release-promotion.json"
+    promotion = dict(Suite=grant["suiteId"], Launch=grant["launch"], Generation="pm@1",
+                     Item="release", CompletedRevision=completed["Revision"], CompletedSha256=completed["Sha256"],
+                     Candidate=candidate, Artifact=release["Artifact"], ArtifactSha256=release["Sha256"],
+                     Target="environment/staging@1", Authorization="decision/release@1")
+    promotion_path.write_text(json.dumps(promotion))
+    try:
+        bridge("promote-release", artifact=str(release_readback))
+        raise AssertionError("Accepted caller-supplied release artifact path")
+    except ValueError:
+        pass
+    promoted = bridge("promote-release")
+    check(promoted["Revision"] == 1 and bridge("promote-release") == promoted)
+    release_readback.write_bytes(b"changed release package")
+    run("promote-release", db, promotion_path, release_readback, reject="differ from the approved digest")
+    advance("release", 6, "Completed", release_artifact=release, reject="differ from the approved digest",
+            **integration)
+    check(json.loads(run("read", db, "work/release")) == completed)
+
     run("confirm", db, "bootstrap/discovery", reject="out-of-order")
     pending = bridge("next")
     check(pending["RequestId"] == "bootstrap")

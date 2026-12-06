@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: visionarycoder/vc.Governance
-          ref: f0b9f74b7c8f3e8f7a2c5f03c341c0017aad3583
+          ref: 48f5ee46546a3bcc93b8ddfe1cbd03fcac830f20
           path: vc.Governance
           persist-credentials: false
       - name: Resolve Governance documents and sections

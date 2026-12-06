@@ -27,10 +27,11 @@ def execute(home, suite, grant, command, payload, *, expected_generation=None):
         args = [*identity, str(generation)]
     elif command == "advance":
         args = [home / "request.json", home / "control.json", home / "evidence", suite]
-    elif command == "publish-contract":
-        args = [home / "contract-publication.json", home / "contract-artifact.bin"]
-        require(all(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(home.resolve())
-                    for path in args), "Expected protected publication observation and readback bytes")
+    elif command in ("publish-contract", "promote-release"):
+        names = ("contract-publication.json", "contract-artifact.bin") if command == "publish-contract" else (
+            "release-promotion.json", "evidence/release-artifact.bin")
+        args = [target(home, name) for name in names]
+        require(all(path.is_file() for path in args), "Expected protected publication observation and readback bytes")
         observation = read(args[0])
         require([observation["Suite"], observation["Launch"]] == identity, "Wrong suite or launch")
     elif command == "assignment":

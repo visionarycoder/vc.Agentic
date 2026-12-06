@@ -109,6 +109,11 @@ try
                 ?? throw new InvalidDataException("Missing contract publication observation.");
             Console.WriteLine(JsonSerializer.Serialize(scribe.PublishContract(observation, artifactPath)));
             break;
+        case ["promote-release", _, var promotionPath, var releasePath]:
+            var promotion = JsonSerializer.Deserialize<ReleasePromotionObservation>(File.ReadAllBytes(promotionPath), options)
+                ?? throw new InvalidDataException("Missing release promotion observation.");
+            Console.WriteLine(JsonSerializer.Serialize(scribe.PromoteRelease(promotion, releasePath)));
+            break;
         case ["assess", _, .. var items] when items.Length > 0:
             Console.WriteLine(JsonSerializer.Serialize(scribe.Assess(items)));
             break;
@@ -131,7 +136,7 @@ try
     }
     return 0;
 }
-catch (Exception e) when (e is ArgumentException or IOException or InvalidDataException or JsonException
+catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException or InvalidDataException or JsonException
     or SqliteException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException or System.Data.DBConcurrencyException)
 {
     Console.Error.WriteLine("Blocked: " + e.Message);

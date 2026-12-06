@@ -42,6 +42,7 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | `read DB work/ID` | Return the current receipt or null. |
 | `assignment DB SUITE LAUNCH ID` | Resolve the approved assignment and current prerequisite revisions in the protected runtime. |
 | `publish-contract DB OBSERVATION ARTIFACT` | Record immutable publication proof for approved contract bytes independently retrieved by the protected observer. |
+| `promote-release DB OBSERVATION ARTIFACT` | Resolve the current completed integration and verify the selected artifact bytes before recording promotion evidence for an authorized target. |
 | `assess DB ID ...` | Report dependency readiness in the supplied PO priority order. PM still checks grants, capacity and risk. Assignment rechecks the dependencies. |
 | `next DB` | Read the oldest pending receipt including its destination. |
 | `confirm DB REQUEST_ID` | Legacy acknowledgement without a destination revision; not portable publication evidence. |
@@ -60,6 +61,7 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 | `activate` | After authorized handoff and reconciliation, stage `handoff.json` containing matching `suiteId`, `launch` and integer `expectedGeneration`. Remove it after reconciliation. |
 | `advance` | Stage `request.json`, independently sourced `control.json` and frozen `evidence/`. |
 | `publish-contract` | Stage the protected `contract-publication.json` and independently retrieved `contract-artifact.bin` after validating the build grant and the destination. |
+| `promote-release` | Stage the protected `release-promotion.json` and the selected artifact at `evidence/release-artifact.bin`. |
 | `confirm-at` | Stage `publication.json` with `requestId`, `destinationRevision` and `sha256` together with independently retrieved record bytes at `published/<sha256>`. |
 
 Use `next` and `generation` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
@@ -79,6 +81,12 @@ For a contract intended for publication, set `ContractArtifact` on the protected
 After the authorized build publishes the artifact, use `publish-contract` with those exact readback bytes. The observation carries `Suite`, `Launch`, the current `Generation`, `Producer` work ID, `ProducerRevision` and `ProducerSha256` from the current Completed receipt, immutable `Retrieval` location, and revision-pinned `PublishGrant` and `Readback` references. The adapter compares the record and raw bytes with the accepted authorization and commits one proof per immutable artifact revision. A retry with identical inputs returns the same proof while the producer remains current.
 
 For a service, declare its own contract and its called contracts as exact completed producer work revisions in `Dependencies`. Carry `ContractPublications` mapping those producer IDs to the resulting publication receipt addresses and revisions on each active transition. Set `Receipts["publication"]` to the service's own contract proof, whose owning AA must match the service assignment owner. Include each published artifact address@revision and digest in the immutable Assigned `inputs`. Assignment resolution and transition handling verify these bindings against the current producer and proof. Reconcile and reassign older service records without these bindings before use. Complete or adopt an approved producer artifact before publication, and leave a supported producer revision current when publishing a compatible replacement under separate work.
+
+### Release artifact verification
+
+At integration acceptance, the protected observer resolves the independent build of the frozen candidate. Stage `ReleaseArtifact` in the Accepted control with the exact revision-pinned `Artifact` and lowercase `Sha256`. Stage the independently retrieved bytes at `evidence/release-artifact.bin`. Carry the same descriptor into Completed. The adapter checks the actual bytes at both transitions and on replay. A legacy accepted record without that binding requires fresh review and acceptance.
+
+For promotion, independently resolve the PM's release authorization and the approved target. The protected observation contains `Suite`, `Launch`, `Generation`, `Item`, `CompletedRevision`, `CompletedSha256`, `Candidate`, `Artifact`, `ArtifactSha256`, `Target`, and `Authorization`. The adapter resolves the current completed work revision and checks its candidate, artifact binding and actual selected bytes before recording the immutable proof for that artifact and target. An identical retry rechecks the bytes and returns the same record. The deployed operator uses the verified immutable artifact under the authorized grant and records actual deployment and health evidence.
 
 ### Transition evidence
 
