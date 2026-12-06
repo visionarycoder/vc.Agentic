@@ -25,6 +25,7 @@ class QualificationTests(unittest.TestCase):
         self.addCleanup(f.doCleanups)
         home, suite = f.root / "home", f.root / "suite"
         suite.mkdir()
+        suite = suite.resolve()
         folder = home / "qualification"
         folder.mkdir(parents=True)
         f.baseline.rename(folder / "baseline.json")
