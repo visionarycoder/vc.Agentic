@@ -12,8 +12,8 @@ checker = runpy.run_path(str(Path(__file__).resolve().parents[1] /
 require = checker["require"]
 
 
-class DesignPrerequisitePending(ValueError):
-    """The approved scope still needs a published ontology."""
+class OntologyPrerequisitePending(ValueError):
+    """The assignment needs a current published ontology and approved scope."""
 
 
 def read(path):
@@ -71,15 +71,18 @@ def verify(home, suite, grant, gate="ready", publications=None):
     if gate != "ready":
         command.append(str(suite))
     result = subprocess.run(command, capture_output=True, cwd=home, timeout=30)
-    if result.returncode != 0 and gate == "design":
-        detail = result.stderr.decode(errors="replace").strip()
-        raise DesignPrerequisitePending(detail or "Governance rejected the design prerequisite")
+    if result.returncode == 1 and gate != "ready":
+        prerequisite = result
+        if gate == "planned":
+            command[3] = "design"
+            prerequisite = subprocess.run(command, capture_output=True, cwd=home, timeout=30)
+        if prerequisite.returncode == 1:
+            raise OntologyPrerequisitePending(prerequisite.stderr.decode(errors="replace").strip())
     require(result.returncode == 0, f"Governance rejected {gate} delivery evidence")
     if gate != "ready":
         documents = read(delivery).get("ontologies", [])
         if not documents or not all(confirmed_ontology(doc, suite, grant, publications or {}) for doc in documents):
-            error = DesignPrerequisitePending if gate == "design" else ValueError
-            raise error("Missing current Product Owner approval and Scribe publication for the ontology")
+            raise OntologyPrerequisitePending("Missing current Product Owner approval and Scribe publication for the ontology")
     return sha256(json.dumps(decision, sort_keys=True).encode()).hexdigest()
 
 

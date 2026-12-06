@@ -5,7 +5,7 @@ description: "Build and exercise a single-writer delivery adapter with adopted G
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # Suite delivery adapter
@@ -63,6 +63,8 @@ Use `next` without arguments. Supply `address` for `read` and `history`, `reques
 ### Transition evidence
 
 Use the exact field names from [Transition](Transition.cs) and [Control](Control.cs). The protected host supplies the control record separately. RequestHash is lowercase SHA-256 of the exact request bytes. Generation is a revision reference such as `pm@1`, derived from the durable generation returned by `activate`. Init and portable replay never activate a writer. An authorized host calls activate after verifying exclusive ownership and completing reconciliation. A stale request is rejected even when its request and control observations agree. The generation is checked again inside the transition transaction. Dependencies map work IDs to completed revisions. Expected is the current revision or zero for creation. Use one unique request ID per mutation. Record the active worker execution at assignment and rotate on reassignment. The PM records acceptance only after independently verified decisions.
+
+For planning assignments the protected control record carries `PlanningPurpose` from the registered grant. Architecture and verification design require a `design` receipt from assignment onward. The runtime passes the authenticated suite root on journal advances so the adapter can read the published ontology while the approval and scope records stay in protected evidence.
 
 The evidence directory is a frozen read-only snapshot containing scope.json, delivery.json and the applicable change-set.lsi.json. Digests maps those filenames to independently verified lowercase SHA-256 hashes. Receipts maps the [transition table](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/templates/project-delivery/transitions.json) checks and the additional work-kind conditions to authoritative address@revision references. The suite verifies that the LSI manifest, receipts and candidate belong together. The adapter checks the supplied facts and cannot authenticate them. See the [fixture](../../tests/delivery_smoke.py) for executable payload examples.
 

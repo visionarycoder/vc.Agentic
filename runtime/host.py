@@ -267,7 +267,8 @@ def apply(command, home, suite, grant, actor, p, state):
             if request["Target"] == "Blocked":
                 return journal()
             if request["Kind"] == "planning":
-                require(request["Item"] in plans and plans[request["Item"]]["to"] == control["Worker"],
+                require(request["Item"] in plans and plans[request["Item"]]["to"] == control["Worker"]
+                        and plans[request["Item"]]["kind"] == control.get("PlanningPurpose"),
                         "unregistered planning transition")
                 gate = ("ready" if request["Target"] in ("Requested", "Defined")
                         else planning_gate(plans[request["Item"]]))
@@ -290,7 +291,7 @@ def apply(command, home, suite, grant, actor, p, state):
             state["state"] = target
             return {"state": target}
     require("hold" not in state, "audit hold")
-    from qualify import DesignPrerequisitePending, verify
+    from qualify import OntologyPrerequisitePending, verify
 
     def observed_gate(required):
         current = {key: state["proposals"][key] for key in state.get("publications", {}).values()}
@@ -408,7 +409,7 @@ def apply(command, home, suite, grant, actor, p, state):
             if required != "ready":
                 try:
                     require(observed_gate(required) == evidence, "assignment decision changed")
-                except DesignPrerequisitePending:
+                except OntologyPrerequisitePending:
                     job.update(state="blocked", reason="ontology prerequisite changed, issue a new ID")
                     continue
                 now = time.time()

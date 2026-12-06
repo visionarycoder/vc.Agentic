@@ -23,7 +23,7 @@ def execute(home, suite, grant, command, payload):
                 and type(generation) is int and generation >= 0, "Invalid authorized handoff")
         args = [*identity, str(generation)]
     elif command == "advance":
-        args = [home / "request.json", home / "control.json", home / "evidence"]
+        args = [home / "request.json", home / "control.json", home / "evidence", suite]
     elif command == "confirm-at":
         observation = read(home / "publication.json")
         args = [observation[key] for key in ("requestId", "destinationRevision", "sha256")]

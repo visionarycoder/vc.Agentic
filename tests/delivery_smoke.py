@@ -43,40 +43,46 @@ def check(condition):
 
 
 def advance(item, revision, target, *, worker=False, kind="contract", execution="run1",
-            dependencies=None, omit=None, held=False, candidate="build@1", reject=None, generation="pm@1", control_generation="pm@1"):
+            dependencies=None, omit=None, held=False, candidate="build@1", reject=None,
+            generation="pm@1", control_generation="pm@1", planning_purpose=None):
     request = dict(Item=item, Kind=kind, Target=target, Expected=revision, RequestId=f"{item}-{revision}",
                    Actor="developer" if worker else "manager", Execution=execution, Generation=generation,
                    Dependencies=dependencies or {})
-    keys = "observation request scope criteria owners assignment reviewerList dependencies plan authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation planned publication lsi integrated"
+    keys = "observation request scope criteria owners assignment reviewerList dependencies plan authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation design planned publication lsi integrated"
     receipts = {key: key + "@1" for key in keys.split() if key != omit}
     receipts.update(candidate=candidate, generation=control_generation)
-    digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in evidence.iterdir()}
+    digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in evidence.iterdir() if p.is_file()}
     action.write_bytes(json.dumps(request).encode())
     control.write_text(json.dumps(dict(Suite="orders", Launch="decision/launch@1", Generation=control_generation,
         Manager="manager", Item=item, Kind=kind, Worker="developer", Execution=execution,
-        RequestHash=hashlib.sha256(action.read_bytes()).hexdigest(), Held=held, Receipts=receipts, Digests=digests)))
-    return run("advance", db, action, control, evidence, reject=reject)
+        RequestHash=hashlib.sha256(action.read_bytes()).hexdigest(), Held=held, Receipts=receipts,
+        Digests=digests, PlanningPurpose=planning_purpose)))
+    return run("advance", db, action, control, evidence, suite, reject=reject)
 
 
 with tempfile.TemporaryDirectory() as folder:
     home = Path(folder)
+    suite = home / "checkout"
     db, action, control = (home / name for name in ("delivery.db", "request.json", "control.json"))
     grant = dict(suiteId="orders", launch="decision/launch@1", delivery=str(adapter))
 
     def bridge(command, **payload):
-        return execute(home, home / "checkout", grant, command, payload)["result"]
+        return execute(home, suite, grant, command, payload)["result"]
 
     evidence = Path(folder) / "evidence"
     evidence.mkdir()
     for source in [delivery / "scope.json", delivery / "delivery.json", templates / "logical-software-integrity/change-set.lsi.json"]:
         (evidence / source.name).write_bytes(source.read_bytes())
+    ontology = "docs/business/ontology.md"
+    (suite / ontology).parent.mkdir(parents=True)
+    (suite / ontology).write_bytes((delivery / ontology).read_bytes())
     bridge("init")
     run("init", db, "orders", "decision/launch@1")
     run("init", db, "orders", "decision/launch@2", reject="Request ID")
     for address in ("suite", "intake/ontology", "intake/discovery"):
         check(json.loads(run("read", db, address))["Revision"] == 1)
     run("integrity", templates / "logical-software-integrity/change-set.lsi.json")
-    for gate in ("ready", "planned", "integrated", "closed"):
+    for gate in ("ready", "design", "planned", "integrated", "closed"):
         run("gate", gate, delivery / "scope.json", delivery / "delivery.json")
     changed = json.loads((delivery / "delivery.json").read_text())
     changed["runs"]["UC1"]["mode"] = "substitute"
@@ -91,6 +97,12 @@ with tempfile.TemporaryDirectory() as folder:
     except ValueError:
         pass
     check(bridge("activate") == 1)
+    design = dict(kind="planning", planning_purpose="architecture")
+    advance("unclassified-design", 0, "Requested", kind="planning", reject="protected planning purpose")
+    advance("design", 0, "Requested", **design)
+    advance("design", 1, "Defined", **design)
+    advance("design", 2, "Assigned", omit="design", reject="design", **design)
+    advance("design", 2, "Assigned", **design)
     run("activate", db, "orders", "decision/launch@1", "0", reject="Fence generation changed")
     service = dict(kind="service", dependencies={"contract": 7})
     advance("service", 0, "Requested", **service)
