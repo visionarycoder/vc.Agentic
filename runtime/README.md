@@ -52,6 +52,8 @@ The optional `expires` field is a Unix timestamp. Revoke temporary installation 
 
 ## Assign work at the correct gate
 
+Each mailbox request resolves an existing Assigned revision in the protected delivery journal. The exact recipient, work kind, execution, approved plan, instruction digest, and permissions come from that revision. Claim rechecks the journal, live dependencies and suite decision. Reconcile unbound mailbox records when upgrading and issue fresh assignments.
+
 The PM dispatches exact requests from the authenticated grant's `planning` map once their gate passes. Each stable ID binds a single `kind`, `to` and `message`. See the [launch example](service.md#launch). Send the ID alone, or supply the same recipient and instructions. Priority can affect ordering only. The host rejects any changed request or duplicate ID with superseded evidence. Reconcile the original and register a new ID after a change.
 
 | Planning purpose | Authorized recipient | Required check |
@@ -76,24 +78,25 @@ For planning publications, list each approved Markdown path under `docs/business
 | CEO | decide with id and answer | Record an immutable response. A response cannot clear a hold, qualify the deployment, reassign work or authorize dispatch. |
 | Any registered operator | status | Read counters, intake categories, reservations and agent activity. |
 | PO | discover | After the ready decision, inspect the ontology and requirements intake categories. Read original inputs from the adopted suite and obtain actual intake receipts from the Scribe. |
-| PM | send with id, to, message and optional integer priority, or a registered planning ID | Enqueue once per unique ID. A duplicate must match the original request. Higher priorities run first, then earlier arrival. |
-| Assigned actor | receive | Claim one manual message and obtain id, lease, deadline and body. Null means no eligible assignment. |
-| Assigned actor | ack or fail with id, lease and result | Persist the result or block the assignment. Expired or stale leases cannot complete work. |
+| PM | send with id, to, message, optional item and priority, or a registered planning ID | Item defaults to id. Resolve a current Assigned journal revision and bind it to the message. An identical retry returns the recorded mailbox state. Higher priorities run first, then earlier arrival. |
+| Assigned actor | receive | Claim one manual message and obtain the approved assignment, message, lease and deadline. Null means no eligible assignment. |
+| Assigned actor | confirm-assignment with id, lease, assignment and understanding | Confirm the assigned journal SHA-256 and state the understood outcome. The command returns the receipt the protected Scribe needs for In Progress. |
+| Assigned actor | ack or fail with id, lease and result | Acknowledge as responded, needs-clarification, submitted or blocked using disposition. Submitted requires confirmed In Progress work. Fail records blocked. |
 | PM | run | Claim one eligible provider message, dispatch and record its answer. Run concurrently up to the global and per-provider limits. |
 | PM or assignee | read with id | Inspect the saved assignment and result without exposing its lease. |
 | PM and auditor | pulse | Report service liveness at the adopted heartbeat intervals. A pulse cannot extend a worker lease. |
 | Supervisor | tick | Return expired IDs, block uncertain effects and pause on missing PM or auditor heartbeats. Schedule independently and route worker alerts to the PM and service alerts to the CEO. |
-| PM | retry with id and reconciliation | After independently checking prior effects, requeue a blocked assignment within the retry limit. |
+| PM | retry with id | After recording reconciliation and reassignment in the journal, requeue the same instructions against the newer assignment and fresh execution within the retry limit. |
 | Auditor | audit, hold with reason, release | Verify the chained log, pause execution or lift a hold. CEO resume is still required. |
-| Document owner | propose with id, path, content and expected | Stage an owner-authorized Markdown revision. Supply the prior file digest or null for creation. |
-| Scribe | publish with id | Check the owner proposal, replace the file in its existing directory and verify the digest. Retry the same ID after an uncertain write. |
+| Document owner | propose with id, job, lease, path, content and expected | Stage a scoped Markdown revision during confirmed In Progress work. Supply the prior file digest or null for creation. |
+| Scribe | publish with id | Recheck the active execution and authorized document operation, replace the file and verify the digest. A completed publication can be read back with the same ID. |
 | Scribe | delivery with command and any required identifiers | Call the [Ifx journal bridge](../samples/delivery/README.md#protected-runtime-bridge) using protected evidence. Start with command init, then activate under an authorized handoff while stopped. |
 
 For journal transitions the Scribe stages the exact request, control and evidence under exclusive operator access. Match the current scope and delivery digests. At readiness the Scribe can request or define work. Include the registered `PlanningPurpose` in protected control for planning work. Advancing design requires a `design` receipt and the worker named in the grant. The journal adapter independently verifies the ontology against the authenticated suite root and applies transition, generation, integrity and integration checks. A protected request to record a blocked item can proceed under a hold. Assessment and confirmation of existing publication receipts are available at readiness.
 
 Escalation and decision records remain available during holds. Keep their text free of sensitive details. A supervisor hold is visible in `overview` even if sending an alert failed. The operator must retain a separate route to the CEO for failures that prevent recording the alert.
 
-Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records inference or manual responses only. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination.
+Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records delivery and response dispositions. An automated provider can supply an advisory response. Confirmed manual work and the journal record govern consequential effects. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination.
 
 ## Recovery and upgrades
 

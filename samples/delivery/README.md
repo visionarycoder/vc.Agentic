@@ -39,6 +39,7 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | `integrity MANIFEST` | Check LSI consistency, including legitimate working and blocked manifests. |
 | `advance DB REQUEST CONTROL EVIDENCE` | Check the requested action against independently supplied observation, work rules, live dependency revisions and applicable frozen records. Store the transition and notification atomically. |
 | `read DB work/ID` | Return the current receipt or null. |
+| `assignment DB SUITE LAUNCH ID` | Resolve the approved assignment and current prerequisite revisions in the protected runtime. |
 | `assess DB ID ...` | Report dependency readiness in the supplied PO priority order. PM still checks grants, capacity and risk. Assignment rechecks the dependencies. |
 | `next DB` | Read the oldest pending receipt including its destination. |
 | `confirm DB REQUEST_ID` | Legacy acknowledgement without a destination revision; not portable publication evidence. |
@@ -59,6 +60,12 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 | `confirm-at` | After independent destination verification stage `publication.json` with `requestId`, `destinationRevision` and `sha256`. |
 
 Use `next` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
+
+### Assignment scope
+
+On Assigned, the protected observation service sets the Control Assignment object. Its outcome is the approved expected result. Include messageSha256 for the exact UTF-8 dispatch instructions, planSha256 for the approved plan revision named by the plan receipt, inputs mapping authoritative address@revision references to their hashes, and markdown mapping exact paths to the permitted create or update operations. The inputs and markdown objects can be empty when the scope needs neither. For an Application Architect, component carries the exact registered component ID, including every slug segment.
+
+Before In Progress, the assigned worker uses confirm-assignment with the digest returned by receive. The Scribe resolves the resulting confirmation receipt, includes it in Control Receipts, and supplies the same work item, worker, plan and execution. A blocked item or changed plan requires reconciliation and a newly approved assignment.
 
 ### Transition evidence
 

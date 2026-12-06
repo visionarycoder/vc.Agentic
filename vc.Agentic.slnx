@@ -1404,6 +1404,7 @@
   </Folder>
   <Folder Name="/runtime/">
     <File Path="runtime/README.md" />
+    <File Path="runtime/assignments.py" />
     <File Path="runtime/delivery.py" />
     <File Path="runtime/exercise.py" />
     <File Path="runtime/host.py" />
@@ -1462,6 +1463,7 @@
     <File Path="tests/test_skill_maintenance.py" />
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />
+    <File Path="tests/work_fixture.py" />
   </Folder>
   <Folder Name="/tools/">
     <File Path="tools/Generate-Book-Style-Index.ps1" />

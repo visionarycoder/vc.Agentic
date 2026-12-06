@@ -2,12 +2,12 @@
 import argparse
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
 import time
 
+import assignments
 import host
 from host import encode, require
 from qualify import OntologyPrerequisitePending, checker, read
@@ -25,7 +25,7 @@ def provision(home, suite):
     operators, agents, documents = {}, {}, {}
     for role in grant.pop("roles"):
         name = role["address"]
-        require(re.fullmatch(r"agent(?:/[a-z0-9][a-z0-9.-]*)+", name) and name not in operators
+        require(assignments.valid_address(name) and name not in operators
                 and name != "agent/governance-auditor"
                 and role.keys() <= {"address", "credential", "documents", "provider"}, "invalid role")
         if name == "agent/observer":
@@ -99,14 +99,16 @@ def serve(home, suite, once=False, role=None):
             escalated = {d["id"] for d in status["decisions"]}
             for job in jobs:
                 key = f"blocked-{job['id']}-{job['attempts']}"
-                if job["state"] == "blocked" and key not in escalated:
-                    call("escalate", id=key, question="Review blocked assignment " + job["id"] + " before retry.")
+                if job["state"] in ("blocked", "needs-clarification") and key not in escalated:
+                    call("escalate", id=key, question="Review assignment " + job["id"] + ": " + job["reason"])
             for key, item in grant.get("planning", {}).items():
                 if key not in existing:
                     try:
                         jobs.append(dict(call("send", id=key), to=item["to"]))
                     except OntologyPrerequisitePending:
                         result.setdefault("waitingForOntology", []).append(key)
+                    except assignments.AssignmentPending:
+                        result.setdefault("waitingForAssignment", []).append(key)
             ready = {j["to"] for j in jobs if j["state"] == "queued" and grant["agents"].get(j["to"])
                      and status["agents"].get(j["to"]) != "running"}
             for _ in range(min(len(ready), grant.get("concurrency", 1) - len(workers))):

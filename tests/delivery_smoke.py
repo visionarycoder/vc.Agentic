@@ -48,7 +48,7 @@ def advance(item, revision, target, *, worker=False, kind="contract", execution=
     request = dict(Item=item, Kind=kind, Target=target, Expected=revision, RequestId=f"{item}-{revision}",
                    Actor="developer" if worker else "manager", Execution=execution, Generation=generation,
                    Dependencies=dependencies or {})
-    keys = "observation request scope criteria owners assignment reviewerList dependencies plan authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation design planned publication lsi integrated"
+    keys = "observation request scope criteria owners assignment reviewerList dependencies plan confirmation authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation design planned publication lsi integrated"
     receipts = {key: key + "@1" for key in keys.split() if key != omit}
     receipts.update(candidate=candidate, generation=control_generation)
     digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in evidence.iterdir() if p.is_file()}
