@@ -143,14 +143,16 @@ with tempfile.TemporaryDirectory() as folder:
     manifest.write_bytes(original.replace(b'"verified"', b'"working"'))
     advance("contract", 5, "Accepted", reject="verified LSI")
     manifest.write_bytes(original)
-    advance("contract", 5, "Accepted", artifact=contract, reject="preserve/read-order")
+    advance("contract", 5, "Accepted", artifact=contract,
+            reject="Missing independent preservation verification: read-order")
     advance("contract", 5, "Accepted", artifact=dict(contract, Owner="agent/aa/other"),
             preservation=tested, reject="assigned owning Application Architect")
     advance("contract", 5, "Accepted", artifact=dict(contract, Approval="approvals@2"),
             preservation=tested, reject="approval or independent verification mismatch")
     advance("contract", 5, "Accepted", artifact=contract, preservation=tested)
     advance("contract", 6, "Completed", artifact=contract,
-            preservation={"preserve/read-order": "verification/read-order@2"}, reject="preserve/read-order")
+            preservation={"preserve/read-order": "verification/read-order@2"},
+            reject="Changed preservation verification: read-order")
     advance("contract", 6, "Completed", artifact=dict(contract, SourceRevision="commit-b"),
             preservation=tested, reject="Changed approved contract artifact")
     producer = json.loads(advance("contract", 6, "Completed", artifact=contract, preservation=tested))
