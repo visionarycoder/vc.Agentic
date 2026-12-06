@@ -245,8 +245,7 @@ def apply(command, home, suite, grant, actor, p, state):
                     grant["operators"][a] != successor["operators"].get(a)}
         require(not any(job["to"] in replaced and job["state"] not in ("completed", "submitted", "responded") for job in jobs.values()),
                 "resolve outstanding obligations before changing an address")
-        retired = set(state.get("retired", [])) | (grant["operators"].keys() - successor["operators"].keys()) | (
-            agents.keys() - successor["agents"].keys())
+        retired = set(state.get("retired", [])) | (grant["operators"].keys() - successor["operators"].keys())
         require(not retired & successor["operators"].keys(), "retired address cannot be registered")
         require(all(principal(grant, a) == principal(successor, a)
                     for a in grant["operators"].keys() & successor["operators"].keys()), "principal identity changed")
@@ -519,9 +518,14 @@ def apply(command, home, suite, grant, actor, p, state):
             confirmed_work(job, job.get("lease"), "In Progress")
             return provenance.freeze(suite, grant, state, p, evidence)
         if command == "verification-task":
+            require(actor in ("agent/observer", jobs[p["id"]]["to"]), "requires the worker or observer")
+            job = jobs[p["id"]]
+            confirmed_work(job, job.get("lease"), "In Progress", "Ready for Review")
             return provenance.task(suite, grant, actor, state, p, evidence, now)
         if command == "observe-verification":
             role("observer")
+            job = jobs[p["id"]]
+            confirmed_work(job, job.get("lease"), "In Progress", "Ready for Review")
             return provenance.observe(home, suite, grant, state, p, evidence, now)
         if command == "review-candidate":
             return provenance.review_candidate(home, suite, grant, actor, state, p, evidence)
