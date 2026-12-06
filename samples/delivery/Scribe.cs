@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
@@ -58,6 +59,32 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return ContractPublication.Commit(journal, PmFence, generation, observation, producer, entry, artifactPath);
     }
 
+    public RecordRevision PromoteRelease(ReleasePromotionObservation observation, string artifactPath)
+    {
+        RequireSuite(observation.Suite, observation.Launch);
+        long generation = ReadGeneration(observation.Generation);
+        var current = journal.Read("work/" + observation.Item)
+            ?? throw new InvalidDataException("Missing or stale release completion revision.");
+        var completed = Parse(current);
+        Require(completed.Change.Kind == "integration" && completed.Change.Target == "Completed" &&
+                current.Revision == observation.CompletedRevision && current.Sha256 == observation.CompletedSha256,
+            "Missing or stale release completion revision.");
+        var artifact = completed.Control.ReleaseArtifact
+            ?? throw new InvalidDataException("Missing approved release artifact. Reconcile and obtain fresh acceptance.");
+        Require(completed.Control.Receipts["candidate"] == observation.Candidate &&
+                artifact.Artifact == observation.Artifact && artifact.Sha256 == observation.ArtifactSha256,
+            "Release authorization differs from the completed candidate or artifact.");
+        Require(ReleaseArtifact.IsReference(observation.Target) && ReleaseArtifact.IsReference(observation.Authorization),
+            "Invalid release target or promotion authorization.");
+        CheckPrerequisites(completed.Change);
+
+        using var readback = ReleaseArtifact.OpenVerified(artifact, artifactPath);
+        var targetIdentity = JsonSerializer.SerializeToUtf8Bytes(new { artifact.Artifact, observation.Target });
+        string address = "release-promotion/" + Convert.ToHexStringLower(SHA256.HashData(targetIdentity));
+        string content = JsonSerializer.Serialize(new { Observation = observation, Artifact = artifact });
+        return journal.CommitIfCurrent(PmFence, generation, address, 0, address, content);
+    }
+
     public RecordRevision Apply(Transition change, Control control, string evidence, string? suiteRoot)
     {
         var suite = control.Suite;
@@ -82,9 +109,23 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         string address = "work/" + change.Item;
         string request = "transition/" + change.RequestId;
         Require(!string.IsNullOrWhiteSpace(change.RequestId), "Missing request ID.");
+        bool checksRelease = change.Kind == "integration" && change.Target is "Accepted" or "Completed";
+        string releasePath = Path.Combine(evidence, "release-artifact.bin");
         if (journal.Receipt(request) is { } replay)
         {
-            Require(replay.Address == address && Parse(replay).Control.RequestHash == control.RequestHash, "Request ID conflict.");
+            var recorded = Parse(replay);
+            Require(replay.Address == address && recorded.Control.RequestHash == control.RequestHash, "Request ID conflict.");
+            if (checksRelease)
+            {
+                Require(!control.Held, "Blocking hold.");
+                var latest = journal.Read(address);
+                Require(latest?.Revision == replay.Revision && latest.Sha256 == replay.Sha256,
+                    "Stale release transition receipt.");
+                CheckReleaseBinding(control, recorded.Control);
+                Evidence.Check(change, control, evidence, suiteRoot, ontologyDesign);
+                CheckPrerequisites(change);
+            }
+            using var readback = checksRelease ? ReleaseArtifact.OpenVerified(control.ReleaseArtifact, releasePath) : null;
             return journal.CommitIfCurrent(PmFence, generation, address, change.Expected, request, replay.Content);
         }
         var current = journal.Read(address);
@@ -145,6 +186,9 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         long? assignedRevision = change.Target == "Assigned"
             ? checked(change.Expected + 1)
             : previous?.AssignedRevision;
+        if (checksRelease && change.Target == "Completed")
+            CheckReleaseBinding(control, previous!.Control);
+        using var release = checksRelease ? ReleaseArtifact.OpenVerified(control.ReleaseArtifact, releasePath) : null;
         var entry = new Entry(change, control, notify, assignedRevision);
         return journal.CommitIfCurrent(PmFence, generation, address, change.Expected, request, JsonSerializer.Serialize(entry));
     }
@@ -239,6 +283,14 @@ internal sealed class Scribe(SqliteRevisionStore journal)
                 publications.Add(id, ContractPublication.Resolve(journal, record, dependency));
             if (visited.Add(id)) CheckDependencies(dependency.Change.Dependencies, visited);
         }
+    }
+
+    private static void CheckReleaseBinding(Control control, Control approved)
+    {
+        Require(approved.ReleaseArtifact is not null,
+            "Missing approved release artifact. Reconcile and obtain fresh acceptance.");
+        Require(control.ReleaseArtifact == approved.ReleaseArtifact, "Changed approved release artifact.");
+        Require(control.Receipts["candidate"] == approved.Receipts["candidate"], "Changed candidate.");
     }
 
     private static Entry Parse(RecordRevision record) => JsonSerializer.Deserialize<Entry>(record.Content)

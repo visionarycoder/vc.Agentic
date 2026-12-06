@@ -1449,6 +1449,8 @@
     <File Path="samples/delivery/Preservation.cs" />
     <File Path="samples/delivery/Program.cs" />
     <File Path="samples/delivery/README.md" />
+    <File Path="samples/delivery/ReleaseArtifact.cs" />
+    <File Path="samples/delivery/ReleasePromotionObservation.cs" />
     <File Path="samples/delivery/Scribe.cs" />
     <File Path="samples/delivery/Transition.cs" />
   </Folder>

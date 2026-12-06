@@ -118,6 +118,10 @@ Escalation and decision records remain available during holds. Keep their text f
 
 Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records delivery and response dispositions. An automated provider can supply an advisory response. Confirmed manual work and the journal record govern consequential effects. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination. Stage independently retrieved bytes at `published/<sha256>` before `confirm-at`; the bridge hashes the bytes and checks the publication observation.
 
+## Release artifact verification
+
+Stage the independently verified artifact descriptor in protected integration control and the exact artifact bytes at `evidence/release-artifact.bin`. The Scribe rechecks those bytes at acceptance and completion. A changed verified build requires fresh acceptance. For promotion, stage the protected authorization and exact bytes, then invoke the Scribe's `delivery` action with `command: promote-release`. Witness the same verified artifact at the external release boundary. The [delivery adapter procedure](../samples/delivery/README.md#release-artifact-verification) defines the protected inputs.
+
 ## Recovery and upgrades
 
 The CEO's first `init` records the suite, checkout, launch and runtime home in the private authority registry. Use one authorized `authorityHome` for the suite. The default is `~/.vc-framework-authority`. Re-run `init` on the adopted protected home to register an existing installation before dispatch. Resolve outstanding work before changing an address, and retain retired identities in the registry.
