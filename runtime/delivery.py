@@ -24,6 +24,10 @@ def execute(home, suite, grant, command, payload):
         args = [*identity, str(generation)]
     elif command == "advance":
         args = [home / "request.json", home / "control.json", home / "evidence", suite]
+    elif command == "assignment":
+        require(set(payload) == {"item"} and isinstance(payload["item"], str) and payload["item"].strip(),
+                "Expected a work item")
+        args = [*identity, payload["item"]]
     elif command == "confirm-at":
         observation = read(home / "publication.json")
         args = [observation[key] for key in ("requestId", "destinationRevision", "sha256")]
@@ -35,7 +39,7 @@ def execute(home, suite, grant, command, payload):
                 "Expected nonempty identifiers")
     else:
         require(command == "next", "Unsupported journal operation")
-    if command not in ("read", "history", "publication-revision", "assess"):
+    if command not in ("read", "history", "publication-revision", "assess", "assignment"):
         require(not payload, "Only protected host records can supply operation inputs")
     result = subprocess.run(["dotnet", adapter, command, journal, *args],
                             cwd=home, capture_output=True, timeout=30)

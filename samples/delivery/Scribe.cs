@@ -98,8 +98,53 @@ internal sealed class Scribe(SqliteRevisionStore journal)
             if (change.Target is "Accepted" or "Completed")
                 Require(previous!.Control.Receipts["candidate"] == control.Receipts["candidate"], "Changed candidate.");
         }
-        var entry = new Entry(change, control, notify);
+        long? assignedRevision = change.Target == "Assigned"
+            ? checked(change.Expected + 1)
+            : previous?.AssignedRevision;
+        var entry = new Entry(change, control, notify, assignedRevision);
         return journal.CommitIfCurrent(PmFence, generation, address, change.Expected, request, JsonSerializer.Serialize(entry));
+    }
+
+    public object? ReadAssignment(string suite, string launch, string item)
+    {
+        RequireSuite(suite, launch);
+        string address = "work/" + item;
+        if (journal.Read(address) is not { } record) return null;
+        var current = Parse(record);
+        long generation = journal.ReadFence(PmFence);
+        if (current.Change.Target is not ("Assigned" or "In Progress" or "Ready for Review")
+            || current.AssignedRevision is not { } assignedRevision
+            || generation <= 0
+            || current.Control.Generation != "pm@" + generation.ToString(CultureInfo.InvariantCulture))
+            return null;
+
+        var assignedRecord = journal.Read(address, assignedRevision)
+            ?? throw new InvalidDataException("Missing assignment record.");
+        var assigned = Parse(assignedRecord);
+        if (assigned.Change.Target != "Assigned" || assigned.Control.Assignment is null ||
+            !assigned.Control.Receipts.TryGetValue("plan", out string? plan) ||
+            current.Control.Worker != assigned.Control.Worker ||
+            current.Control.Execution != assigned.Control.Execution)
+            return null;
+        try { CheckDependencies(current.Change.Dependencies, new HashSet<string> { item }); }
+        catch (InvalidDataException) { return null; }
+
+        return new
+        {
+            item,
+            revision = assignedRecord.Revision,
+            sha256 = assignedRecord.Sha256,
+            currentRevision = record.Revision,
+            state = current.Change.Target,
+            worker = assigned.Control.Worker,
+            execution = assigned.Control.Execution,
+            generation = assigned.Control.Generation,
+            kind = assigned.Change.Kind,
+            purpose = assigned.Control.PlanningPurpose,
+            plan,
+            dependencies = assigned.Change.Dependencies,
+            scope = assigned.Control.Assignment
+        };
     }
 
     // The PM supplies the already-approved priority order. This read does not reserve or dispatch work.

@@ -96,6 +96,9 @@ try
         case ["read", _, var address]:
             Console.WriteLine(JsonSerializer.Serialize(journal.Read(address)));
             break;
+        case ["assignment", _, var assignedSuite, var assignedLaunch, var item] when !string.IsNullOrWhiteSpace(item):
+            Console.WriteLine(JsonSerializer.Serialize(scribe.ReadAssignment(assignedSuite, assignedLaunch, item)));
+            break;
         case ["assess", _, .. var items] when items.Length > 0:
             Console.WriteLine(JsonSerializer.Serialize(scribe.Assess(items)));
             break;
