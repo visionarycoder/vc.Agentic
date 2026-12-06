@@ -98,6 +98,20 @@ def record(db, actor, kind, data):
     db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (*row, digest(previous + encode(row))))
 
 
+def activate_writer(home, suite, grant, generation):
+    if not (home / "delivery.db").exists():
+        return
+    from delivery import execute as deliver
+    current = deliver(home, suite, grant, "generation", {})["result"]
+    require(type(current) is int and 0 <= current <= generation,
+            "reconcile the durable delivery generation before activation")
+    # Earlier hosts could lead their journal fence. Resume at the observed fence after a partial activation.
+    while current < generation:
+        advanced = deliver(home, suite, grant, "activate", {}, expected_generation=current)["result"]
+        require(type(advanced) is int and advanced == current + 1, "delivery writer generation did not advance once")
+        current = advanced
+
+
 def execute(command, home, suite, grant, actor, payload):
     if command in ("write", "publish"):
         _execute("prepare-" + command, home, suite, grant, actor, payload)
@@ -390,6 +404,15 @@ def apply(command, home, suite, grant, actor, p, state):
                         control["Receipts"].get("plan") == assignment["plan"] and
                         control["Receipts"].get("confirmation") == job["confirmation"]["receipt"],
                         "start differs from confirmed assignment")
+            if request["Target"] == "Ready for Review" and request["Kind"] != "planning":
+                matching = [job for job in active if job.get("item") == request["Item"]
+                            and job.get("assignment", {}).get("execution") == request["Execution"]]
+                require(len(matching) == 1, "review requires a live confirmed assignment")
+                job = matching[0]
+                assignment = confirmed_work(job, job["lease"], "In Progress", "Ready for Review")
+                require(request["Actor"] == control["Worker"] == assignment["worker"]
+                        and control["Generation"] == assignment["generation"],
+                        "review differs from confirmed assignment")
             for name in ("scope.json", "delivery.json"):
                 if name == "delivery.json" and request["Kind"] == "integration" and request["Target"] in ("Accepted", "Completed"):
                     from files import target
@@ -466,7 +489,9 @@ def apply(command, home, suite, grant, actor, p, state):
                     state=state["state"], generation=state["generation"])
     if command in transitions:
         if command != "resume":
-            state["generation"] += 1
+            generation = state["generation"] + 1
+            activate_writer(home, suite, grant, generation)
+            state["generation"] = generation
             for job in active:
                 job.update(state="blocked", reason="previous activation, reconcile effects")
         state.pop("beats", None)

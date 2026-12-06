@@ -180,6 +180,32 @@ class RuntimeTests(unittest.TestCase):
             grant, actor = self.host.authenticate(self.home, self.suite)
             return self.host.execute(action, self.home, self.suite, grant, actor, data)
 
+    def test_restart_reconciles_a_committed_journal_generation(self):
+        (self.home / "delivery.db").touch()
+        journal_generation = 1
+        activations = []
+
+        def journal(home, suite, grant, command, payload, *, expected_generation=None):
+            nonlocal journal_generation
+            if command == "generation":
+                return {"result": journal_generation}
+            self.assertEqual(command, "activate")
+            self.assertEqual(expected_generation, journal_generation)
+            activations.append(expected_generation)
+            journal_generation += 1
+            raise OSError("Lost reply after durable writer activation")
+
+        with patch("delivery.execute", side_effect=journal):
+            with self.assertRaisesRegex(OSError, "Lost reply"):
+                self.call("restart")
+            self.assertEqual(self.call("status")["generation"], 1)
+            self.call("restart")
+            self.assertEqual(self.call("status")["generation"], 2)
+            self.call("pause")
+            self.call("resume")
+            self.assertEqual(self.call("status")["generation"], 2)
+            self.assertEqual(activations, [1])
+
     def resolve_assignment(self, home, suite, grant, item):
         if item not in self.journal:
             raise self.host.assignments.AssignmentPending("work item has no current journal assignment")

@@ -104,9 +104,10 @@ class WorkFixture:
         worker = "agent/" + work["worker"]
         execution = f"{item}-{work['execution']}"
         actor = worker if target in ("In Progress", "Ready for Review") else "agent/pm"
+        generation = self.call("delivery", "scribe", command="generation")["result"]
         request = dict(Item=item, Kind=work["kind"], Target=target, Expected=revision,
                        RequestId=f"{item}/{revision + 1}", Actor=actor, Execution=execution,
-                       Generation="pm@1", Dependencies=work["dependencies"])
+                       Generation=f"pm@{generation}", Dependencies=work["dependencies"])
         keys = ("observation request scope criteria owners assignment reviewerList dependencies plan authority "
                 "design planned publication reason revocation resolution reconciliation candidate diff lineage")
         receipts = {**{key: key + "@1" for key in keys.split()}, "plan": work["plan"], **(receipts or {})}
@@ -125,7 +126,7 @@ class WorkFixture:
         if manifest.exists():
             digests[manifest.name] = digest(manifest)
         request_hash = write(self.home / "request.json", request)
-        write(self.home / "control.json", dict(Suite=self.suite, Launch=self.launch, Generation="pm@1",
+        write(self.home / "control.json", dict(Suite=self.suite, Launch=self.launch, Generation=request["Generation"],
               Manager="agent/pm", Item=item, Kind=work["kind"], Worker=worker, Execution=execution,
               RequestHash=request_hash, Held=False, Receipts=receipts, Digests=digests,
               PlanningPurpose=work["purpose"], Assignment=work["scope"] if target == "Assigned" else None))

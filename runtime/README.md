@@ -85,7 +85,7 @@ The PM freezes candidate bytes after the recorded construction effects are ready
 
 | Caller | Command and protected request | Outcome |
 | --- | --- | --- |
-| CEO | init, start, pause, resume, stop, restart | Pause and stop prevent new work and acknowledgements. Resume keeps the lease generation. Start and restart replace it and block prior running assignments for reconciliation. |
+| CEO | init, start, pause, resume, stop, restart | Pause and stop prevent new work and acknowledgements. Resume keeps the live lease and writer generation. Start and restart reconcile and advance the durable journal writer generation and then replace the lease generation. |
 | CEO, PM or auditor | readiness | Verify the current development gate, decision digest, grant and holds without starting dispatch. Deployment and user acceptance are separate. |
 | CEO or PM | overview | Inspect status, active hold, job IDs and states, and advisory decisions. Messages, results and leases remain private. |
 | PM, auditor or supervisor | escalate with id and question | Open a durable decision request. Reuse the ID only for the identical question and sender. |

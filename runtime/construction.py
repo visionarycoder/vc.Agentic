@@ -12,7 +12,6 @@ ROOTS = {
     "verification": ("tests/",),
     "operations": ("infra/", ".infra/", "deploy/", ".github/workflows/"),
 }
-ANSWERS = ("inspected", "reuse", "change", "simplest", "verification")
 
 
 def named(value):
@@ -121,9 +120,22 @@ def check_test_scope(grant, state, plan):
     for item in ids:
         workers = {principal(grant, j["to"]) for j in state["jobs"].values()
                    if j.get("item") == item and j.get("construction", {}).get("kind") in ("implementation", "contract", "service", "operations")}
+        workers.update(principal(grant, approval["worker"]) for approval in state.get("constructionApprovals", {}).values()
+                       if approval["item"] == item and approval.get("kind") in KINDS - {"verification"}
+                       and approval["generation"] == state["generation"])
         workers.update(v["principal"] for v in state.get("sourceEffects", {}).values()
                        if v.get("item") == item and v["kind"] != "verification")
         require(workers and who not in workers, "production contributor cannot write independent tests")
+
+
+def check_independence(grant, state, plan):
+    if plan["kind"] == "verification":
+        check_test_scope(grant, state, plan)
+    else:
+        worker = principal(grant, plan["worker"])
+        require(not any(v["state"] != "cancelled" and worker == v["principal"] and plan["item"] in v.get("verifies", ())
+                        for v in state.get("sourceEffects", {}).values()),
+                "independent test contributor cannot implement the same work")
 
 
 def approve(home, suite, grant, actor, state, request, decision):
@@ -144,7 +156,7 @@ def approve(home, suite, grant, actor, state, request, decision):
     require(actor == expected and plan["worker"] in grant["agents"]
             and principal(grant, actor) != principal(grant, plan["worker"]),
             "responsible architect and separate worker required")
-    require(isinstance(plan["answers"], list) and len(plan["answers"]) == len(ANSWERS)
+    require(isinstance(plan["answers"], list) and len(plan["answers"]) == 5
             and all(assignments.nonempty(x) for x in plan["answers"]),
             "approved plan must answer all five construction questions")
     check_inputs(suite, plan)
@@ -152,10 +164,9 @@ def approve(home, suite, grant, actor, state, request, decision):
     check_reuse(plan)
     check_paths(suite, plan)
     check_baseline(suite, plan)
-    if kind == "verification":
-        check_test_scope(grant, state, plan)
+    check_independence(grant, state, plan)
     approval = dict(sha256=request["planSha256"], actor=actor, item=plan["item"], plan=plan["plan"],
-                    decision=decision, generation=state["generation"])
+                    worker=plan["worker"], kind=kind, decision=decision, generation=state["generation"])
     state.setdefault("constructionApprovals", {})[approval["sha256"]] = approval
     return approval
 
@@ -173,8 +184,7 @@ def authorize_assignment(home, suite, grant, state, assignment, decision, *, bas
             and plan["component"] == scope.get("component"), "construction plan differs from the journal assignment")
     check_inputs(suite, plan)
     check_start(suite, grant, state, plan, decision)
-    if plan["kind"] == "verification":
-        check_test_scope(grant, state, plan)
+    check_independence(grant, state, plan)
     if baseline:
         check_baseline(suite, plan)
         for job in state["jobs"].values():
@@ -212,6 +222,7 @@ def write(suite, grant, actor, state, job, plan, request, prepare):
     key = request["id"]
     event = dict(actor=actor, principal=who, owner=state["constructionApprovals"][job["planSha256"]]["actor"],
                  item=job["item"], assignment=job["id"], execution=job["assignment"]["execution"], kind=plan["kind"],
+                 verifies=plan.get("verifies", []),
                  path=request["path"], request=digest(encode(request)), expected=spec["sha256"], sha256=result)
     previous = effects.get(key)
     if previous is not None:
