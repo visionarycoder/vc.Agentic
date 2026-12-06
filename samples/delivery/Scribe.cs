@@ -49,8 +49,13 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         long generation = journal.ReadFence(PmFence);
         Require(generation > 0 && change.Generation == "pm@" + generation.ToString(CultureInfo.InvariantCulture),
             "Obsolete or missing durable PM generation.");
-        string role = change.Actor == control.Manager ? "PM" : change.Actor == control.Worker ? "Worker" : "";
-        Require(role.Length > 0 && control.Manager != control.Worker, "Unknown actor or overlapping grant.");
+        bool pmPlanning = change.Kind == "planning" && control.PlanningPurpose == "planning" &&
+            control.Manager == "agent/pm" && control.Manager == control.Worker;
+        Require(control.Manager != control.Worker || pmPlanning, "Overlapping grant.");
+        bool workerTransition = change.Target is "In Progress" or "Ready for Review";
+        string role = change.Actor == control.Worker && (!pmPlanning || workerTransition) ? "Worker"
+            : change.Actor == control.Manager ? "PM" : "";
+        Require(role.Length > 0, "Unknown actor.");
         string address = "work/" + change.Item;
         string request = "transition/" + change.RequestId;
         Require(!string.IsNullOrWhiteSpace(change.RequestId), "Missing request ID.");

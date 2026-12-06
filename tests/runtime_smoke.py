@@ -65,6 +65,7 @@ def run(f, governance, validator, adapter, provider):
         role["provider"] = "local" if role["address"] == "agent/aa/manager/orders" and provider else None
     po = next(role for role in roles if role["address"] == "agent/po")
     po.update(provider=None, documents=[publication["path"]])
+    next(role for role in roles if role["address"] == "agent/pm")["provider"] = None
     providers = ({"local": dict(enabled=True, kind="ollama", model="fixture",
                                 url=f"http://127.0.0.1:{provider.server_port}/api/chat")} if provider else {})
     launch = dict(suiteId=scope["suite"], launch=scope["launch"], governance=str(governance), root=str(suite),
@@ -72,7 +73,8 @@ def run(f, governance, validator, adapter, provider):
                   planning={
                       "design": dict(kind="architecture", to="agent/aa/manager/orders", message="Design the service"),
                       "discovery": dict(kind="discovery", to="agent/po", message="Approve the business terms"),
-                      "refresh": dict(kind="discovery", to="agent/po", message="Recheck the business terms")
+                      "refresh": dict(kind="discovery", to="agent/po", message="Recheck the business terms"),
+                      "schedule": dict(kind="planning", to="agent/pm", message="Sequence work")
                   })
     f.source.update(suite=scope["suite"], governanceRevision="fixture", harnessRevision="fixture",
                     onboardingSha256=digest(governance / "docs/ONBOARDING.md"),
@@ -132,6 +134,10 @@ def run(f, governance, validator, adapter, provider):
     call("host", "send", "pm", blocked=True, id="discovery")
     work.assign("discovery", "po", "Approve the business terms", purpose="discovery",
                 markdown={publication["path"]: ["update"]})
+    work.assign("schedule", "pm", "Sequence work", purpose="planning")
+    call("host", "send", "pm", id="schedule")
+    schedule = work.start("pm", call("host", "receive", "pm"))
+    call("host", "ack", "pm", id=schedule["id"], lease=schedule["lease"], disposition="submitted", result="Sequenced")
     for actor in ("auditor", "supervisor"):
         call("service", "serve", actor)
     call("host", "send", "pm", blocked=True, id="design")
