@@ -60,10 +60,10 @@ class QualificationTests(unittest.TestCase):
             ready = qualify.verify(home, suite, grant)
             self.assertTrue(ready)
             self.assertIn("ready", run.call_args.args[0])
-            with self.assertRaises(qualify.DesignPrerequisitePending):
+            with self.assertRaises(qualify.OntologyPrerequisitePending):
                 qualify.verify(home, suite, grant, "design")
             for change in (dict(owner="agent/sa"), dict(published="stale"), dict(path="docs/design/ontology.md")):
-                with self.assertRaises(qualify.DesignPrerequisitePending):
+                with self.assertRaises(qualify.OntologyPrerequisitePending):
                     qualify.verify(home, suite, grant, "design", {publication: dict(proposals[publication], **change)})
             self.assertEqual(ready, qualify.verify(home, suite, grant, "design", proposals))
             self.assertEqual(run.call_args.args[0][-1], str(suite))
@@ -311,11 +311,11 @@ class RuntimeTests(unittest.TestCase):
     def test_design_waits_for_ontology_and_rechecks_on_claim_and_publication(self):
         def pending(home, suite, grant, gate, proposals):
             if gate == "design":
-                raise qualify.DesignPrerequisitePending("awaiting ontology")
+                raise qualify.OntologyPrerequisitePending("awaiting ontology")
             return "test-report"
 
         self.verify.side_effect = pending
-        with self.assertRaises(qualify.DesignPrerequisitePending):
+        with self.assertRaises(qualify.OntologyPrerequisitePending):
             self.call("send", "pm", id="design")
         self.verify.side_effect = None
         self.call("send", "pm", id="design")
@@ -323,9 +323,9 @@ class RuntimeTests(unittest.TestCase):
         self.verify.side_effect = pending
         self.assertIsNone(self.call("receive", "sa"))
         self.assertEqual(self.call("read", "pm", id="design")["state"], "blocked")
-        with self.assertRaises(qualify.DesignPrerequisitePending):
+        with self.assertRaises(qualify.OntologyPrerequisitePending):
             self.call("publish", "scribe", id="draft")
-        with self.assertRaises(qualify.DesignPrerequisitePending):
+        with self.assertRaises(qualify.OntologyPrerequisitePending):
             self.call("retry", "pm", id="design", reconciliation="checked")
 
     def test_decision_is_advisory_and_private(self):
@@ -352,12 +352,12 @@ class RuntimeTests(unittest.TestCase):
             self.call("resume")
 
     def test_planning_delivery_requires_the_registered_worker_and_current_evidence(self):
-        def advance(worker="agent/sa", target="Assigned", current=True):
+        def advance(worker="agent/sa", target="Assigned", current=True, purpose="architecture"):
             request = dict(Kind="planning", Item="design", Target=target)
             hashes = {k: fixture.write(self.home / k, {}) for k in ("scope.json", "delivery.json")}
             if not current:
                 hashes["scope.json"] = "0" * 64
-            fixture.write(self.home / "control.json", dict(Suite="test", Launch="launch@1", Worker=worker,
+            fixture.write(self.home / "control.json", dict(Suite="test", Launch="launch@1", Worker=worker, PlanningPurpose=purpose,
                           RequestHash=fixture.write(self.home / "request.json", request), Digests=hashes))
             self.call("delivery", "scribe", command="advance")
 
@@ -366,6 +366,8 @@ class RuntimeTests(unittest.TestCase):
                 advance(worker="agent/po")
             with self.assertRaises(ValueError):
                 advance(current=False)
+            with self.assertRaises(ValueError):
+                advance(purpose="discovery")
             bridge.assert_not_called()
             advance()
             bridge.assert_called_once()

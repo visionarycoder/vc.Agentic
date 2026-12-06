@@ -33,13 +33,16 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return journal.AdvanceFence(PmFence, expectedGeneration);
     }
 
-    public RecordRevision Apply(Transition change, Control control, string evidence)
+    public RecordRevision Apply(Transition change, Control control, string evidence, string? suiteRoot)
     {
         var suite = control.Suite;
         var launch = control.Launch;
         RequireSuite(suite, launch);
         Require(!string.IsNullOrWhiteSpace(change.Item) && change.Item == control.Item && change.Kind == control.Kind,
             "Outside assignment.");
+        Require(change.Kind != "planning" || control.PlanningPurpose is "discovery" or "planning" or "architecture" or "verification-design",
+            "Missing or invalid protected planning purpose.");
+        bool ontologyDesign = change.Kind == "planning" && control.PlanningPurpose is "architecture" or "verification-design";
         Require(!string.IsNullOrWhiteSpace(change.Actor) && !string.IsNullOrWhiteSpace(change.Generation)
             && change.Generation == control.Generation && !string.IsNullOrWhiteSpace(change.Execution)
             && change.Execution == control.Execution, "Obsolete or missing dispatch.");
@@ -61,13 +64,15 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         Entry? previous = current == null ? null : Parse(current);
         string from = previous?.Change.Target ?? "Absent";
         Require(previous == null || previous.Change.Kind == change.Kind, "Changed work kind.");
+        Require(previous?.Control.PlanningPurpose == null || previous.Control.PlanningPurpose == control.PlanningPurpose,
+            "Changed planning purpose.");
         Require(change.Dependencies != null && control.Receipts != null, "Missing evidence or dependencies.");
         Require(!change.Dependencies!.ContainsKey(change.Item), "A work item cannot depend on itself.");
-        string notify = WorkLifecycle.Check(from, change.Target, role, change.Kind, control.Receipts!, control.Held);
+        string notify = WorkLifecycle.Check(from, change.Target, role, change.Kind, control.Receipts!, control.Held, ontologyDesign);
         Require(control.Receipts!["generation"] == control.Generation, "Generation receipt mismatch.");
         if (change.Target != "Blocked")
         {
-            Evidence.Check(change, control, evidence);
+            Evidence.Check(change, control, evidence, suiteRoot, ontologyDesign);
             if (change.Target == "Assigned")
             {
                 Require(!string.IsNullOrWhiteSpace(control.Worker), "Missing assigned worker.");

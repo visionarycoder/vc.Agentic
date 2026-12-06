@@ -85,13 +85,13 @@ try
             Console.WriteLine(scribe.AdvanceGeneration(activeSuite, activeLaunch,
                 long.Parse(expected, NumberStyles.None, CultureInfo.InvariantCulture)));
             break;
-        case ["advance", _, var requestPath, var controlPath, var evidence]:
+        case ["advance", _, var requestPath, var controlPath, var evidence, .. var roots] when roots.Length <= 1:
             var request = File.ReadAllBytes(requestPath);
             var control = JsonSerializer.Deserialize<Control>(File.ReadAllBytes(controlPath), options) ?? throw new InvalidDataException();
             if (Convert.ToHexStringLower(SHA256.HashData(request)) != control.RequestHash)
                 throw new InvalidDataException("Request differs from observed action.");
             var change = JsonSerializer.Deserialize<Transition>(request, options) ?? throw new InvalidDataException();
-            Console.WriteLine(JsonSerializer.Serialize(scribe.Apply(change, control, evidence)));
+            Console.WriteLine(JsonSerializer.Serialize(scribe.Apply(change, control, evidence, roots.SingleOrDefault())));
             break;
         case ["read", _, var address]:
             Console.WriteLine(JsonSerializer.Serialize(journal.Read(address)));

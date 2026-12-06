@@ -13,7 +13,7 @@ metadata:
 
 # Delivery validation
 
-Read the [validator contract](https://github.com/visionarycoder/vc.Governance/blob/d9ca619458eefb64f8eedee11ae0ecb0ec57c29c/tools/TOOLS.md#project-delivery) from the suite's adopted Governance revision. The protected caller selects ready for startup, planned for implementation, integrated for feature acceptance or promotion and closed for full reconciliation. From Governance 2.18.1 use the design check before dependent design dispatch. Reconcile each approved business domain with its authenticated PO approval and Scribe ontology publication at design and planned. Reject a producer-selected gate or inventory.
+Read the [validator contract](https://github.com/visionarycoder/vc.Governance/blob/8e5f37c304c8a4b8afbf750d776bddbdddc4075f/tools/TOOLS.md#project-delivery) from the suite's adopted Governance revision. The protected caller selects ready for startup, planned for implementation, integrated for feature acceptance or promotion and closed for full reconciliation. From Governance 2.18.1 use the design check before dependent design dispatch. Reconcile each approved business domain with its authenticated PO approval and Scribe ontology publication at design and planned. Reject a producer-selected gate or inventory.
 
 Use an independently built validator from the adopted revision. Run the following with protected paths and retain the exit status, invocation, input digests, validator revision and output.
 

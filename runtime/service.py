@@ -10,7 +10,7 @@ import time
 
 import host
 from host import encode, require
-from qualify import DesignPrerequisitePending, checker, read
+from qualify import OntologyPrerequisitePending, checker, read
 
 CONTROLS = {"agent/ceo", "agent/scribe", "agent/auditor", "agent/supervisor"}
 REQUIRED = CONTROLS | {"agent/pm", "agent/po", "agent/ta"}
@@ -105,7 +105,7 @@ def serve(home, suite, once=False, role=None):
                 if key not in existing:
                     try:
                         jobs.append(dict(call("send", id=key), to=item["to"]))
-                    except DesignPrerequisitePending:
+                    except OntologyPrerequisitePending:
                         result.setdefault("waitingForOntology", []).append(key)
             ready = {j["to"] for j in jobs if j["state"] == "queued" and grant["agents"].get(j["to"])
                      and status["agents"].get(j["to"]) != "running"}

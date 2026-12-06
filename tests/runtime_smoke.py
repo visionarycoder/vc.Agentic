@@ -148,6 +148,9 @@ def run(f, governance, validator, provider):
     call("host", "send", "pm", **task)
     ontology.write_bytes(approved + b"Unpublished revision")
     call("host", "send", "pm", blocked=True, **dict(task, id="stale-implementation"))
+    if (call("host", "receive", "sa") is not None or
+            call("host", "read", "pm", id=task["id"])["state"] != "blocked"):
+        raise AssertionError("An obsolete implementation assignment must be blocked")
     ontology.write_bytes(approved)
     replacement = "publication/ontology/orders@2"
     call("host", "propose", "po", id=replacement, path=publication["path"],

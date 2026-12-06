@@ -15,7 +15,7 @@ metadata:
 
 At launch register intake under the CEO grant. Dispatch substantive ontology work after readiness through the normal assignment lifecycle. A restart reuses the registered addresses.
 
-Use the [project ontology procedure](https://github.com/visionarycoder/vc.Governance/blob/d9ca619458eefb64f8eedee11ae0ecb0ec57c29c/docs/the-method/ontology.md) from the suite's adopted Governance revision. Apply the steps for the assigned role. From Governance 2.18.1, the standalone ontology is required before design. Use `docs/business/ontology.md` or separately governed domain files at `docs/business/ontologies/<domain>.md`.
+Use the [project ontology procedure](https://github.com/visionarycoder/vc.Governance/blob/8e5f37c304c8a4b8afbf750d776bddbdddc4075f/docs/the-method/ontology.md) from the suite's adopted Governance revision. Apply the steps for the assigned role. From Governance 2.18.1, the standalone ontology is required before design. Use `docs/business/ontology.md` or separately governed domain files at `docs/business/ontologies/<domain>.md`.
 
 ## PM work package
 
