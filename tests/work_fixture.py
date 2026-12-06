@@ -21,8 +21,10 @@ class WorkFixture:
         write(self.home / "handoff.json", dict(suiteId=self.suite, launch=self.launch, expectedGeneration=0))
         self.call("delivery", "scribe", command="activate")
 
-    def register(self, item, worker, message, *, purpose=None, markdown=None, component=None, dependencies=None):
-        scope = dict(outcome=message, messageSha256=sha256(message.encode()).hexdigest(),
+    def register(self, item, worker, message, *, purpose=None, markdown=None, component=None, dependencies=None,
+                 owner="agent/pm", preserve=None):
+        scope = dict(owner=owner, outcome=message, preserve=preserve or {},
+                     messageSha256=sha256(message.encode()).hexdigest(),
                      planSha256=sha256(("plan " + message).encode()).hexdigest(), inputs={}, markdown=markdown or {})
         if component is not None:
             scope["component"] = component
@@ -43,7 +45,7 @@ class WorkFixture:
         self.advance(item, "Defined")
         self.advance(item, "Assigned")
 
-    def advance(self, item, target, *, confirmation=None, **options):
+    def advance(self, item, target, *, confirmation=None, resolution=None, **options):
         work = self.items[item]
         revision = work["revision"]
         worker = "agent/" + work["worker"]
@@ -58,6 +60,8 @@ class WorkFixture:
         receipts["generation"] = request["Generation"]
         if confirmation is not None:
             receipts["confirmation"] = confirmation
+        if resolution is not None:
+            receipts["resolution"] = resolution
         digests = {}
         for name in ("scope.json", "delivery.json"):
             shutil.copyfile(self.home / name, self.evidence / name)
@@ -73,7 +77,9 @@ class WorkFixture:
         return result
 
     def start(self, worker, job):
+        scope = job["assignment"]["scope"]
         confirmation = self.call("confirm-assignment", worker, id=job["id"], lease=job["lease"],
-                                 assignment=job["assignment"]["sha256"], understanding=job["assignment"]["scope"]["outcome"])
+                                 assignment=job["assignment"]["sha256"], understanding=scope["outcome"],
+                                 outcome=scope["outcome"], preserve=list(scope["preserve"]))
         self.advance(job["assignment"]["item"], "In Progress", confirmation=confirmation["receipt"])
         return job

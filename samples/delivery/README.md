@@ -40,6 +40,7 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | `advance DB REQUEST CONTROL EVIDENCE` | Check the requested action against independently supplied observation, work rules, live dependency revisions and applicable frozen records. Store the transition and notification atomically. |
 | `read DB work/ID` | Return the current receipt or null. |
 | `assignment DB SUITE LAUNCH ID` | Resolve the approved assignment and current prerequisite revisions in the protected runtime. |
+| `publish-contract DB OBSERVATION ARTIFACT` | Record immutable publication proof for approved contract bytes independently retrieved by the protected observer. |
 | `assess DB ID ...` | Report dependency readiness in the supplied PO priority order. PM still checks grants, capacity and risk. Assignment rechecks the dependencies. |
 | `next DB` | Read the oldest pending receipt including its destination. |
 | `confirm DB REQUEST_ID` | Legacy acknowledgement without a destination revision; not portable publication evidence. |
@@ -57,15 +58,26 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 | `init` | Grant fields `suiteId` and `launch`. The journal is `delivery.db`. Repeat after interruption to complete both intake records. |
 | `activate` | After authorized handoff and reconciliation, stage `handoff.json` containing matching `suiteId`, `launch` and integer `expectedGeneration`. Remove it after reconciliation. |
 | `advance` | Stage `request.json`, independently sourced `control.json` and frozen `evidence/`. |
+| `publish-contract` | Stage the protected `contract-publication.json` and independently retrieved `contract-artifact.bin` after validating the build grant and the destination. |
 | `confirm-at` | After independent destination verification stage `publication.json` with `requestId`, `destinationRevision` and `sha256`. |
 
 Use `next` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
 
 ### Assignment scope
 
-On Assigned, the protected observation service sets the Control Assignment object. Its outcome is the approved expected result. Include messageSha256 for the exact UTF-8 dispatch instructions, planSha256 for the approved plan revision named by the plan receipt, inputs mapping authoritative address@revision references to their hashes, and markdown mapping exact paths to the permitted create or update operations. The inputs and markdown objects can be empty when the scope needs neither. For an Application Architect, component carries the exact registered component ID, including every slug segment.
+On Assigned, the protected observation service sets the Control Assignment object. Its outcome is the approved expected result and owner is the canonical address of the approving owner. Include messageSha256 for the exact UTF-8 dispatch instructions, planSha256 for the approved plan revision named by the plan receipt, inputs mapping authoritative address@revision references to their hashes, and markdown mapping exact paths to the permitted create or update operations. The inputs and markdown objects can be empty when the scope needs neither. For an Application Architect, component carries the exact registered component ID, including every slug segment.
 
-Before In Progress, the assigned worker uses confirm-assignment with the digest returned by receive. The Scribe resolves the resulting confirmation receipt, includes it in Control Receipts, and supplies the same work item, worker, plan and execution. A blocked item or changed plan requires reconciliation and a newly approved assignment.
+Include a preserve object mapping behavior IDs to an expected observation and an approved TA verification criterion reference. Use an empty object when the approval identifies no applicable behaviors to preserve. At Accepted, supply a protected `Receipts["preserve/<id>"]` reference for the independent evidence against the approved baseline and the frozen candidate. Carry those same receipts through Completed.
+
+Before In Progress, the assigned worker uses confirm-assignment with the digest returned by receive and confirms the approved outcome and behavior IDs. The Scribe resolves the confirmation receipt, includes it in Control Receipts, and supplies the same work item, worker, plan and execution. A blocked item or changed plan requires reconciliation and a newly approved assignment.
+
+### Contract publication
+
+For a contract intended for publication, set `ContractArtifact` on the protected Accepted control and carry the identical value through Completed. Use the assigned component AA address as `Owner`, the resolved `approvals` and `independentVerification` receipts as `Approval` and `Verification`, the canonical artifact address@revision as `Artifact`, and the approved package `Version`, `SourceRevision` and lowercase `Sha256` digest. The observer authenticates the owner and TA decisions for those artifact bytes and the frozen producer candidate.
+
+After the authorized build publishes the artifact, use `publish-contract` with those exact readback bytes. The observation carries `Suite`, `Launch`, the current `Generation`, `Producer` work ID, `ProducerRevision` and `ProducerSha256` from the current Completed receipt, immutable `Retrieval` location, and revision-pinned `PublishGrant` and `Readback` references. The adapter compares the record and raw bytes with the accepted authorization and commits one proof per immutable artifact revision. A retry with identical inputs returns the same proof while the producer remains current.
+
+For a service, declare its own contract and its called contracts as exact completed producer work revisions in `Dependencies`. Carry `ContractPublications` mapping those producer IDs to the resulting publication receipt addresses and revisions on each active transition. Set `Receipts["publication"]` to the service's own contract proof, whose owning AA must match the service assignment owner. Include each published artifact address@revision and digest in the immutable Assigned `inputs`. Assignment resolution and transition handling verify these bindings against the current producer and proof. Reconcile and reassign older service records without these bindings before use. Complete or adopt an approved producer artifact before publication, and leave a supported producer revision current when publishing a compatible replacement under separate work.
 
 ### Transition evidence
 

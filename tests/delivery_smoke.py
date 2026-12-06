@@ -44,19 +44,24 @@ def check(condition):
 
 def advance(item, revision, target, *, worker=False, kind="contract", execution="run1",
             dependencies=None, omit=None, held=False, candidate="build@1", reject=None,
-            generation="pm@1", control_generation="pm@1", planning_purpose=None):
+            generation="pm@1", control_generation="pm@1", planning_purpose=None,
+            artifact=None, publications=None, scope=None, publication=None, preservation=None):
     request = dict(Item=item, Kind=kind, Target=target, Expected=revision, RequestId=f"{item}-{revision}",
                    Actor="developer" if worker else "manager", Execution=execution, Generation=generation,
                    Dependencies=dependencies or {})
     keys = "observation request scope criteria owners assignment reviewerList dependencies plan confirmation authority diff lineage approvals independentVerification reconciliation resolution revocation reason invalidation design planned publication lsi integrated"
     receipts = {key: key + "@1" for key in keys.split() if key != omit}
     receipts.update(candidate=candidate, generation=control_generation)
+    receipts.update(preservation or {})
+    if publication is not None and omit != "publication":
+        receipts["publication"] = publication
     digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in evidence.iterdir() if p.is_file()}
     action.write_bytes(json.dumps(request).encode())
     control.write_text(json.dumps(dict(Suite="orders", Launch="decision/launch@1", Generation=control_generation,
         Manager="manager", Item=item, Kind=kind, Worker="developer", Execution=execution,
         RequestHash=hashlib.sha256(action.read_bytes()).hexdigest(), Held=held, Receipts=receipts,
-        Digests=digests, PlanningPurpose=planning_purpose)))
+        Digests=digests, PlanningPurpose=planning_purpose, Assignment=scope,
+        ContractArtifact=artifact, ContractPublications=publications)))
     return run("advance", db, action, control, evidence, suite, reject=reject)
 
 
@@ -118,7 +123,16 @@ with tempfile.TemporaryDirectory() as folder:
     ready = json.loads(run("assess", db, "service", "contract"))
     check([r["dependenciesReady"] for r in ready] == [False, True])
     advance("contract", 2, "Assigned", held=True, reject="Blocking hold")
-    advance("contract", 2, "Assigned")
+    owner = "agent/aa/access/store"
+    package = "package/store@1"
+    contents = b"approved contract build"
+    contract = dict(Owner=owner, Approval="approvals@1", Verification="independentVerification@1",
+                    Artifact=package, Version="1.0.0", SourceRevision="commit-a",
+                    Sha256=hashlib.sha256(contents).hexdigest())
+    preserve = {"read-order": dict(expected="Reading an existing order returns its stored value.",
+                                   verification="case/read-order@1")}
+    tested = {"preserve/read-order": "verification/read-order@1"}
+    advance("contract", 2, "Assigned", scope=dict(owner=owner, inputs={}, preserve=preserve))
     advance("contract", 3, "In Progress", worker=True, execution="late", reject="Reconcile")
     advance("contract", 3, "In Progress", worker=True, omit="publication")
     advance("contract", 4, "Ready for Review", worker=True)
@@ -129,19 +143,57 @@ with tempfile.TemporaryDirectory() as folder:
     manifest.write_bytes(original.replace(b'"verified"', b'"working"'))
     advance("contract", 5, "Accepted", reject="verified LSI")
     manifest.write_bytes(original)
-    advance("contract", 5, "Accepted")
-    advance("contract", 6, "Completed")
-    check(json.loads(run("assess", db, "service"))[0]["dependenciesReady"])
+    advance("contract", 5, "Accepted", artifact=contract, reject="preserve/read-order")
+    advance("contract", 5, "Accepted", artifact=dict(contract, Owner="agent/aa/other"),
+            preservation=tested, reject="assigned owning Application Architect")
+    advance("contract", 5, "Accepted", artifact=dict(contract, Approval="approvals@2"),
+            preservation=tested, reject="approval or independent verification mismatch")
+    advance("contract", 5, "Accepted", artifact=contract, preservation=tested)
+    advance("contract", 6, "Completed", artifact=contract,
+            preservation={"preserve/read-order": "verification/read-order@2"}, reject="preserve/read-order")
+    advance("contract", 6, "Completed", artifact=dict(contract, SourceRevision="commit-b"),
+            preservation=tested, reject="Changed approved contract artifact")
+    producer = json.loads(advance("contract", 6, "Completed", artifact=contract, preservation=tested))
+    check(not json.loads(run("assess", db, "service"))[0]["dependenciesReady"])
     advance("service", 2, "Assigned", omit="publication", reject="publication", **service)
+    advance("service", 2, "Assigned", reject="Missing contract publication:", **service)
+    observation_path = home / "contract-publication.json"
+    artifact_path = home / "contract-artifact.bin"
+    observation = dict(Suite="orders", Launch=grant["launch"], Generation="pm@1", Producer="contract",
+                       ProducerRevision=7, ProducerSha256=producer["Sha256"], PublishGrant="build/grant@1",
+                       Readback="readback/package/store@1", Retrieval="local/store/1.0.0")
+    observation_path.write_text(json.dumps(dict(observation, ProducerSha256="0" * 64)))
+    artifact_path.write_bytes(contents)
+    run("publish-contract", db, observation_path, artifact_path, reject="stale contract producer")
+    observation_path.write_text(json.dumps(observation))
+    artifact_path.write_bytes(b"unapproved replacement")
+    run("publish-contract", db, observation_path, artifact_path, reject="differ from the approved digest")
+    artifact_path.write_bytes(contents)
+    try:
+        bridge("publish-contract", artifact=str(artifact_path))
+        raise AssertionError("Accepted caller-supplied artifact input")
+    except ValueError:
+        pass
+    published = bridge("publish-contract")
+    check(bridge("publish-contract") == published)
+    check(json.loads(run("assess", db, "service"))[0]["dependenciesReady"])
+    reference = f"{published['Address']}@{published['Revision']}"
+    advance("service", 2, "Assigned", publications={"contract": reference}, scope=dict(owner=owner, inputs={}),
+            reject="Service publication receipt", **service)
+    service.update(publication=reference, publications={"contract": reference})
+    advance("service", 2, "Assigned", scope=dict(owner=owner, inputs={package: "0" * 64}),
+            reject="approved artifact input mismatch", **service)
+    service.update(scope=dict(owner=owner, inputs={package: contract["Sha256"]}, preserve={}))
     advance("service", 2, "Assigned", **service)
+    check(json.loads(run("assignment", db, "orders", grant["launch"], "service"))["state"] == "Assigned")
     advance("contract", 7, "Blocked", held=True)
+    check(json.loads(run("assignment", db, "orders", grant["launch"], "service")) is None)
+    run("publish-contract", db, observation_path, artifact_path, reject="stale contract producer")
     advance("service", 3, "In Progress", worker=True, reject="stale dependency", **service)
     advance("service", 3, "Blocked", held=True, **service)
     advance("service", 4, "Defined", kind="service")
-    advance("service", 5, "Assigned", kind="service", reject="Retired execution")
-    advance("service", 5, "Assigned", kind="service", execution="run2")
-    advance("service", 6, "In Progress", kind="service", worker=True, execution="run1", reject="Reconcile")
-    check(json.loads(run("read", db, "work/service"))["Revision"] == 6)
+    advance("service", 5, "Assigned", kind="service", execution="run2", reject="Missing contract publication dependencies")
+    check(json.loads(run("read", db, "work/service"))["Revision"] == 5)
     run("confirm", db, "bootstrap/discovery", reject="out-of-order")
     pending = bridge("next")
     check(pending["RequestId"] == "bootstrap")

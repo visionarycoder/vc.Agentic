@@ -182,9 +182,11 @@ class RuntimeTests(unittest.TestCase):
             raise self.host.assignments.AssignmentPending("work item has no current journal assignment")
         return self.journal[item]
 
-    def assign(self, item, worker, message, *, revision=3, markdown=None, component=None):
+    def assign(self, item, worker, message, *, revision=3, markdown=None, component=None,
+               owner="agent/pm", preserve=None):
         purpose = self.grant["planning"].get(item, {}).get("kind")
-        scope = dict(outcome=message, messageSha256=sha256(message.encode()).hexdigest(),
+        scope = dict(owner=owner, outcome=message, preserve=preserve or {},
+                     messageSha256=sha256(message.encode()).hexdigest(),
                      planSha256="a" * 64, inputs={}, markdown=markdown or {})
         if component is not None:
             scope["component"] = component
@@ -194,8 +196,10 @@ class RuntimeTests(unittest.TestCase):
                                   plan="plan/item@1", dependencies={}, scope=scope)
 
     def confirm(self, role, job):
+        scope = job["assignment"]["scope"]
         return self.call("confirm-assignment", role, id=job["id"], lease=job["lease"],
-                         assignment=job["assignment"]["sha256"], understanding=job["assignment"]["scope"]["outcome"])
+                         assignment=job["assignment"]["sha256"], understanding=scope["outcome"],
+                         outcome=scope["outcome"], preserve=list(scope["preserve"]))
 
     def test_authority_and_revocation(self):
         with self.assertRaises(ValueError):
@@ -388,6 +392,28 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(qualify.OntologyPrerequisitePending):
             self.call("publish", "scribe", id="draft")
 
+    def test_worker_confirms_approved_outcome_and_every_preservation_criterion(self):
+        preserve = {"duplicate-request": dict(expected="A repeated request leaves the balance unchanged.",
+                                              verification="TA replays the same request against the frozen candidate.")}
+        self.assign("task", "po", "Update the description", preserve=preserve)
+        send = dict(id="task", to="agent/po", message="Update the description")
+        self.journal["task"]["scope"].pop("preserve")
+        with self.assertRaisesRegex(ValueError, "missing approved assignment scope"):
+            self.call("send", "pm", **send)
+        self.assign("task", "po", "Update the description", preserve=preserve)
+        self.call("send", "pm", **send)
+        job = self.call("receive", "po")
+        confirmation = dict(id=job["id"], lease=job["lease"], assignment=job["assignment"]["sha256"],
+                            understanding="I will revise the description.", outcome=job["assignment"]["scope"]["outcome"],
+                            preserve=list(preserve))
+        with self.assertRaisesRegex(ValueError, "understood outcome"):
+            self.call("confirm-assignment", "po", **dict(confirmation, outcome="Alter balance calculations"))
+        for keys in ([], ["other"], ["duplicate-request", "duplicate-request"]):
+            with self.assertRaisesRegex(ValueError, "preservation criterion"):
+                self.call("confirm-assignment", "po", **dict(confirmation, preserve=keys))
+        receipt = self.call("confirm-assignment", "po", **confirmation)
+        self.assertEqual(self.call("confirm-assignment", "po", **confirmation), receipt)
+
     def test_dispatch_requires_exact_component_assignment_and_preserves_clarification(self):
         with self.assertRaisesRegex(ValueError, "no current journal assignment"):
             self.call("send", "pm", id="orders")
@@ -397,7 +423,7 @@ class RuntimeTests(unittest.TestCase):
         self.assign("orders", "aa/manager/orders", "Design orders", component="manager/customers")
         with self.assertRaisesRegex(ValueError, "component differs"):
             self.call("send", "pm", id="orders")
-        self.assign("orders", "aa/manager/orders", "Design orders", component="manager/orders")
+        self.assign("orders", "aa/manager/orders", "Design orders", component="manager/orders", owner="agent/sa")
         self.call("send", "pm", id="orders")
         self.assertIsNone(self.call("receive", "aa/engine/pricing"))
         job = self.call("receive", "aa/manager/orders")
@@ -406,6 +432,23 @@ class RuntimeTests(unittest.TestCase):
                   disposition="needs-clarification", result="Which contract revision?")
         self.assertEqual(self.call("status")["needs-clarification"], 1)
         self.assertEqual(self.call("status")["responded"], 0)
+        self.assertEqual(self.call("overview", "pm")["decisions"], [])
+        self.assertEqual(self.call("clarifications", "aa/manager/orders"), [])
+        issue, = self.call("clarifications", "sa")
+        self.assertEqual((issue["assignment"], issue["question"]),
+                         (job["assignment"]["sha256"], "Which contract revision?"))
+        answer = dict(id="orders", assignment=issue["assignment"], answer="Use the published contract.")
+        with self.assertRaisesRegex(ValueError, "assignment owner"):
+            self.call("resolve-clarification", "pm", **answer)
+        receipt = self.call("resolve-clarification", "sa", **answer)
+        self.assertEqual(self.call("resolve-clarification", "sa", **answer), receipt)
+        with self.assertRaisesRegex(ValueError, "decision changed"):
+            self.call("resolve-clarification", "sa", **dict(answer, answer="Use the draft."))
+        self.assign("orders", "aa/manager/orders", "Design orders", revision=8, component="manager/orders", owner="agent/sa")
+        with self.assertRaisesRegex(ValueError, "clarification first"):
+            self.call("retry", "pm", id="orders")
+        with self.assertRaisesRegex(ValueError, "clarification first"):
+            self.call("send", "pm", id="alternate", item="orders")
         self.assertFalse(self.host.assignments.valid_address("agent/aa"))
         self.assertFalse(self.host.assignments.valid_address("agent/aa/"))
         self.assertFalse(self.host.assignments.valid_address("agent/aa/manager/*"))
