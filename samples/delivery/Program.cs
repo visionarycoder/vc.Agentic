@@ -24,7 +24,8 @@ try
         Console.WriteLine($"Checked {stage} structure.");
         return 0;
     }
-    if (args is ["restore-portable", var target, var planPath, var suiteId, var sourceRevision, var planDigest])
+    if (args is ["restore-portable", var target, var planPath, var suiteId, var sourceRevision, var planDigest,
+            .. var locations] && locations.Length <= 1)
     {
         byte[] bytes = File.ReadAllBytes(planPath);
         if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != planDigest)
@@ -37,6 +38,7 @@ try
             || string.IsNullOrWhiteSpace(sourceRevision) || string.IsNullOrWhiteSpace(suiteId))
             throw new InvalidDataException("Replay plan suite or revision mismatch.");
 
+        PortableArtifacts.Verify(plan, locations.SingleOrDefault());
         // A restore is never a live writer. Exclusive creation prevents replacing existing state.
         using (File.Open(target, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
         using var projection = new SqliteConnection(new SqliteConnectionStringBuilder
@@ -84,6 +86,9 @@ try
         case ["activate", _, var activeSuite, var activeLaunch, var expected]:
             Console.WriteLine(scribe.AdvanceGeneration(activeSuite, activeLaunch,
                 long.Parse(expected, NumberStyles.None, CultureInfo.InvariantCulture)));
+            break;
+        case ["generation", _, var currentSuite, var currentLaunch]:
+            Console.WriteLine(scribe.ReadGeneration(currentSuite, currentLaunch));
             break;
         case ["advance", _, var requestPath, var controlPath, var evidence, .. var roots] when roots.Length <= 1:
             var request = File.ReadAllBytes(requestPath);

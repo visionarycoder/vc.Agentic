@@ -1405,16 +1405,22 @@
   <Folder Name="/runtime/">
     <File Path="runtime/README.md" />
     <File Path="runtime/assignments.py" />
+    <File Path="runtime/authority.py" />
+    <File Path="runtime/construction.py" />
+    <File Path="runtime/debt.py" />
     <File Path="runtime/delivery.py" />
     <File Path="runtime/exercise.py" />
+    <File Path="runtime/files.py" />
     <File Path="runtime/host.py" />
     <File Path="runtime/inspection.py" />
+    <File Path="runtime/provenance.py" />
     <File Path="runtime/providers.md" />
     <File Path="runtime/providers.py" />
     <File Path="runtime/qualification.md" />
     <File Path="runtime/qualify.py" />
     <File Path="runtime/service.md" />
     <File Path="runtime/service.py" />
+    <File Path="runtime/verify_candidate.py" />
   </Folder>
   <Folder Name="/samples/components/">
     <File Path="samples/components/README.md" />
@@ -1439,6 +1445,7 @@
     <File Path="samples/delivery/Delivery.csproj" />
     <File Path="samples/delivery/Entry.cs" />
     <File Path="samples/delivery/Evidence.cs" />
+    <File Path="samples/delivery/PortableArtifacts.cs" />
     <File Path="samples/delivery/Preservation.cs" />
     <File Path="samples/delivery/Program.cs" />
     <File Path="samples/delivery/README.md" />

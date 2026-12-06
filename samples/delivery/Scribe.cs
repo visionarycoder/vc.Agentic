@@ -33,6 +33,12 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return journal.AdvanceFence(PmFence, expectedGeneration);
     }
 
+    public long ReadGeneration(string suite, string launch)
+    {
+        RequireSuite(suite, launch);
+        return journal.ReadFence(PmFence);
+    }
+
     private long ReadGeneration(string reference)
     {
         long generation = journal.ReadFence(PmFence);

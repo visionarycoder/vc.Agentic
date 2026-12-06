@@ -151,7 +151,7 @@ class RuntimeTests(unittest.TestCase):
         self.suite.mkdir()
         roles = ["ceo", "pm", "po", "auditor", "supervisor", "scribe", "sa", "aa/manager/orders", "aa/engine/pricing"]
         operators = {"agent/" + key: sha256(key.encode()).hexdigest() for key in roles}
-        self.grant = dict(root=str(self.suite), suiteId="test", launch="launch@1",
+        self.grant = dict(root=str(self.suite), suiteId="test", launch="launch@1", authorityHome=str(root / "authority"),
                           operators=operators, agents={"agent/" + role: None for role in roles if role in ("po", "sa") or role.startswith("aa/")},
                           planning={"design": dict(kind="architecture", to="agent/sa", message="Review interfaces"),
                                     "orders": dict(kind="architecture", to="agent/aa/manager/orders", message="Design orders"),
@@ -171,11 +171,40 @@ class RuntimeTests(unittest.TestCase):
         reader = patch("assignments.resolve", side_effect=self.resolve_assignment)
         reader.start()
         self.addCleanup(reader.stop)
+        plans = patch("construction.authorize_assignment", return_value=None)
+        plans.start()
+        self.addCleanup(plans.stop)
 
     def call(self, action, role="ceo", **data):
         with patch.dict(os.environ, VC_RUNTIME_TOKEN=role):
             grant, actor = self.host.authenticate(self.home, self.suite)
             return self.host.execute(action, self.home, self.suite, grant, actor, data)
+
+    def test_restart_reconciles_a_committed_journal_generation(self):
+        (self.home / "delivery.db").touch()
+        journal_generation = 1
+        activations = []
+
+        def journal(home, suite, grant, command, payload, *, expected_generation=None):
+            nonlocal journal_generation
+            if command == "generation":
+                return {"result": journal_generation}
+            self.assertEqual(command, "activate")
+            self.assertEqual(expected_generation, journal_generation)
+            activations.append(expected_generation)
+            journal_generation += 1
+            raise OSError("Lost reply after durable writer activation")
+
+        with patch("delivery.execute", side_effect=journal):
+            with self.assertRaisesRegex(OSError, "Lost reply"):
+                self.call("restart")
+            self.assertEqual(self.call("status")["generation"], 1)
+            self.call("restart")
+            self.assertEqual(self.call("status")["generation"], 2)
+            self.call("pause")
+            self.call("resume")
+            self.assertEqual(self.call("status")["generation"], 2)
+            self.assertEqual(activations, [1])
 
     def resolve_assignment(self, home, suite, grant, item):
         if item not in self.journal:

@@ -111,7 +111,7 @@ def serve(home, suite, once=False, role=None):
                         result.setdefault("waitingForOntology", []).append(key)
                     except assignments.AssignmentPending:
                         result.setdefault("waitingForAssignment", []).append(key)
-            ready = {j["to"] for j in jobs if j["state"] == "queued" and grant["agents"].get(j["to"])
+            ready = {j["to"] for j in jobs if j["state"] == "queued" and j.get("providerReady", True) and grant["agents"].get(j["to"])
                      and status["agents"].get(j["to"]) != "running"}
             for _ in range(min(len(ready), grant.get("concurrency", 1) - len(workers))):
                 workers.append(subprocess.Popen([sys.executable, "-E", "-s", host.__file__, "run", "--suite", suite],

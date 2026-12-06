@@ -108,6 +108,7 @@ with tempfile.TemporaryDirectory() as folder:
     advance("design", 1, "Defined", **design)
     advance("design", 2, "Assigned", omit="design", reject="design", **design)
     advance("design", 2, "Assigned", **design)
+    check(json.loads(run("generation", db, "orders", "decision/launch@1")) == 1)
     run("activate", db, "orders", "decision/launch@1", "0", reject="Fence generation changed")
     service = dict(kind="service", dependencies={"contract": 7})
     advance("service", 0, "Requested", **service)
@@ -201,6 +202,17 @@ with tempfile.TemporaryDirectory() as folder:
     check(pending["RequestId"] == "bootstrap")
     (home / "publication.json").write_text(json.dumps(dict(requestId=pending["RequestId"],
         destinationRevision="protected-revision", sha256=pending["Sha256"])))
+    published_records = home / "published"
+    published_records.mkdir()
+    observed = published_records / pending["Sha256"]
+    observed.write_bytes(b"incorrect readback")
+    try:
+        bridge("confirm-at")
+        raise AssertionError("Accepted independent publication with different readback bytes")
+    except ValueError:
+        pass
+    check(json.loads(run("publication-revision", db, pending["RequestId"])) is None)
+    observed.write_bytes(pending["Content"].encode())
     bridge("confirm-at")
     check(json.loads(run("publication-revision", db, pending["RequestId"])) == "protected-revision")
     run("confirm-at", db, pending["RequestId"], "another-revision", pending["Sha256"], reject="conflicts")

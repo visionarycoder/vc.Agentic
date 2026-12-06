@@ -34,6 +34,7 @@ class Inspection(unittest.TestCase):
                         onboardingSha256=fixture.digest(f.guide))
         fixture.write(f.baseline, f.source)
         self.grant = dict(suiteId="example", launch="launch@1", root=str(suite), governance=str(f.root.resolve()),
+                          authorityHome=str(f.root.resolve() / "authority"),
                           harnessRevision="h1", validator=str(home / "validator"), delivery=str(home / "delivery"),
                           operators={"agent/" + k: host.digest(k) for k in ("ceo", "ta", "auditor", "observer")})
         for name in ("validator", "delivery"):

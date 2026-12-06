@@ -60,7 +60,7 @@ def run(f, governance, validator, adapter, provider):
     approved = (governance / "templates/project-delivery" / publication["path"]).read_bytes()
     roles = [dict(address="agent/" + role, credential=qualify.sha256(role.encode()).hexdigest())
              for role in ("ceo", "pm", "po", "ta", "scribe", "auditor", "supervisor",
-                          "aa/manager/orders", "aa/engine/pricing", "dev/manager/orders")]
+                          "aa/manager/orders", "aa/engine/pricing", "dev/manager/orders", "aa/fixture")]
     for role in roles[7:]:
         role["provider"] = "local" if role["address"] == "agent/aa/manager/orders" and provider else None
     po = next(role for role in roles if role["address"] == "agent/po")
@@ -70,6 +70,7 @@ def run(f, governance, validator, adapter, provider):
                                 url=f"http://127.0.0.1:{provider.server_port}/api/chat")} if provider else {})
     launch = dict(suiteId=scope["suite"], launch=scope["launch"], governance=str(governance), root=str(suite),
                   validator=str(validator), delivery=str(adapter), harnessRevision="fixture", roles=roles, providers=providers,
+                  authorityHome=str(f.root.resolve() / "authority"),
                   planning={
                       "design": dict(kind="architecture", to="agent/aa/manager/orders", message="Design the service"),
                       "discovery": dict(kind="discovery", to="agent/po", message="Approve the business terms"),

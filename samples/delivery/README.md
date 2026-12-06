@@ -35,6 +35,7 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | --- | --- |
 | `init DB SUITE LAUNCH` | Under the CEO grant, initialize one database per suite and register ontology and discovery intake for the PO. Repeat the identical command after interruption. |
 | `activate DB SUITE LAUNCH EXPECTED_GENERATION` | Under an authorized handoff, advance the private PM generation. Zero expects an uninitialized fence. |
+| `generation DB SUITE LAUNCH` | Read the durable generation under the matching suite and launch. |
 | `gate STAGE SCOPE DELIVERY` | Check ready, planned, integrated or closed structure using the adopted validator. |
 | `integrity MANIFEST` | Check LSI consistency, including legitimate working and blocked manifests. |
 | `advance DB REQUEST CONTROL EVIDENCE` | Check the requested action against independently supplied observation, work rules, live dependency revisions and applicable frozen records. Store the transition and notification atomically. |
@@ -47,7 +48,7 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | `confirm-at DB REQUEST_ID DESTINATION_REVISION SHA256` | Atomically store the independently verified publication revision and committed digest. |
 | `publication-revision DB REQUEST_ID` | Read the durable destination reference or null. |
 | `history DB ADDRESS` | Read validated revisions in order. |
-| `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256` | Reconstruct an isolated portable event projection; refuses an existing database. |
+| `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256 [ARTIFACT_DIRECTORY]` | Verify the referenced artifact bytes and reconstruct a new isolated event projection. |
 
 ### Protected runtime bridge
 
@@ -59,9 +60,9 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 | `activate` | After authorized handoff and reconciliation, stage `handoff.json` containing matching `suiteId`, `launch` and integer `expectedGeneration`. Remove it after reconciliation. |
 | `advance` | Stage `request.json`, independently sourced `control.json` and frozen `evidence/`. |
 | `publish-contract` | Stage the protected `contract-publication.json` and independently retrieved `contract-artifact.bin` after validating the build grant and the destination. |
-| `confirm-at` | After independent destination verification stage `publication.json` with `requestId`, `destinationRevision` and `sha256`. |
+| `confirm-at` | Stage `publication.json` with `requestId`, `destinationRevision` and `sha256` together with independently retrieved record bytes at `published/<sha256>`. |
 
-Use `next` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
+Use `next` and `generation` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
 
 ### Assignment scope
 
@@ -89,4 +90,4 @@ The evidence directory is a frozen read-only snapshot containing scope.json, del
 
 On denial keep the original outcome, alert the owner and reconcile. Use the same request ID for identical retries. Read historical receipts to recover an uncertain result. Drain pending publications in order with one consumer. Store the receipt ID and highest revision at the destination before confirmation. Never replay a business operation to regenerate a view.
 
-The fixture checks discovery of at least Q01–Q49 and, when adopting Governance 2.16.0, Q50–Q53. The [portable record checker](../../tools/README.md#portable-records) creates a deterministic reconstruction plan from approved Git blobs. The restore command checks the independently supplied plan digest, suite and candidate revision, commits event bytes in causal order and records the supplied publication revision. It writes a new isolated database, never an operational database or active leases. Compare the reconstructed stream heads and external artifacts, reconcile pending effects and obtain fresh authority before use. A failed reconstruction leaves an isolated partial database for investigation, not a usable runtime. The host must independently verify the protected commit, plan, grants and referenced artifacts before calling it. The sample exercises durable in-store generation fencing. The suite provides remote authentication, exclusive host admission, and fencing at external effects. The consuming suite must exercise those deployed controls independently. The host must resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.
+The fixture checks discovery of at least Q01–Q49 and, when adopting Governance 2.16.0, Q50–Q53. The [portable record checker](../../tools/README.md#portable-records) creates a deterministic reconstruction plan from approved Git blobs. The restore command checks the independently supplied plan digest, suite and candidate revision. Stage the independently retrieved artifact bytes under their lowercase SHA-256 filenames in the protected artifact directory. The adapter verifies the indexed files before creating the projection. Regenerate older plans containing proposals or checkpoints to obtain the complete index. The adapter commits event bytes in causal order and records the supplied publication revision. It writes a new isolated database, never an operational database or active leases. Compare the reconstructed stream heads and external artifacts, reconcile pending effects and obtain fresh authority before use. A failed reconstruction leaves an isolated partial database for investigation, not a usable runtime. The host must independently verify the protected commit, plan, grants and referenced artifacts before calling it. The sample exercises durable in-store generation fencing. The suite provides remote authentication, exclusive host admission, and fencing at external effects. The consuming suite must exercise those deployed controls independently. The host must resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.

@@ -3,10 +3,11 @@ import json
 from pathlib import Path
 import subprocess
 
+from files import revision, target
 from qualify import read, require
 
 
-def execute(home, suite, grant, command, payload):
+def execute(home, suite, grant, command, payload, *, expected_generation=None):
     adapter = Path(grant["delivery"])
     require(adapter.is_absolute() and adapter.is_file() and not adapter.resolve().is_relative_to(suite),
             "Configure the protected Delivery.dll outside the checkout")
@@ -14,13 +15,15 @@ def execute(home, suite, grant, command, payload):
     require(not journal.is_symlink(), "Use the local delivery journal")
     identity = [grant["suiteId"], grant["launch"]]
     args = []
-    if command == "init":
+    if command in ("init", "generation"):
         args = identity
     elif command == "activate":
-        handoff = read(home / "handoff.json")
-        generation = handoff["expectedGeneration"]
-        require([handoff["suiteId"], handoff["launch"]] == identity
-                and type(generation) is int and generation >= 0, "Invalid authorized handoff")
+        generation = expected_generation
+        if generation is None:
+            handoff = read(home / "handoff.json")
+            generation = handoff["expectedGeneration"]
+            require([handoff["suiteId"], handoff["launch"]] == identity, "Invalid authorized handoff")
+        require(type(generation) is int and generation >= 0, "Invalid authorized handoff")
         args = [*identity, str(generation)]
     elif command == "advance":
         args = [home / "request.json", home / "control.json", home / "evidence", suite]
@@ -36,6 +39,9 @@ def execute(home, suite, grant, command, payload):
         args = [*identity, payload["item"]]
     elif command == "confirm-at":
         observation = read(home / "publication.json")
+        sha256 = observation["sha256"]
+        require(revision(target(home, "published/" + sha256)) == sha256,
+                "missing or changed published record")
         args = [observation[key] for key in ("requestId", "destinationRevision", "sha256")]
     elif command in ("read", "history", "publication-revision", "assess"):
         key = {"publication-revision": "requestId", "assess": "items"}.get(command, "address")
