@@ -11,6 +11,8 @@ import secrets
 import sqlite3
 import time
 
+import assignments
+
 
 def require(test, reason):
     if not test:
@@ -27,10 +29,15 @@ def digest(data):
 
 PLANNERS = {
     "discovery": r"agent/po",
-    "architecture": r"agent/(sa|ea|aa/[a-z0-9][a-z0-9.-]*|security-architect|devops-architect)",
+    "architecture": rf"agent/(sa|ea|aa/{assignments.COMPONENT}|security-architect|devops-architect)",
     "verification-design": r"agent/ta",
     "planning": r"agent/pm",
 }
+DESIGN_PURPOSES = ("architecture", "verification-design")
+
+
+def planning_gate(item):
+    return "design" if item["kind"] in DESIGN_PURPOSES else "ready"
 
 
 def validate_planning(grant):
@@ -143,11 +150,12 @@ def _execute(command, home, suite, grant, actor, payload):
             if command not in ("prepare-write", "apply-write", "prepare-publish", "apply-publish"):
                 raise
             failure = error
-            job = state["jobs"].get(str(payload.get("assignment")), {})
             proposal = state["proposals"].get(str(payload.get("id")), {})
-            owner = proposal.get("owner") or job.get("construction", {}).get("owner")
+            request_id = proposal.get("job", payload.get("assignment"))
+            job = state["jobs"].get(str(request_id), {})
+            owner = proposal.get("owner") or state.get("constructionApprovals", {}).get(job.get("planSha256"), {}).get("actor")
             report = dict(actor=actor, owner=owner, action=command, id=payload.get("id"),
-                          assignment=payload.get("assignment"), path=proposal.get("path", payload.get("path")),
+                          assignment=request_id, path=proposal.get("path", payload.get("path")),
                           reason=str(error), requestSha256=digest(encode(payload)))
             state.setdefault("notices", {}).setdefault(digest(encode(report)), report)
             if job.get("state") == "running" and job.get("executor") == actor and job.get("lease") == payload.get("lease"):
@@ -155,7 +163,7 @@ def _execute(command, home, suite, grant, actor, payload):
         if command in ("start", "restart", "resume"):
             db.executemany("INSERT OR REPLACE INTO heartbeats VALUES(?,?)",
                            [(service, time.monotonic()) for service in ("agent/pm", "agent/auditor")])
-        if command in ("status", "overview", "audit", "read", "readiness", "notices", "verification-task"):
+        if command in ("status", "overview", "audit", "read", "readiness", "clarifications", "notices", "verification-task"):
             return result
         snapshot = encode(state)
         if not item or snapshot != item[0]:
@@ -175,7 +183,9 @@ def apply(command, home, suite, grant, actor, p, state):
         require(actor == "agent/" + name, "requires " + name)
 
     jobs = state["jobs"]
+    clarifications = state.get("clarifications", {})
     agents = grant.get("agents", {})
+    operators = grant["operators"]
     now = time.time()
     active = [j for j in jobs.values() if j["state"] == "running"]
     if command not in ("pause", "stop", "hold"):
@@ -200,20 +210,23 @@ def apply(command, home, suite, grant, actor, p, state):
                     and item.setdefault("answer", p["answer"]) == p["answer"], "invalid or conflicting decision")
         return item
     if command == "notices":
-        return [note for note in state.get("notices", {}).values()
-                if actor in ("agent/ceo", "agent/pm", "agent/auditor", note["owner"], note["actor"])]
+        require(not p, "notices takes no input")
+        return [notice for notice in state.get("notices", {}).values()
+                if actor in ("agent/pm", "agent/auditor", notice["owner"])]
     if command in ("status", "init", "overview"):
         status = {k: state[k] for k in ("state", "generation", "intake", "reserved")}
         status.update({key: sum(j["state"] == key for j in jobs.values())
-                       for key in ("queued", "running", "completed", "blocked")})
+                       for key in ("queued", "running", "responded", "needs-clarification", "submitted", "blocked")})
+        status["responded"] += sum(j["state"] == "completed" for j in jobs.values())
         status["agents"] = {a: "running" if any(j["to"] == a for j in active) else "sleeping" for a in agents}
         if command == "overview":
             require(actor in ("agent/ceo", "agent/pm"), "CEO or PM required")
+            waiting = [job["id"] for job in jobs.values() if job["state"] == "needs-clarification"
+                       and "defined" not in clarifications.get(job.get("assignment", {}).get("sha256"), {})]
             status.update(hold=state.get("hold"), decisions=list(state.get("decisions", {}).values()),
-                          notices=list(state.get("notices", {}).values()),
-                          jobs=[{**{k: j[k] for k in ("id", "to", "state", "attempts", "reason", "generation") if k in j},
-                                 "providerReady": not (j.get("construction") or j.get("verification"))
-                                 and all(jobs[k]["state"] == "completed" for k in j.get("after", []))}
+                          pendingClarifications=waiting,
+                          jobs=[{k: j[k] for k in ("id", "item", "to", "state", "attempts", "reason", "generation")
+                                 if k in j} | {"providerReady": not (j.get("construction") or j.get("verification"))}
                                 for j in jobs.values()])
         return status
     if command == "rebind":
@@ -230,7 +243,7 @@ def apply(command, home, suite, grant, actor, p, state):
         replaced = {a for a in agents if a not in successor["agents"] or
                     agents[a] != successor["agents"][a] or
                     grant["operators"][a] != successor["operators"].get(a)}
-        require(not any(job["to"] in replaced and job["state"] != "completed" for job in jobs.values()),
+        require(not any(job["to"] in replaced and job["state"] not in ("completed", "submitted", "responded") for job in jobs.values()),
                 "resolve outstanding obligations before changing an address")
         retired = set(state.get("retired", [])) | (grant["operators"].keys() - successor["operators"].keys()) | (
             agents.keys() - successor["agents"].keys())
@@ -240,6 +253,18 @@ def apply(command, home, suite, grant, actor, p, state):
         state["retired"] = sorted(retired)
         state["grant"] = digest(encode(successor))
         return {"approved": p["sha256"]}
+    if command == "clarifications":
+        require(not p, "clarifications takes no input")
+        return [item for item in clarifications.values() if actor in ("agent/pm", item["owner"])]
+    if command == "resolve-clarification":
+        require(set(p) == {"id", "assignment", "answer"} and assignments.matches(assignments.DIGEST, p["assignment"])
+                and assignments.nonempty(p["answer"]), "provide the original assignment and owner decision")
+        item = clarifications.get(p["assignment"])
+        require(item and item["id"] == p["id"] and actor == item["owner"], "requires the assignment owner")
+        require(item.setdefault("answer", p["answer"]) == p["answer"], "clarification decision changed")
+        if "receipt" not in item:
+            item["receipt"] = "clarification/" + digest(encode(item)) + "@1"
+        return {"receipt": item["receipt"]}
     if command == "read":
         job = jobs[p["id"]]
         require(actor in (job["to"], "agent/pm"), "private mailbox")
@@ -258,12 +283,16 @@ def apply(command, home, suite, grant, actor, p, state):
             alerts = [a for a, limit in limits.items() if a not in p or not 0 <= time.monotonic() - p[a] < limit]
             if alerts:
                 state.update(state="paused", hold={"missing": alerts})
+                for job in active:
+                    job.update(state="blocked", reason="oversight interrupted, reconcile and reassign")
         return {"expired": [j["id"] for j in expired], "alerts": alerts}
     if command == "hold":
         role("auditor")
         if state["state"] != "stopped":
             state["state"] = "paused"
         state["hold"] = p["reason"]
+        for job in active:
+            job.update(state="blocked", reason="audit hold interrupted execution, reconcile and reassign")
         return {"state": state["state"]}
     if command == "release":
         role("auditor")
@@ -271,15 +300,45 @@ def apply(command, home, suite, grant, actor, p, state):
         return {"state": state["state"]}
     plans = grant.get("planning", {})
     gate = "planned"
+
+    def construction_plan(assignment, decision, *, baseline=False):
+        from construction import authorize_assignment
+        return authorize_assignment(home, suite, grant, state, assignment, decision, baseline=baseline)
+
+    def live_claim(job, lease, *, worker=None):
+        require(job.get("lease") == lease and isinstance(lease, str) and job["state"] == "running"
+                and job["generation"] == state["generation"] and job["until"] > time.time()
+                and (worker is None or job["executor"] == worker), "inactive lease")
+
+    def pending_clarifications(item_id):
+        return [item for item in clarifications.values() if item["item"] == item_id and "defined" not in item]
+
+    def confirmed_work(job, lease, *stages):
+        live_claim(job, lease, worker=job["to"])
+        confirmation = job.get("confirmation", {})
+        require(job.get("mode") == "manual" and confirmation, "worker confirmation required")
+        assignment = assignments.current(home, suite, grant, job, *stages)
+        scope = assignment["scope"]
+        assignments.validate_scope(scope, assignment["plan"], job["to"], operators)
+        require(confirmation.get("outcome") == scope["outcome"]
+                and confirmation.get("preserve") == sorted(scope["preserve"]), "worker intent confirmation required")
+        require(not pending_clarifications(assignment["item"]), "resolve the owner's clarification first")
+        construction_plan(assignment, job["evidence"], baseline=assignment["state"] == "Assigned")
+        return assignment
+
+    def block_execution(job, reason):
+        job.update(state="blocked", reason=reason)
+
     if command == "delivery":
         role("scribe")
         from delivery import execute as deliver
         action = p["command"]
         def journal():
             return deliver(home, suite, grant, action, {k: v for k, v in p.items() if k != "command"})
-        if action in ("read", "history", "next", "publication-revision", "contract-publication", "generation"):
+        if action in ("read", "history", "next", "publication-revision", "generation"):
             return journal()
-        if action in ("confirm-at", "assess"):
+        reconciled = None
+        if action in ("confirm-at", "assess", "publish-contract"):
             gate = "ready"
         if action == "advance":
             from qualify import read
@@ -289,13 +348,49 @@ def apply(command, home, suite, grant, actor, p, state):
                     and control["Suite"] == grant["suiteId"] and control["Launch"] == grant["launch"],
                     "mismatched delivery request")
             if request["Target"] == "Blocked":
-                return journal()
+                from construction import reconcile
+                for job in jobs.values():
+                    if job.get("item") == request["Item"]:
+                        reconcile(suite, state, job["id"])
+                response = journal()
+                for job in active:
+                    if job.get("item", job["id"]) == request["Item"]:
+                        block_execution(job, "work item suspended, reconcile and reassign")
+                return response
+            pending = pending_clarifications(request["Item"])
+            if pending:
+                require(request["Target"] == "Defined" and len(pending) == 1
+                        and request["Expected"] > pending[0]["revision"]
+                        and request["Actor"] == control["Manager"] == "agent/pm"
+                        and pending[0].get("receipt")
+                        and control["Receipts"].get("resolution") == pending[0]["receipt"],
+                        "record the assignment owner's clarification before proceeding")
+                reconciled = pending[0]
             if request["Kind"] == "planning":
-                require(request["Item"] in plans and plans[request["Item"]]["to"] == control["Worker"],
+                require(request["Item"] in plans and plans[request["Item"]]["to"] == control["Worker"]
+                        and plans[request["Item"]]["kind"] == control.get("PlanningPurpose"),
                         "unregistered planning transition")
-                gate = "ready"
+                gate = ("ready" if request["Target"] in ("Requested", "Defined")
+                        else planning_gate(plans[request["Item"]]))
             elif request["Target"] in ("Requested", "Defined"):
                 gate = "ready"
+            if request["Target"] == "Assigned":
+                require(control["Manager"] == "agent/pm" and control["Worker"] in agents
+                        and assignments.valid_address(control["Worker"]), "invalid registered assignment")
+                assignments.validate_scope(control.get("Assignment"), control["Receipts"].get("plan"),
+                                           control["Worker"], operators)
+            if request["Target"] == "In Progress":
+                matching = [job for job in active if job.get("item") == request["Item"]]
+                require(len(matching) == 1, "work requires a live confirmed assignment")
+                job = matching[0]
+                assignment = confirmed_work(job, job["lease"], "Assigned", "In Progress")
+                require(request["Expected"] == assignment["revision"] and
+                        request["Actor"] == control["Worker"] == assignment["worker"] and
+                        control["Execution"] == assignment["execution"] and
+                        control["Generation"] == assignment["generation"] and
+                        control["Receipts"].get("plan") == assignment["plan"] and
+                        control["Receipts"].get("confirmation") == job["confirmation"]["receipt"],
+                        "start differs from confirmed assignment")
             for name in ("scope.json", "delivery.json"):
                 if name == "delivery.json" and request["Kind"] == "integration" and request["Target"] in ("Accepted", "Completed"):
                     from files import target
@@ -323,7 +418,15 @@ def apply(command, home, suite, grant, actor, p, state):
             state["state"] = target
             return {"state": target}
     require("hold" not in state, "audit hold")
-    from qualify import verify
+    from qualify import OntologyPrerequisitePending, verify
+
+    def observed_gate(required):
+        current = {key: state["proposals"][key] for key in state.get("publications", {}).values()}
+        return verify(home, suite, grant, required, current)
+
+    def assignment_gate(item_id):
+        return planning_gate(plans[item_id]) if item_id in plans else "planned"
+
     if command == "readiness":
         require(actor in ("agent/ceo", "agent/pm", "agent/auditor") and not p,
                 "Readiness inspection requires CEO, PM or auditor and no input")
@@ -331,22 +434,31 @@ def apply(command, home, suite, grant, actor, p, state):
         gate = "ready"
     if command == "send":
         role("pm")
-        require(p.keys() <= {"id", "to", "message", "priority", "after", "verification"} and
-                ("id" in p and (p["id"] in plans or {"to", "message"} <= p.keys())), "invalid dispatch fields")
-        if p["id"] in plans:
-            item = plans[p["id"]]
+        require(p.keys() <= {"id", "item", "to", "message", "priority", "verification"}
+                and isinstance(p.get("id"), str) and p["id"].strip(), "invalid dispatch fields")
+        item_id = p.get("item", p["id"])
+        require(isinstance(item_id, str) and item_id.strip(), "invalid work item")
+        p = {**p, "item": item_id}
+        if item_id in plans:
+            item = plans[item_id]
             p = {"to": item["to"], "message": item["message"], **p}
-            require(all(p[k] == item[k] for k in ("to", "message")) and not p.keys() & {"after", "verification"},
-                    "planning assignment mismatch")
-            gate = "ready"
-    if command in ("retry", "ack", "fail"):
-        gate = jobs[p["id"]].get("gate", "planned")
+            require(all(p[k] == item[k] for k in ("to", "message")) and "verification" not in p, "planning assignment mismatch")
+            gate = planning_gate(item)
+        require({"to", "message"} <= p.keys(), "recipient and message required")
+    if command in ("retry", "ack", "fail", "confirm-assignment"):
+        job = jobs[p["id"]]
+        gate = assignment_gate(job.get("item", job["id"]))
+        require(job.get("gate", "planned") == gate, "superseded assignment")
     if command in ("propose", "prepare-publish", "apply-publish"):
         path = p["path"] if command == "propose" else state["proposals"][p["id"]]["path"]
-        if path in grant.get("planningDocuments", []) or (
-                grant["documents"][path] == "agent/po" and path.startswith("docs/business/")):
+        owner = grant["documents"][path]
+        if owner == "agent/po" and path.startswith("docs/business/"):
             gate = "ready"
-    evidence = verify(home, suite, grant, gate)
+        elif path in grant.get("planningDocuments", []):
+            design = path.startswith("docs/design/") or any(
+                re.fullmatch(PLANNERS[kind], owner) for kind in DESIGN_PURPOSES)
+            gate = "design" if design else "ready"
+    evidence = observed_gate(gate)
     require(evidence, "missing qualification")
     now = time.time()
     require(now < grant.get("expires", float("inf")), "grant expired")
@@ -354,41 +466,31 @@ def apply(command, home, suite, grant, actor, p, state):
         return dict(scope="development", gate=gate, decisionSha256=evidence,
                     state=state["state"], generation=state["generation"])
     if command in transitions:
-        if (home / "delivery.db").exists():
-            from delivery import execute as deliver
-            current = deliver(home, suite, grant, "generation", {})["result"]
-            generation = state["generation"]
-            if current == generation:
-                current = deliver(home, suite, grant, "activate", {}, expected_generation=generation)["result"]
-            require(current == generation + 1, "reconcile the delivery generation before activation")
-        state["generation"] += 1
-        for job in active:
-            job.update(state="blocked", reason="previous activation, reconcile effects")
+        if command != "resume":
+            state["generation"] += 1
+            for job in active:
+                job.update(state="blocked", reason="previous activation, reconcile effects")
         state.pop("beats", None)
         state["state"] = "running"
         return {"state": "running", "generation": state["generation"]}
     require(state["state"] == "running", "host is not running")
     if command == "delivery":
-        if action == "advance" and request["Kind"] != "planning":
-            from provenance import candidate, integrity
-            if request["Target"] not in ("Requested", "Defined"):
-                job = jobs.get(request["Item"])
-                require(job and job.get("generation") == state["generation"] and job["evidence"] == evidence
-                        and job.get("execution") == control["Execution"]
-                        and control["Generation"] == f"pm@{state['generation']}"
-                        and control["Worker"] == job["to"] and control["Manager"] == "agent/pm",
-                        "delivery transition differs from the active assignment")
-                if request["Kind"] == "service":
-                    result = deliver(home, suite, grant, "contract-publication",
-                                     {"dependencies": request["Dependencies"]})["result"]
-                    require(control["Receipts"].get("publication") == result["Reference"],
-                            "delivery contract publication changed")
-            if request["Target"] == "Ready for Review":
-                item = candidate(suite, state, control["Receipts"]["candidate"], evidence)
-                require(item["item"] == request["Item"], "candidate belongs to another item")
-            elif request["Target"] in ("Accepted", "Completed"):
-                integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
-        return journal()
+        if action == "advance" and request["Target"] == "Assigned":
+            assignment = dict(item=request["Item"], worker=control["Worker"], kind=request["Kind"],
+                              plan=control["Receipts"]["plan"], scope=control["Assignment"])
+            construction_plan(assignment, evidence, baseline=True)
+        if (action == "advance" and request["Target"] in ("Accepted", "Completed")
+                and any(j.get("item") == request["Item"] and j.get("construction")
+                        and j.get("assignment", {}).get("execution") == request["Execution"] for j in jobs.values())):
+            import provenance
+            provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
+        response = journal()
+        if reconciled is not None:
+            entry = response["result"]
+            require(json.loads(entry["Content"])["Control"]["Receipts"].get("resolution") == reconciled["receipt"],
+                    "journal did not record the owner's clarification")
+            reconciled["defined"] = entry["Revision"]
+        return response
     if command == "discover":
         role("po")
         return {"intake": state["intake"], "suiteId": grant["suiteId"]}
@@ -413,6 +515,8 @@ def apply(command, home, suite, grant, actor, p, state):
         import provenance
         if command == "freeze-candidate":
             role("pm")
+            job = jobs[p["id"]]
+            confirmed_work(job, job.get("lease"), "In Progress")
             return provenance.freeze(suite, grant, state, p, evidence)
         if command == "verification-task":
             return provenance.task(suite, grant, actor, state, p, evidence, now)
@@ -425,20 +529,59 @@ def apply(command, home, suite, grant, actor, p, state):
         if command == "approve-verification-plan":
             return provenance.design(suite, grant, state, p, evidence)
         return provenance.approve(home, suite, grant, state, p, evidence)
-    if command in ("approve-plan", "prepare-write", "apply-write"):
-        from construction import approve, write
-        if command == "approve-plan":
-            return approve(home, suite, grant, actor, state, p, evidence)
-        return write(home, suite, grant, actor, state, p, evidence, now, command == "prepare-write")
+    if command in ("review-increment", "start-increment", "approve-construction", "prepare-write", "apply-write"):
+        import construction
+        if command == "review-increment":
+            return construction.review_increment(suite, grant, state, actor, p, evidence)
+        if command == "start-increment":
+            role("pm")
+            return construction.start_increment(suite, state, p, evidence)
+        if command == "approve-construction":
+            return construction.approve(home, suite, grant, actor, state, p, evidence)
+        job = jobs[p["assignment"]]
+        require(job["evidence"] == evidence and actor == job["to"], "assignment evidence changed")
+        assignment = confirmed_work(job, p["lease"], "In Progress")
+        plan = construction_plan(assignment, evidence)
+        return construction.write(suite, grant, actor, state, job, plan, p, command == "prepare-write")
+    if command == "confirm-assignment":
+        job = jobs[p["id"]]
+        live_claim(job, p["lease"], worker=actor)
+        require(job["mode"] == "manual" and actor == job["to"] and job["evidence"] == evidence,
+                "the assigned worker must confirm")
+        assignment = assignments.current(home, suite, grant, job, "Assigned")
+        scope = assignment["scope"]
+        assignments.validate_scope(scope, assignment["plan"], actor, operators)
+        require(not pending_clarifications(assignment["item"]), "resolve the owner's clarification first")
+        construction_plan(assignment, evidence, baseline=True)
+        require(p.get("assignment") == assignment["sha256"] and assignments.nonempty(p.get("understanding"))
+                and p.get("outcome") == scope["outcome"], "confirm the exact assignment and understood outcome")
+        preserve = p.get("preserve")
+        require(isinstance(preserve, list) and all(isinstance(key, str) for key in preserve)
+                and sorted(preserve) == sorted(scope["preserve"]), "confirm every approved preservation criterion")
+        confirmation = dict(assignment=p["assignment"], understanding=p["understanding"],
+                            outcome=scope["outcome"], preserve=sorted(scope["preserve"]))
+        receipt = "confirmation/" + digest(encode(dict(confirmation, lease=job["lease"]))) + "@1"
+        confirmation["receipt"] = receipt
+        require(job.setdefault("confirmation", confirmation) == confirmation, "confirmation changed")
+        return {"id": job["id"], "receipt": receipt}
+
+    def document_work(job, path, expected):
+        assignment = confirmed_work(job, job["lease"], "In Progress")
+        operation = "create" if expected is None else "update"
+        require(operation in assignment["scope"]["markdown"].get(path, []), "document outside assignment scope")
+        require(observed_gate(job["gate"]) == job["evidence"], "assignment evidence changed")
+
     if command == "propose":
-        from files import target
         require(grant["documents"][p["path"]] == actor and actor != "agent/scribe" and p["content"] and "expected" in p,
                 "owner and expected revision required")
-        require(target(suite, p["path"]).suffix == ".md", "Scribe only publishes Markdown")
+        job = jobs.get(p.get("job"))
+        require(job and job["to"] == actor and job.get("lease") and job["lease"] == p.get("lease"), "active document assignment required")
+        document_work(job, p["path"], p["expected"])
         proposal = {"owner": actor, "path": p["path"], "content": p["content"],
-                    "expected": p["expected"], "evidence": evidence}
+                    "expected": p["expected"], "evidence": evidence, "job": job["id"],
+                    "leaseSha256": digest(job["lease"])}
         saved = state["proposals"].setdefault(p["id"], proposal)
-        require(all(saved[k] == v for k, v in proposal.items()), "proposal ID reused")
+        require(all(saved[k] == value for k, value in proposal.items()), "proposal ID reused")
         return {"id": p["id"]}
     if command in ("prepare-publish", "apply-publish"):
         from files import record_effect, replace, revision, target
@@ -448,61 +591,83 @@ def apply(command, home, suite, grant, actor, p, state):
         destination = target(suite, proposal["path"])
         data = proposal["content"].encode()
         expected = digest(data)
-        actual = revision(destination)
         if "published" in proposal:
-            require(actual == proposal["published"], "published destination changed")
-        elif not proposal.get("prepared"):
-            require(command == "prepare-publish" and actual == proposal["expected"], "destination revision changed")
-            proposal["prepared"] = True
-        elif command == "apply-publish":
-            if actual != expected:
-                require(actual == proposal["expected"], "destination revision changed")
-                replace(destination, data)
-            require(revision(destination) == expected, "publication verification failed")
-            proposal["published"] = expected
-            record_effect(state, proposal)
+            require(revision(destination) == proposal["published"], "published destination changed")
+        else:
+            job = jobs.get(proposal.get("job"))
+            require(job and job["to"] == proposal["owner"]
+                    and digest(job.get("lease", "")) == proposal.get("leaseSha256"), "stale document assignment")
+            document_work(job, proposal["path"], proposal["expected"])
+            actual = revision(destination)
+            if not proposal.get("prepared"):
+                require(command == "prepare-publish" and actual in (proposal["expected"], expected),
+                        "destination revision changed")
+                proposal["prepared"] = True
+            elif command == "apply-publish":
+                if actual != expected:
+                    require(actual == proposal["expected"], "destination revision changed")
+                    replace(destination, data)
+                require(revision(destination) == expected, "publication verification failed")
+                proposal["published"] = expected
+                record_effect(state, proposal)
+                state.setdefault("publications", {})[proposal["path"]] = p["id"]
         return {"sha256": expected}
     if command == "send":
-        require(p["to"] in agents and isinstance(p["message"], str) and p["message"]
-                and isinstance(p["id"], str) and p["id"] and type(p.get("priority", 0)) is int,
-                "invalid assignment")
-        key = p["id"]
-        request = digest(encode(p))
-        if key in jobs:
-            job = jobs[key]
-            require(job["request"] == request and job["evidence"] == evidence, "message ID reused or superseded")
-            return {"id": key, "state": job["state"]}
-        after = p.get("after", [])
-        require(isinstance(after, list) and len(set(after)) == len(after) and all(k in jobs for k in after),
-                "assignments can wait only on distinct registered dependencies")
-        job = dict(id=key, to=p["to"], message=p["message"], priority=p.get("priority", 0),
-                   created=time.time_ns(), attempts=0, state="queued", request=request,
-                   gate=gate, evidence=evidence, after=after)
-        if key in grant.get("construction", {}):
-            from construction import authorize_assignment
+        require(assignments.valid_address(p["to"]) and p["to"] in agents
+                and isinstance(p["message"], str) and p["message"].strip()
+                and type(p.get("priority", 0)) is int, "invalid assignment")
+        request_hash = digest(encode(p))
+        if p["id"] in jobs:
+            prior = jobs[p["id"]]
+            require(prior["request"] == request_hash and prior["evidence"] == evidence and prior["gate"] == gate,
+                    "message ID reused or superseded")
+            return {"id": prior["id"], "state": prior["state"]}
+        if pending_clarifications(p["item"]):
+            raise assignments.AssignmentPending("resolve the owner's clarification first")
+        assignment = assignments.resolve(home, suite, grant, p["item"])
+        binding = assignments.bind(assignment, worker=p["to"], message=p["message"],
+                                   purpose=plans.get(p["item"], {}).get("kind"), operators=operators)
+        require(not any(job.get("assignment") == binding for job in jobs.values()),
+                "assignment already has a mailbox request")
+        plan = construction_plan(assignment, evidence, baseline=True)
+        job = dict(id=p["id"], item=p["item"], to=p["to"], message=p["message"],
+                             priority=p.get("priority", 0), created=time.time_ns(), attempts=0, state="queued",
+                             request=request_hash, gate=gate, evidence=evidence, assignment=binding)
+        if plan:
             from provenance import snapshot
-            require(gate == "planned" and "verification" not in p, "construction requires the planned gate")
-            job["construction"] = authorize_assignment(home, suite, grant, state, key, p["to"], evidence)
-            job["baseline"] = snapshot(suite)
-            job["baselineSequence"] = state.get("fileEffectSequence", 0)
+            job.update(construction=plan, planSha256=assignment["scope"]["planSha256"], baseline=snapshot(suite),
+                       baselineSequence=state.get("fileEffectSequence", 0))
         if "verification" in p:
             from provenance import verification_assignment
-            job["verification"] = verification_assignment(suite, grant, state, key, p["to"], p["verification"], evidence)
-        jobs[key] = job
-        return {"id": p["id"], "state": job["state"]}
+            require(assignment["kind"] == "integration", "verification executes under independent integration authority")
+            job["verification"] = verification_assignment(suite, grant, state, p["id"], p["to"], p["verification"], evidence)
+        jobs[p["id"]] = job
+        return {"id": p["id"], "state": "queued"}
     if command == "retry":
         role("pm")
         job = jobs[p["id"]]
-        require(job["state"] == "blocked" and p["reconciliation"] and job["evidence"] == evidence,
+        require(job["state"] in ("blocked", "needs-clarification") and job.get("assignment"),
                 "reconciliation required")
         require(job["attempts"] <= min(grant.get("retries", 3), 3), "recovery exhausted")
+        require(not pending_clarifications(job["item"]), "resolve the owner's clarification first")
+        assignment = assignments.resolve(home, suite, grant, job["item"])
+        binding = assignments.bind(assignment, worker=job["to"], message=job["message"],
+                                   purpose=plans.get(job["item"], {}).get("kind"), operators=operators)
+        require(binding["execution"] != job["assignment"]["execution"] and
+                binding["revision"] > job["assignment"]["revision"], "reconcile and reassign in the journal")
+        require(not any(other is not job and other.get("assignment") == binding for other in jobs.values()),
+                "assignment already has a mailbox request")
+        from construction import reconcile
+        reconcile(suite, state, job["id"])
         require(job["id"] not in state.get("verificationRuns", {}), "observed result requires a new assignment")
-        if job.get("construction"):
-            from construction import authorize_assignment, reconcile
-            authorize_assignment(home, suite, grant, state, job["id"], job["to"], evidence)
-            reconcile(suite, state, job["id"])
-        job.pop("reason", None)
-        job.update(state="queued", reconciliation=p["reconciliation"])
+        plan = construction_plan(assignment, evidence, baseline=True)
+        if plan:
+            from provenance import snapshot
+            job.update(construction=plan, planSha256=assignment["scope"]["planSha256"], baseline=snapshot(suite),
+                       baselineSequence=state.get("fileEffectSequence", 0))
+        for key in ("reason", "lease", "confirmation", "result"):
+            job.pop(key, None)
+        job.update(state="queued", assignment=binding, evidence=evidence)
         return {"state": "queued"}
     if command in ("receive", "run"):
         if command == "run":
@@ -516,20 +681,37 @@ def apply(command, home, suite, grant, actor, p, state):
             address = job["to"]
             if job["state"] != "queued" or (command == "receive" and address != actor):
                 continue
-            if job["evidence"] != evidence:
+            required = assignment_gate(job.get("item", job["id"]))
+            if job["evidence"] != evidence or job.get("gate", "planned") != required:
                 job.update(state="blocked", reason="superseded assignment, issue a new ID")
                 continue
-            if address in busy or any(jobs[k]["state"] != "completed" for k in job.get("after", [])):
-                continue
-            if command == "run" and (job.get("construction") or job.get("verification")):
+            if address in busy:
                 continue
             provider = agents[address]
-            if command == "run" and not provider:
+            if command == "run" and (not provider or job.get("construction") or job.get("verification")):
                 continue
-            if job.get("gate", "planned") == "planned":
-                require(verify(home, suite, grant, "planned") == evidence, "assignment decision changed")
+            if required != "ready":
+                try:
+                    require(observed_gate(required) == evidence, "assignment decision changed")
+                except OntologyPrerequisitePending:
+                    job.update(state="blocked", reason="ontology prerequisite changed, issue a new ID")
+                    continue
                 now = time.time()
                 require(now < grant.get("expires", float("inf")), "grant expired")
+            try:
+                assignment = assignments.current(home, suite, grant, job, "Assigned")
+            except assignments.AssignmentPending:
+                block_execution(job, "journal assignment unavailable, reconcile and reassign")
+                continue
+            if pending_clarifications(assignment["item"]):
+                block_execution(job, "owner clarification pending")
+                continue
+            try:
+                assignments.validate_scope(assignment["scope"], assignment["plan"], address, operators)
+                construction_plan(assignment, job["evidence"], baseline=True)
+            except (ValueError, OSError, KeyError, TypeError) as error:
+                block_execution(job, str(error) + ", reconcile and reassign")
+                continue
             config = grant.get("providers", {}).get(provider, {}) if command == "run" else {}
             if command == "run":
                 require(config and config.get("enabled") is True, "provider unavailable")
@@ -541,25 +723,39 @@ def apply(command, home, suite, grant, actor, p, state):
                         require(0 < config[key] and amount <= grant["budget"][key], "budget exhausted")
                         state["reserved"][key] = amount
             job.update(state="running", attempts=job["attempts"] + 1, lease=secrets.token_hex(32),
-                       execution=secrets.token_hex(16),
                        until=now + config.get("timeout", grant.get("leaseSeconds", 600)) + (10 if config else 0),
-                       executor=actor, generation=state["generation"])
-            return {k: job[k] for k in ("id", "to", "message", "lease", "until", "execution", "verification") if k in job}
+                       executor=actor, generation=state["generation"],
+                       mode="provider" if command == "run" else "manual")
+            return {**{k: job[k] for k in ("id", "to", "message", "lease", "until")}, "assignment": assignment,
+                    **({"verification": job["verification"]} if "verification" in job else {})}
         return None
     require(command in ("ack", "fail"), "unknown command")
     job = jobs[p["id"]]
-    require(job.get("executor") == actor and job["lease"] == p["lease"] and
-            job["generation"] == state["generation"] and job["state"] == "running"
-            and job["until"] > now and job["evidence"] == evidence, "inactive lease")
-    if command == "ack":
+    live_claim(job, p["lease"], worker=actor)
+    require(job["evidence"] == evidence, "assignment evidence changed")
+    assignment = assignments.current(home, suite, grant, job, "Assigned", "In Progress", "Ready for Review")
+    disposition = "blocked" if command == "fail" else p.get("disposition", "responded")
+    require(disposition in ("responded", "needs-clarification", "submitted", "blocked")
+            and (job["mode"] == "manual" or disposition in ("responded", "blocked")), "invalid worker disposition")
+    if disposition == "submitted":
+        confirmed_work(job, p["lease"], "In Progress", "Ready for Review")
         require(not any(v["assignment"] == job["id"] and v["state"] == "prepared"
                         for v in state.get("sourceEffects", {}).values()), "reconcile pending file effects first")
         if "verification" in job:
             run = state.get("verificationRuns", {}).get(job["id"])
-            require(run and run["execution"] == job["execution"], "controlled test execution is missing")
-    if command == "fail":
-        job["reason"] = "failed assignment, reconcile effects"
-    job.update(state="completed" if command == "ack" else "blocked", result=p["result"])
+            require(run and run["execution"] == job["assignment"]["execution"], "controlled test execution is missing")
+    if disposition == "needs-clarification":
+        scope = assignment["scope"]
+        assignments.validate_scope(scope, assignment["plan"], actor, operators)
+        require(assignments.nonempty(p.get("result")), "clarification question required")
+        item = dict(id=job["id"], item=assignment["item"], assignment=assignment["sha256"],
+                    revision=assignment["revision"], owner=scope["owner"], question=p["result"])
+        require(not pending_clarifications(item["item"]), "a clarification is already pending")
+        state.setdefault("clarifications", {})[item["assignment"]] = item
+        job["reason"] = "worker requested clarification"
+    elif disposition == "blocked":
+        job["reason"] = "worker requested reconciliation"
+    job.update(state=disposition, result=p["result"])
     return {"id": job["id"], "state": job["state"]}
 
 

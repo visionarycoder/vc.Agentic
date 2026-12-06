@@ -90,16 +90,24 @@ try
         case ["generation", _, var currentSuite, var currentLaunch]:
             Console.WriteLine(scribe.ReadGeneration(currentSuite, currentLaunch));
             break;
-        case ["advance", _, var requestPath, var controlPath, var evidence]:
+        case ["advance", _, var requestPath, var controlPath, var evidence, .. var roots] when roots.Length <= 1:
             var request = File.ReadAllBytes(requestPath);
             var control = JsonSerializer.Deserialize<Control>(File.ReadAllBytes(controlPath), options) ?? throw new InvalidDataException();
             if (Convert.ToHexStringLower(SHA256.HashData(request)) != control.RequestHash)
                 throw new InvalidDataException("Request differs from observed action.");
             var change = JsonSerializer.Deserialize<Transition>(request, options) ?? throw new InvalidDataException();
-            Console.WriteLine(JsonSerializer.Serialize(scribe.Apply(change, control, evidence)));
+            Console.WriteLine(JsonSerializer.Serialize(scribe.Apply(change, control, evidence, roots.SingleOrDefault())));
             break;
         case ["read", _, var address]:
             Console.WriteLine(JsonSerializer.Serialize(journal.Read(address)));
+            break;
+        case ["assignment", _, var assignedSuite, var assignedLaunch, var item] when !string.IsNullOrWhiteSpace(item):
+            Console.WriteLine(JsonSerializer.Serialize(scribe.ReadAssignment(assignedSuite, assignedLaunch, item)));
+            break;
+        case ["publish-contract", _, var observationPath, var artifactPath]:
+            var observation = JsonSerializer.Deserialize<ContractObservation>(File.ReadAllBytes(observationPath), options)
+                ?? throw new InvalidDataException("Missing contract publication observation.");
+            Console.WriteLine(JsonSerializer.Serialize(scribe.PublishContract(observation, artifactPath)));
             break;
         case ["assess", _, .. var items] when items.Length > 0:
             Console.WriteLine(JsonSerializer.Serialize(scribe.Assess(items)));
@@ -115,11 +123,6 @@ try
             break;
         case ["publication-revision", _, var publicationId]:
             Console.WriteLine(JsonSerializer.Serialize(journal.ReadPublicationRevision(publicationId)));
-            break;
-        case ["contract-publication", _, var dependencies]:
-            var contracts = JsonSerializer.Deserialize<Dictionary<string, long>>(dependencies, options)
-                ?? throw new InvalidDataException("Expected contract dependencies.");
-            Console.WriteLine(JsonSerializer.Serialize(scribe.ContractPublication(contracts)));
             break;
         case ["history", _, var historyAddress]:
             Console.WriteLine(JsonSerializer.Serialize(journal.ReadHistory(historyAddress)));

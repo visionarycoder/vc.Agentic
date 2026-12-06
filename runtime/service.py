@@ -2,15 +2,15 @@
 import argparse
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
 import time
 
+import assignments
 import host
 from host import encode, require
-from qualify import checker, read
+from qualify import OntologyPrerequisitePending, checker, read
 
 CONTROLS = {"agent/ceo", "agent/scribe", "agent/auditor", "agent/supervisor"}
 REQUIRED = CONTROLS | {"agent/pm", "agent/po", "agent/ta"}
@@ -25,7 +25,7 @@ def provision(home, suite):
     operators, agents, documents = {}, {}, {}
     for role in grant.pop("roles"):
         name = role["address"]
-        require(re.fullmatch(r"agent(?:/[a-z0-9][a-z0-9.-]*)+", name) and name not in operators
+        require(assignments.valid_address(name) and name not in operators
                 and name != "agent/governance-auditor"
                 and role.keys() <= {"address", "credential", "documents", "provider"}, "invalid role")
         if name == "agent/observer":
@@ -97,15 +97,22 @@ def serve(home, suite, once=False, role=None):
             jobs = status["jobs"]
             existing = {job["id"] for job in jobs}
             escalated = {d["id"] for d in status["decisions"]}
+            if status["pendingClarifications"]:
+                result["waitingForClarification"] = status["pendingClarifications"]
             for job in jobs:
                 key = f"blocked-{job['id']}-{job['attempts']}"
-                if job["state"] == "blocked" and key not in escalated:
-                    call("escalate", id=key, question="Review blocked assignment " + job["id"] + " before retry.")
+                if job["state"] == "blocked" and job.get("reason") != "owner clarification pending" and key not in escalated:
+                    call("escalate", id=key, question="Review assignment " + job["id"] + ": " + job["reason"])
             for key, item in grant.get("planning", {}).items():
                 if key not in existing:
-                    jobs.append(dict(call("send", id=key), to=item["to"]))
-            ready = {j["to"] for j in jobs if j["state"] == "queued" and grant["agents"].get(j["to"])
-                     and j.get("providerReady", True) and status["agents"].get(j["to"]) != "running"}
+                    try:
+                        jobs.append(dict(call("send", id=key), to=item["to"]))
+                    except OntologyPrerequisitePending:
+                        result.setdefault("waitingForOntology", []).append(key)
+                    except assignments.AssignmentPending:
+                        result.setdefault("waitingForAssignment", []).append(key)
+            ready = {j["to"] for j in jobs if j["state"] == "queued" and j.get("providerReady", True) and grant["agents"].get(j["to"])
+                     and status["agents"].get(j["to"]) != "running"}
             for _ in range(min(len(ready), grant.get("concurrency", 1) - len(workers))):
                 workers.append(subprocess.Popen([sys.executable, "-E", "-s", host.__file__, "run", "--suite", suite],
                                                  stdout=subprocess.DEVNULL))

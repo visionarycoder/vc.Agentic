@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text.Json;
 using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
@@ -40,21 +39,46 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return journal.ReadFence(PmFence);
     }
 
-    public RecordRevision Apply(Transition change, Control control, string evidence)
+    private long ReadGeneration(string reference)
+    {
+        long generation = journal.ReadFence(PmFence);
+        Require(generation > 0 && reference == "pm@" + generation.ToString(CultureInfo.InvariantCulture),
+            "Obsolete or missing durable PM generation.");
+        return generation;
+    }
+
+    public RecordRevision PublishContract(ContractObservation observation, string artifactPath)
+    {
+        RequireSuite(observation.Suite, observation.Launch);
+        long generation = ReadGeneration(observation.Generation);
+        var producer = journal.Read("work/" + observation.Producer)
+            ?? throw new InvalidDataException("Missing contract producer.");
+        var entry = Parse(producer);
+        CheckDependencies(entry.Change.Dependencies, new HashSet<string> { observation.Producer });
+        return ContractPublication.Commit(journal, PmFence, generation, observation, producer, entry, artifactPath);
+    }
+
+    public RecordRevision Apply(Transition change, Control control, string evidence, string? suiteRoot)
     {
         var suite = control.Suite;
         var launch = control.Launch;
         RequireSuite(suite, launch);
         Require(!string.IsNullOrWhiteSpace(change.Item) && change.Item == control.Item && change.Kind == control.Kind,
             "Outside assignment.");
+        Require(change.Kind != "planning" || control.PlanningPurpose is "discovery" or "planning" or "architecture" or "verification-design",
+            "Missing or invalid protected planning purpose.");
+        bool ontologyDesign = change.Kind == "planning" && control.PlanningPurpose is "architecture" or "verification-design";
         Require(!string.IsNullOrWhiteSpace(change.Actor) && !string.IsNullOrWhiteSpace(change.Generation)
             && change.Generation == control.Generation && !string.IsNullOrWhiteSpace(change.Execution)
             && change.Execution == control.Execution, "Obsolete or missing dispatch.");
-        long generation = journal.ReadFence(PmFence);
-        Require(generation > 0 && change.Generation == "pm@" + generation.ToString(CultureInfo.InvariantCulture),
-            "Obsolete or missing durable PM generation.");
-        string role = change.Actor == control.Manager ? "PM" : change.Actor == control.Worker ? "Worker" : "";
-        Require(role.Length > 0 && control.Manager != control.Worker, "Unknown actor or overlapping grant.");
+        long generation = ReadGeneration(change.Generation);
+        bool pmPlanning = change.Kind == "planning" && control.PlanningPurpose == "planning" &&
+            control.Manager == "agent/pm" && control.Manager == control.Worker;
+        Require(control.Manager != control.Worker || pmPlanning, "Overlapping grant.");
+        bool workerTransition = change.Target is "In Progress" or "Ready for Review";
+        string role = change.Actor == control.Worker && (!pmPlanning || workerTransition) ? "Worker"
+            : change.Actor == control.Manager ? "PM" : "";
+        Require(role.Length > 0, "Unknown actor.");
         string address = "work/" + change.Item;
         string request = "transition/" + change.RequestId;
         Require(!string.IsNullOrWhiteSpace(change.RequestId), "Missing request ID.");
@@ -68,13 +92,15 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         Entry? previous = current == null ? null : Parse(current);
         string from = previous?.Change.Target ?? "Absent";
         Require(previous == null || previous.Change.Kind == change.Kind, "Changed work kind.");
+        Require(previous?.Control.PlanningPurpose == null || previous.Control.PlanningPurpose == control.PlanningPurpose,
+            "Changed planning purpose.");
         Require(change.Dependencies != null && control.Receipts != null, "Missing evidence or dependencies.");
         Require(!change.Dependencies!.ContainsKey(change.Item), "A work item cannot depend on itself.");
-        string notify = WorkLifecycle.Check(from, change.Target, role, change.Kind, control.Receipts!, control.Held);
+        string notify = WorkLifecycle.Check(from, change.Target, role, change.Kind, control.Receipts!, control.Held, ontologyDesign);
         Require(control.Receipts!["generation"] == control.Generation, "Generation receipt mismatch.");
         if (change.Target != "Blocked")
         {
-            Evidence.Check(change, control, evidence);
+            Evidence.Check(change, control, evidence, suiteRoot, ontologyDesign);
             if (change.Target == "Assigned")
             {
                 Require(!string.IsNullOrWhiteSpace(control.Worker), "Missing assigned worker.");
@@ -97,16 +123,76 @@ internal sealed class Scribe(SqliteRevisionStore journal)
             }
             if (change.Target is "Assigned" or "In Progress" or "Ready for Review" or "Accepted" or "Completed")
             {
-                CheckDependencies(change.Dependencies!, new HashSet<string> { change.Item });
-                if (change.Kind == "service")
-                    Require(control.Receipts["publication"] == ContractPublication(change.Dependencies!).Reference,
-                        "Publication receipt differs from the accepted contract revisions.");
+                var publications = CheckPrerequisites(change);
+                if (publications != null)
+                {
+                    var assigned = change.Target == "Assigned" ? control : ReadAssigned(address, previous!).Control;
+                    ContractPublication.CheckService(control, assigned, publications);
+                }
             }
             if (change.Target is "Accepted" or "Completed")
-                Require(previous!.Control.Receipts["candidate"] == control.Receipts["candidate"], "Changed candidate.");
+            {
+                var prior = previous!;
+                Require(prior.Control.Receipts["candidate"] == control.Receipts["candidate"], "Changed candidate.");
+                if (prior.AssignedRevision.HasValue)
+                    Preservation.Check(change, control, ReadAssigned(address, prior).Control.Assignment, prior.Control.Receipts);
+            }
+            if (change.Kind == "contract" && change.Target == "Accepted" && control.ContractArtifact is { } artifact)
+                ContractPublication.CheckAuthorization(artifact, control, ReadAssigned(address, previous!).Control);
+            if (change.Kind == "contract" && change.Target == "Completed")
+                Require(previous!.Control.ContractArtifact == control.ContractArtifact, "Changed approved contract artifact.");
         }
-        var entry = new Entry(change, control, notify);
+        long? assignedRevision = change.Target == "Assigned"
+            ? checked(change.Expected + 1)
+            : previous?.AssignedRevision;
+        var entry = new Entry(change, control, notify, assignedRevision);
         return journal.CommitIfCurrent(PmFence, generation, address, change.Expected, request, JsonSerializer.Serialize(entry));
+    }
+
+    public object? ReadAssignment(string suite, string launch, string item)
+    {
+        RequireSuite(suite, launch);
+        string address = "work/" + item;
+        if (journal.Read(address) is not { } record) return null;
+        var current = Parse(record);
+        long generation = journal.ReadFence(PmFence);
+        if (current.Change.Target is not ("Assigned" or "In Progress" or "Ready for Review")
+            || current.AssignedRevision is not { } assignedRevision
+            || generation <= 0
+            || current.Control.Generation != "pm@" + generation.ToString(CultureInfo.InvariantCulture))
+            return null;
+
+        var assignedRecord = journal.Read(address, assignedRevision)
+            ?? throw new InvalidDataException("Missing assignment record.");
+        var assigned = Parse(assignedRecord);
+        if (assigned.Change.Target != "Assigned" || assigned.Control.Assignment is null ||
+            !assigned.Control.Receipts.TryGetValue("plan", out string? plan) ||
+            current.Control.Worker != assigned.Control.Worker ||
+            current.Control.Execution != assigned.Control.Execution)
+            return null;
+        try
+        {
+            var publications = CheckPrerequisites(current.Change);
+            if (publications != null) ContractPublication.CheckService(current.Control, assigned.Control, publications);
+        }
+        catch (InvalidDataException) { return null; }
+
+        return new
+        {
+            item,
+            revision = assignedRecord.Revision,
+            sha256 = assignedRecord.Sha256,
+            currentRevision = record.Revision,
+            state = current.Change.Target,
+            worker = assigned.Control.Worker,
+            execution = assigned.Control.Execution,
+            generation = assigned.Control.Generation,
+            kind = assigned.Change.Kind,
+            purpose = assigned.Control.PlanningPurpose,
+            plan,
+            dependencies = assigned.Change.Dependencies,
+            scope = assigned.Control.Assignment
+        };
     }
 
     // The PM supplies the already-approved priority order. This read does not reserve or dispatch work.
@@ -123,7 +209,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
                 if (change.Target != "Defined") reason = "State: " + change.Target;
                 else
                 {
-                    try { CheckDependencies(change.Dependencies, new HashSet<string> { item }); }
+                    try { CheckPrerequisites(change); }
                     catch (InvalidDataException error) { reason = error.Message; }
                 }
             }
@@ -131,39 +217,40 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         }
     }
 
-    private void CheckDependencies(Dictionary<string, long> dependencies, HashSet<string> visited)
+    private Dictionary<string, (string Reference, ContractArtifact Artifact)>? CheckPrerequisites(Transition change)
+    {
+        var publications = change.Kind == "service"
+            ? new Dictionary<string, (string, ContractArtifact)>(StringComparer.Ordinal) : null;
+        CheckDependencies(change.Dependencies, new HashSet<string> { change.Item }, publications);
+        Require(publications == null || publications.Count > 0, "Missing contract publication dependencies for service.");
+        return publications;
+    }
+
+    private void CheckDependencies(Dictionary<string, long> dependencies, HashSet<string> visited,
+        Dictionary<string, (string Reference, ContractArtifact Artifact)>? publications = null)
     {
         foreach (var (id, revision) in dependencies)
         {
             var record = journal.Read("work/" + id);
             if (record == null || record.Revision != revision) throw new InvalidDataException("Missing or stale dependency: " + id);
-            var dependency = Parse(record).Change;
-            Require(dependency.Target == "Completed", "Incomplete dependency: " + id);
-            if (visited.Add(id)) CheckDependencies(dependency.Dependencies, visited);
+            var dependency = Parse(record);
+            Require(dependency.Change.Target == "Completed", "Incomplete dependency: " + id);
+            if (publications != null && dependency.Change.Kind == "contract")
+                publications.Add(id, ContractPublication.Resolve(journal, record, dependency));
+            if (visited.Add(id)) CheckDependencies(dependency.Change.Dependencies, visited);
         }
     }
 
-    public Publication ContractPublication(Dictionary<string, long> dependencies)
-    {
-        CheckDependencies(dependencies, new HashSet<string>());
-        var contracts = dependencies.OrderBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => journal.Read("work/" + pair.Key)!)
-            .Where(record => Parse(record).Change.Kind == "contract")
-            .Select(record => new
-            {
-                record.Address, record.Revision, record.Sha256,
-                Destination = journal.ReadPublicationRevision(record.RequestId)
-                    ?? throw new InvalidDataException("Missing verified publication for " + record.Address + ".")
-            }).ToArray();
-        Require(contracts.Length != 0, "Service work requires a published contract.");
-        string digest = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(contracts)));
-        return new Publication("publication/" + digest + "@1", contracts.Select(contract => contract.Sha256).ToArray());
-    }
-
-    internal sealed record Publication(string Reference, string[] Artifacts);
-
     private static Entry Parse(RecordRevision record) => JsonSerializer.Deserialize<Entry>(record.Content)
         ?? throw new InvalidDataException("Missing work history.");
+
+    private Entry ReadAssigned(string address, Entry entry)
+    {
+        if (entry.AssignedRevision is { } revision && journal.Read(address, revision) is { } record &&
+            Parse(record) is { Change.Target: "Assigned" } assigned)
+            return assigned;
+        throw new InvalidDataException("Missing assignment record.");
+    }
 
     private static void Require(bool condition, string message)
     {

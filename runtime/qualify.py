@@ -12,6 +12,10 @@ checker = runpy.run_path(str(Path(__file__).resolve().parents[1] /
 require = checker["require"]
 
 
+class OntologyPrerequisitePending(ValueError):
+    """The assignment needs a current published ontology and approved scope."""
+
+
 def read(path):
     return json.loads(path.read_bytes(), object_pairs_hook=checker["unique_object"])
 
@@ -45,10 +49,11 @@ def evidence(home, suite, grant, prepare=False):
     return {"cases": len(expected["cases"]), "reportSha256": digest(args.report)}
 
 
-def verify(home, suite, grant, gate="ready"):
+def verify(home, suite, grant, gate="ready", publications=None):
     report = evidence(home, suite, grant)
     decision = read(home / "pm.json")
-    require(gate in ("ready", "planned") and decision["gate"] in (gate, "planned"),
+    require(gate in ("ready", "design", "planned") and decision["gate"] in
+            (("planned",) if gate == "planned" else ("ready", "planned")),
             "PM has not approved the requested gate")
     scope, delivery = home / "scope.json", home / "delivery.json"
     validator = Path(grant["validator"])
@@ -62,10 +67,32 @@ def verify(home, suite, grant, gate="ready"):
     baseline = read(scope)
     require(baseline["suite"] == grant["suiteId"] and baseline["launch"] == grant["launch"]
             and read(home / "grant.json") == grant, "Launch or grant mismatch")
-    result = subprocess.run(["dotnet", str(validator), "--delivery", gate, str(scope), str(delivery)],
-                            capture_output=True, cwd=home, timeout=30)
+    command = ["dotnet", str(validator), "--delivery", gate, str(scope), str(delivery)]
+    if gate != "ready":
+        command.append(str(suite))
+    result = subprocess.run(command, capture_output=True, cwd=home, timeout=30)
+    if result.returncode == 1 and gate != "ready":
+        prerequisite = result
+        if gate == "planned":
+            command[3] = "design"
+            prerequisite = subprocess.run(command, capture_output=True, cwd=home, timeout=30)
+        if prerequisite.returncode == 1:
+            raise OntologyPrerequisitePending(prerequisite.stderr.decode(errors="replace").strip())
     require(result.returncode == 0, f"Governance rejected {gate} delivery evidence")
+    if gate != "ready":
+        documents = read(delivery).get("ontologies", [])
+        if not documents or not all(confirmed_ontology(doc, suite, grant, publications or {}) for doc in documents):
+            raise OntologyPrerequisitePending("Missing current Product Owner approval and Scribe publication for the ontology")
     return sha256(json.dumps(decision, sort_keys=True).encode()).hexdigest()
+
+
+def confirmed_ontology(document, suite, grant, publications):
+    proposal = publications.get(document["publication"], {})
+    relative = document["path"]
+    destination = suite / relative
+    return (grant["documents"].get(relative) == "agent/po" and proposal.get("owner") == "agent/po"
+            and proposal.get("path") == relative and proposal.get("published") == document["sha256"]
+            and destination.resolve() == destination)
 
 
 if __name__ == "__main__":

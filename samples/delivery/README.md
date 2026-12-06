@@ -5,7 +5,7 @@ description: "Build and exercise a single-writer delivery adapter with adopted G
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-05"
 ---
 
 # Suite delivery adapter
@@ -35,19 +35,20 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | --- | --- |
 | `init DB SUITE LAUNCH` | Under the CEO grant, initialize one database per suite and register ontology and discovery intake for the PO. Repeat the identical command after interruption. |
 | `activate DB SUITE LAUNCH EXPECTED_GENERATION` | Under an authorized handoff, advance the private PM generation. Zero expects an uninitialized fence. |
-| `generation DB SUITE LAUNCH` | Read the durable generation for the registered launch. |
+| `generation DB SUITE LAUNCH` | Read the durable generation under the matching suite and launch. |
 | `gate STAGE SCOPE DELIVERY` | Check ready, planned, integrated or closed structure using the adopted validator. |
 | `integrity MANIFEST` | Check LSI consistency, including legitimate working and blocked manifests. |
 | `advance DB REQUEST CONTROL EVIDENCE` | Check the requested action against independently supplied observation, work rules, live dependency revisions and applicable frozen records. Store the transition and notification atomically. |
 | `read DB work/ID` | Return the current receipt or null. |
+| `assignment DB SUITE LAUNCH ID` | Resolve the approved assignment and current prerequisite revisions in the protected runtime. |
+| `publish-contract DB OBSERVATION ARTIFACT` | Record immutable publication proof for approved contract bytes independently retrieved by the protected observer. |
 | `assess DB ID ...` | Report dependency readiness in the supplied PO priority order. PM still checks grants, capacity and risk. Assignment rechecks the dependencies. |
 | `next DB` | Read the oldest pending receipt including its destination. |
 | `confirm DB REQUEST_ID` | Legacy acknowledgement without a destination revision; not portable publication evidence. |
 | `confirm-at DB REQUEST_ID DESTINATION_REVISION SHA256` | Atomically store the independently verified publication revision and committed digest. |
 | `publication-revision DB REQUEST_ID` | Read the durable destination reference or null. |
-| `contract-publication DB DEPENDENCIES_JSON` | Resolve the combined receipt for the supplied completed contract revisions and return the committed record digests. |
 | `history DB ADDRESS` | Read validated revisions in order. |
-| `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256 [ARTIFACT_DIRECTORY]` | Verify referenced artifacts and reconstruct a new isolated portable event projection. |
+| `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256 [ARTIFACT_DIRECTORY]` | Verify the referenced artifact bytes and reconstruct a new isolated event projection. |
 
 ### Protected runtime bridge
 
@@ -58,18 +59,35 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 | `init` | Grant fields `suiteId` and `launch`. The journal is `delivery.db`. Repeat after interruption to complete both intake records. |
 | `activate` | After authorized handoff and reconciliation, stage `handoff.json` containing matching `suiteId`, `launch` and integer `expectedGeneration`. Remove it after reconciliation. |
 | `advance` | Stage `request.json`, independently sourced `control.json` and frozen `evidence/`. |
-| `confirm-at` | After independent destination verification, stage `publication.json` with `requestId`, `destinationRevision` and `sha256`. Retain the observed record bytes in `published/<sha256>` for read-back at confirmation and downstream use. |
+| `publish-contract` | Stage the protected `contract-publication.json` and independently retrieved `contract-artifact.bin` after validating the build grant and the destination. |
+| `confirm-at` | Stage `publication.json` with `requestId`, `destinationRevision` and `sha256` together with independently retrieved record bytes at `published/<sha256>`. |
 
-Use `next` and `generation` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision`, a list of `items` for `assess`, or a `dependencies` map for `contract-publication`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
+Use `next` and `generation` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
+
+### Assignment scope
+
+On Assigned, the protected observation service sets the Control Assignment object. Its outcome is the approved expected result and owner is the canonical address of the approving owner. Include messageSha256 for the exact UTF-8 dispatch instructions, planSha256 for the approved plan revision named by the plan receipt, inputs mapping authoritative address@revision references to their hashes, and markdown mapping exact paths to the permitted create or update operations. The inputs and markdown objects can be empty when the scope needs neither. For an Application Architect, component carries the exact registered component ID, including every slug segment.
+
+Include a preserve object mapping behavior IDs to an expected observation and an approved TA verification criterion reference. Use an empty object when the approval identifies no applicable behaviors to preserve. At Accepted, supply a protected `Receipts["preserve/<id>"]` reference for the independent evidence against the approved baseline and the frozen candidate. Carry those same receipts through Completed.
+
+Before In Progress, the assigned worker uses confirm-assignment with the digest returned by receive and confirms the approved outcome and behavior IDs. The Scribe resolves the confirmation receipt, includes it in Control Receipts, and supplies the same work item, worker, plan and execution. A blocked item or changed plan requires reconciliation and a newly approved assignment.
+
+### Contract publication
+
+For a contract intended for publication, set `ContractArtifact` on the protected Accepted control and carry the identical value through Completed. Use the assigned component AA address as `Owner`, the resolved `approvals` and `independentVerification` receipts as `Approval` and `Verification`, the canonical artifact address@revision as `Artifact`, and the approved package `Version`, `SourceRevision` and lowercase `Sha256` digest. The observer authenticates the owner and TA decisions for those artifact bytes and the frozen producer candidate.
+
+After the authorized build publishes the artifact, use `publish-contract` with those exact readback bytes. The observation carries `Suite`, `Launch`, the current `Generation`, `Producer` work ID, `ProducerRevision` and `ProducerSha256` from the current Completed receipt, immutable `Retrieval` location, and revision-pinned `PublishGrant` and `Readback` references. The adapter compares the record and raw bytes with the accepted authorization and commits one proof per immutable artifact revision. A retry with identical inputs returns the same proof while the producer remains current.
+
+For a service, declare its own contract and its called contracts as exact completed producer work revisions in `Dependencies`. Carry `ContractPublications` mapping those producer IDs to the resulting publication receipt addresses and revisions on each active transition. Set `Receipts["publication"]` to the service's own contract proof, whose owning AA must match the service assignment owner. Include each published artifact address@revision and digest in the immutable Assigned `inputs`. Assignment resolution and transition handling verify these bindings against the current producer and proof. Reconcile and reassign older service records without these bindings before use. Complete or adopt an approved producer artifact before publication, and leave a supported producer revision current when publishing a compatible replacement under separate work.
 
 ### Transition evidence
 
 Use the exact field names from [Transition](Transition.cs) and [Control](Control.cs). The protected host supplies the control record separately. RequestHash is lowercase SHA-256 of the exact request bytes. Generation is a revision reference such as `pm@1`, derived from the durable generation returned by `activate`. Init and portable replay never activate a writer. An authorized host calls activate after verifying exclusive ownership and completing reconciliation. A stale request is rejected even when its request and control observations agree. The generation is checked again inside the transition transaction. Dependencies map work IDs to completed revisions. Expected is the current revision or zero for creation. Use one unique request ID per mutation. Record the active worker execution at assignment and rotate on reassignment. The PM records acceptance only after independently verified decisions.
 
+For planning assignments the protected control record carries `PlanningPurpose` from the registered grant. Architecture and verification design require a `design` receipt from assignment onward. The runtime passes the authenticated suite root on journal advances so the adapter can read the published ontology while the approval and scope records stay in protected evidence.
+
 The evidence directory is a frozen read-only snapshot containing scope.json, delivery.json and the applicable change-set.lsi.json. Digests maps those filenames to independently verified lowercase SHA-256 hashes. Receipts maps the [transition table](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/templates/project-delivery/transitions.json) checks and the additional work-kind conditions to authoritative address@revision references. The suite verifies that the LSI manifest, receipts and candidate belong together. The adapter checks the supplied facts and cannot authenticate them. See the [fixture](../../tests/delivery_smoke.py) for executable payload examples.
 
 On denial keep the original outcome, alert the owner and reconcile. Use the same request ID for identical retries. Read historical receipts to recover an uncertain result. Drain pending publications in order with one consumer. Store the receipt ID and highest revision at the destination before confirmation. Never replay a business operation to regenerate a view.
 
-The [portable record checker](../../tools/README.md#portable-records) creates a deterministic plan from approved Git blobs. Before restoring a plan with artifacts, stage their independently retrieved bytes in the protected artifact directory using lowercase SHA-256 filenames. The adapter verifies those files before creating the projection, then commits the event bytes in causal order. Regenerate older plans containing proposals or checkpoints to obtain the complete artifact index. Compare stream heads, reconcile pending effects and obtain fresh authority before activation. Keep any partial projection isolated for investigation.
-
-The source fixture discovers the adopted qualification cases and exercises journal fencing. The deployed suite must demonstrate remote authentication, exclusive host admission and fencing at external effects. Resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.
+The fixture checks discovery of at least Q01–Q49 and, when adopting Governance 2.16.0, Q50–Q53. The [portable record checker](../../tools/README.md#portable-records) creates a deterministic reconstruction plan from approved Git blobs. The restore command checks the independently supplied plan digest, suite and candidate revision. Stage the independently retrieved artifact bytes under their lowercase SHA-256 filenames in the protected artifact directory. The adapter verifies the indexed files before creating the projection. Regenerate older plans containing proposals or checkpoints to obtain the complete index. The adapter commits event bytes in causal order and records the supplied publication revision. It writes a new isolated database, never an operational database or active leases. Compare the reconstructed stream heads and external artifacts, reconcile pending effects and obtain fresh authority before use. A failed reconstruction leaves an isolated partial database for investigation, not a usable runtime. The host must independently verify the protected commit, plan, grants and referenced artifacts before calling it. The sample exercises durable in-store generation fencing. The suite provides remote authentication, exclusive host admission, and fencing at external effects. The consuming suite must exercise those deployed controls independently. The host must resolve [specialist assignments](../../.agents/skills/specialist-assignments/SKILL.md), validate handoff receipts and obtain PO journey decisions before supplying control observations.

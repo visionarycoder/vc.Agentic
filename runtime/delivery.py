@@ -3,16 +3,11 @@ import json
 from pathlib import Path
 import subprocess
 
-from qualify import read, require
 from files import revision, target
-from host import encode
+from qualify import read, require
 
 
-def published(home, sha256):
-    require(revision(target(home, "published/" + sha256)) == sha256, "missing or changed published record")
-
-
-def execute(home, suite, grant, command, payload, *, expected_generation=None):
+def execute(home, suite, grant, command, payload):
     adapter = Path(grant["delivery"])
     require(adapter.is_absolute() and adapter.is_file() and not adapter.resolve().is_relative_to(suite),
             "Configure the protected Delivery.dll outside the checkout")
@@ -23,23 +18,29 @@ def execute(home, suite, grant, command, payload, *, expected_generation=None):
     if command in ("init", "generation"):
         args = identity
     elif command == "activate":
-        generation = expected_generation
-        if generation is None:
-            handoff = read(home / "handoff.json")
-            generation = handoff["expectedGeneration"]
-            require([handoff["suiteId"], handoff["launch"]] == identity
-                    and type(generation) is int and generation >= 0, "Invalid authorized handoff")
+        handoff = read(home / "handoff.json")
+        generation = handoff["expectedGeneration"]
+        require([handoff["suiteId"], handoff["launch"]] == identity
+                and type(generation) is int and generation >= 0, "Invalid authorized handoff")
         args = [*identity, str(generation)]
     elif command == "advance":
-        args = [home / "request.json", home / "control.json", home / "evidence"]
+        args = [home / "request.json", home / "control.json", home / "evidence", suite]
+    elif command == "publish-contract":
+        args = [home / "contract-publication.json", home / "contract-artifact.bin"]
+        require(all(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(home.resolve())
+                    for path in args), "Expected protected publication observation and readback bytes")
+        observation = read(args[0])
+        require([observation["Suite"], observation["Launch"]] == identity, "Wrong suite or launch")
+    elif command == "assignment":
+        require(set(payload) == {"item"} and isinstance(payload["item"], str) and payload["item"].strip(),
+                "Expected a work item")
+        args = [*identity, payload["item"]]
     elif command == "confirm-at":
         observation = read(home / "publication.json")
-        published(home, observation["sha256"])
+        sha256 = observation["sha256"]
+        require(revision(target(home, "published/" + sha256)) == sha256,
+                "missing or changed published record")
         args = [observation[key] for key in ("requestId", "destinationRevision", "sha256")]
-    elif command == "contract-publication":
-        require(payload.keys() == {"dependencies"} and isinstance(payload["dependencies"], dict),
-                "Expected contract dependencies")
-        args = [encode(payload["dependencies"])]
     elif command in ("read", "history", "publication-revision", "assess"):
         key = {"publication-revision": "requestId", "assess": "items"}.get(command, "address")
         require(set(payload) == {key}, "Expected " + key)
@@ -48,13 +49,9 @@ def execute(home, suite, grant, command, payload, *, expected_generation=None):
                 "Expected nonempty identifiers")
     else:
         require(command == "next", "Unsupported journal operation")
-    if command not in ("read", "history", "publication-revision", "contract-publication", "assess"):
+    if command not in ("read", "history", "publication-revision", "assess", "assignment"):
         require(not payload, "Only protected host records can supply operation inputs")
     result = subprocess.run(["dotnet", adapter, command, journal, *args],
                             cwd=home, capture_output=True, timeout=30)
     require(result.returncode == 0, "Delivery rejected or interrupted. Reconcile before retry.")
-    result = json.loads(result.stdout) if result.stdout.strip() else None
-    if command == "contract-publication":
-        for sha256 in result["Artifacts"]:
-            published(home, sha256)
-    return {"result": result}
+    return {"result": json.loads(result.stdout) if result.stdout.strip() else None}

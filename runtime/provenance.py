@@ -21,23 +21,24 @@ def snapshot(suite):
 def freeze(suite, grant, state, request, decision):
     require(request.keys() == {"id"}, "expected completed construction assignment")
     job = state["jobs"][request["id"]]
-    require(job.get("construction") and job["state"] == "completed" and job["evidence"] == decision,
-            "complete the approved construction assignment first")
+    require(job.get("construction") and job["state"] == "running" and job["evidence"] == decision,
+            "stage the confirmed construction effects first")
     test_jobs = [test for test in state["jobs"].values()
-                 if job["id"] in test.get("construction", {}).get("verifies", [])]
-    require(all(test["state"] == "completed" and test["evidence"] == decision for test in test_jobs),
+                 if job["item"] in test.get("construction", {}).get("verifies", [])]
+    require(all(test["state"] == "submitted" and test["evidence"] == decision for test in test_jobs),
             "finish the approved test assignments before freezing")
     for member in [job, *test_jobs]:
         check_inputs(suite, member["construction"])
     ids = {job["id"], *(test["id"] for test in test_jobs)}
     effects = [v for v in state.get("sourceEffects", {}).values()
-               if v["assignment"] in ids and v["state"] != "cancelled"]
+               if v["assignment"] in ids and v["state"] != "cancelled"
+               and v["execution"] == state["jobs"][v["assignment"]]["assignment"]["execution"]]
     require(any(v["assignment"] == job["id"] for v in effects) and
             all(v["state"] == "applied" for v in effects), "missing or unresolved construction effects")
     observed = snapshot(suite)
     expected = dict(job["baseline"])
     subsequent = [(v.get("sequence", 0), v["path"], v["sha256"])
-                  for v in state.get("sourceEffects", {}).values() if v["state"] == "applied"]
+                  for v in effects if v["state"] == "applied"]
     subsequent.extend((v["sequence"], v["path"], v["published"]) for v in state["proposals"].values()
                       if "published" in v and "sequence" in v)
     for sequence, path, sha256 in sorted(subsequent):
@@ -49,11 +50,11 @@ def freeze(suite, grant, state, request, decision):
     sha256 = digest(encode(observed))
     reference = f"candidate/{job['id']}/{sha256}@{state['generation']}"
     contributors = sorted({v["principal"] for v in effects})
-    reviewers = {"agent/po", "agent/sa", "agent/ea", job["construction"]["owner"]} - {"agent/ta"}
+    reviewers = {"agent/po", "agent/sa", "agent/ea", state["constructionApprovals"][job["planSha256"]]["actor"]} - {"agent/ta"}
     reviewers.update(grant.get("candidateReviewers", {}).get(job["id"], []))
     require(reviewers <= grant["operators"].keys() and "agent/ta" not in reviewers,
             "register all responsible candidate review authorities")
-    item = dict(reference=reference, item=job["id"], sha256=sha256, decision=decision, contributors=contributors,
+    item = dict(reference=reference, item=job["item"], sha256=sha256, decision=decision, contributors=contributors,
                 reviewers=sorted(reviewers),
                 generation=state["generation"])
     require(state.setdefault("candidates", {}).setdefault(reference, item) == item, "candidate evidence changed")
@@ -110,7 +111,7 @@ def task(suite, grant, actor, state, request, decision, now):
     spec = job["verification"]
     item = candidate(suite, state, spec["candidate"], decision)
     independent(grant, item, job["to"], "agent/observer", "agent/ta")
-    return dict(id=job["id"], execution=job["execution"], **spec)
+    return dict(id=job["id"], execution=job["assignment"]["execution"], **spec)
 
 
 def observe(home, suite, grant, state, observation, decision, now):
@@ -132,7 +133,7 @@ def approve(home, suite, grant, state, request, decision):
     job = state["jobs"][request["id"]]
     record = state.get("verificationRuns", {}).get(request["id"])
     require(record and record["resultSha256"] == request["resultSha256"] and record["exitCode"] == 0
-            and job["state"] == "completed" and job["evidence"] == decision and record["execution"] == job["execution"]
+            and job["state"] == "submitted" and job["evidence"] == decision and record["execution"] == job["assignment"]["execution"]
             and job["generation"] == state["generation"], "missing or failed independent verification")
     require(revision(target(home, "verification/" + request["id"] + ".log")) == record["outputSha256"],
             "controlled run log is missing or changed")
@@ -165,6 +166,9 @@ def accepted(home, suite, state, item, receipts, decision):
     reference = receipts["candidate"]
     current = candidate(suite, state, reference, decision)
     require(current["item"] == item, "candidate belongs to another item")
+    source = next((j for j in state["jobs"].values() if j.get("item") == item and j["state"] == "submitted"
+                   and j["generation"] == state["generation"] and j["evidence"] == decision), None)
+    require(source is not None, "source assignment must be submitted")
     review = state.get("verificationApprovals", {}).get(receipts.get("independentVerification"))
     require(review and review["candidate"] == reference and review["approval"] == receipts.get("approvals")
             and review["generation"] == state["generation"],
