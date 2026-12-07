@@ -118,7 +118,6 @@ Escalation and decision records remain available during holds. Keep their text f
 
 Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records delivery and response dispositions. An automated provider can supply an advisory response. Confirmed manual work and the journal record govern consequential effects. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination. Stage independently retrieved bytes at `published/<sha256>` before `confirm-at`; the bridge hashes the bytes and checks the publication observation.
 
-
 ## Independent duplicate analysis
 
 Freeze the candidate through the existing construction workflow. The TA approves a separate verification plan with the exact absolute paths of the runtime Python executable and the installed [duplicate analyzer](scan_duplicates.py) as its two command arguments. The PM dispatches it to an independent worker. The observer runs the approved command with [verify_candidate.py](verify_candidate.py) against a disposable checkout of the same candidate and retains the report as the protected run log. The runner checks the candidate and analyzer digests before and after execution.
