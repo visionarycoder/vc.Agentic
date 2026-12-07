@@ -151,6 +151,10 @@ class ReuseRolloutTests(unittest.TestCase):
 
     def test_reconciliation_requires_each_current_independently_observed_migration(self):
         _, guidance = self.available()
+        inventory = {"ifx-work": self.publish["sha256"]}
+        self.assertEqual(self.call(reuse_rollout.increment_rollouts, other="a" * 64), {})
+        with self.assertRaisesRegex(ValueError, "Scribe rollout reconciliation required"):
+            self.call(reuse_rollout.increment_rollouts, **inventory)
         tickets = [self.authorized(reuse_rollout.issue, "agent/pm", guidance=guidance["reference"],
                                    component=component, item=f"consumer-{index}")
                    for index, component in enumerate(guidance["components"])]
@@ -165,12 +169,18 @@ class ReuseRolloutTests(unittest.TestCase):
             self.authorized(reuse_rollout.record_migration, "agent/observer", ticket=ticket["reference"],
                             revision=completed["Revision"], sha256=completed["Sha256"])
         result = self.call(reuse_rollout.close, guidance=guidance["reference"])
+        self.assertEqual(self.call(reuse_rollout.increment_rollouts, **inventory),
+                         {"ifx-work": result["reference"]})
         self.assertEqual(set(result["outcomes"]), set(guidance["components"]))
         self.assertEqual(self.call(reuse_rollout.close, guidance=guidance["reference"]), result)
         self.check("ordinary-later", dict(component="manager/orders", inputs={}), {"ifx-work": 7})
         (self.suite / "src" / "consumer-0" / "Caller.cs").write_bytes(b"changed caller")
         with self.assertRaisesRegex(ValueError, "authorized work effect changed"):
             self.call(reuse_rollout.close, guidance=guidance["reference"])
+        with self.assertRaisesRegex(ValueError, "authorized work effect changed"):
+            self.call(reuse_rollout.increment_rollouts, **inventory)
+        with self.assertRaisesRegex(ValueError, "authorized work effect changed"):
+            self.check("ordinary-stale", dict(component="manager/orders", inputs={}), {"ifx-work": 7})
 
 
 if __name__ == "__main__":

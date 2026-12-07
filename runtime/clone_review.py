@@ -21,9 +21,22 @@ def duplicate_analyzer():
 def analyzer_fingerprint(command):
     expected = duplicate_analyzer()
     require(command == expected, "use the packaged duplicate analyzer")
-    tool = revision(Path(expected[1]))
-    require(tool, "missing packaged duplicate analyzer")
-    return digest(encode(dict(command=expected, tool=tool)))
+    analyzer = Path(expected[1]).resolve()
+    bundle = analyzer.parent
+    sources = sorted(bundle.glob("*.py"))
+    require(analyzer in sources and all(path.resolve().parent == bundle for path in sources),
+            "missing or invalid packaged duplicate analyzer")
+    scripts = Path(__file__).resolve().parents[1] / ".agents/skills/harness-qualification/scripts"
+    checker = scripts / "qualify.py"
+    helpers = sorted(scripts.glob("*.py"))
+    require(checker in helpers and all(path.resolve().parent == scripts for path in helpers),
+            "missing or invalid qualification helper")
+    interpreter = revision(Path(expected[0]).resolve())
+    modules = {path.name: revision(path) for path in sources}
+    qualification = {path.name: revision(path) for path in helpers}
+    require(interpreter and all(modules.values()) and all(qualification.values()),
+            "missing duplicate analyzer executable or module")
+    return digest(encode(dict(command=expected, interpreter=interpreter, modules=modules, qualification=qualification)))
 
 
 def parse_report(raw, suite):

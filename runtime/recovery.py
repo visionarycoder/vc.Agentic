@@ -8,12 +8,16 @@ from qualify import checker, require
 
 
 ACTIVATION_REASONS = ("activation deadline missed", "activation failed")
+LEASE_EXPIRED = "expired lease, reconcile effects"
+RESPONSE_EXPIRED = "worker recovery deadline missed"
+TIMING_REASONS = (*ACTIVATION_REASONS, LEASE_EXPIRED, RESPONSE_EXPIRED)
 
 
 def policy(grant):
     if "governance" in grant:
         return checker["load_policy"](Path(grant["governance"]) / "templates/agent-context/recovery-policy.json")
-    return {"workerRecoverySeconds": grant.get("leaseSeconds", 600), "maxWorkerRecoveryAttempts": 3}
+    return dict(workerRecoverySeconds=600, firstNudgeSeconds=180, secondNudgeSeconds=300,
+                pmRecoverySeconds=120, maxWorkerRecoveryAttempts=3)
 
 
 def arm(job, now, grant):
@@ -88,19 +92,70 @@ def close_worker(state, job, now, outcome):
         incident.update(closed=now, outcome=outcome)
 
 
+def response_clock(now, intervals):
+    return [timer(now, interval) for interval in intervals]
+
+
+def observe_claim(job, now, grant):
+    adopted = policy(grant)
+    intervals = [adopted[k] for k in ("firstNudgeSeconds", "secondNudgeSeconds", "workerRecoverySeconds")]
+    initial = response_clock(now, intervals)
+    job["response"] = dict(intervals=intervals, heartbeat=initial, progress=initial, nudges=[])
+
+
+def heartbeat(job, now, grant):
+    if "response" not in job:
+        observe_claim(job, now, grant)
+    response = job["response"]
+    response["heartbeat"] = response_clock(now, response["intervals"])
+    return {"id": job["id"], "observed": now}
+
+
+def response_due(job, stage, now):
+    response = job.get("response")
+    if response is None:
+        return False
+    operation = job.get("longOperation")
+    progress_due = due(response["progress"][stage], now) and (operation is None or due(operation, now))
+    return due(response["heartbeat"][stage], now) or progress_due
+
+
+def expired(job, now):
+    return job["until"] <= now or response_due(job, 2, now)
+
+
 def scan(state, now, grant, *, check_operations=False):
-    misses, checks = [], []
-    if state["state"] == "running":
-        for job in state["jobs"].values():
-            if activation_due(job, now, grant):
-                worker_block(state, job, ACTIVATION_REASONS[0], now, grant)
-                misses.append(job["id"])
-            operation = job.get("longOperation")
-            if check_operations and job["state"] == "running" and operation and "observedDue" not in operation:
-                if due(operation, now):
-                    operation["observedDue"] = now
-                    checks.append(job["id"])
-    return dict(activationMisses=misses, operationChecks=checks)
+    misses, checks, expirations, nudges = [], [], [], []
+    for job in state["jobs"].values():
+        running = state["state"] == "running"
+        if running and activation_due(job, now, grant):
+            worker_block(state, job, ACTIVATION_REASONS[0], now, grant)
+            misses.append(job["id"])
+        if job["state"] != "running":
+            continue
+        if expired(job, now):
+            if job.get("assignment"):
+                reason = LEASE_EXPIRED if job["until"] <= now else RESPONSE_EXPIRED
+                worker_block(state, job, reason, now, grant)
+            else:
+                job.update(state="blocked", reason=LEASE_EXPIRED)
+            expirations.append(job["id"])
+            continue
+        if not running or not check_operations:
+            continue
+        operation = job.get("longOperation")
+        if operation and "observedDue" not in operation and due(operation, now):
+            operation["observedDue"] = now
+            checks.append(job["id"])
+        for stage in (1, 0):
+            if response_due(job, stage, now):
+                history = job["response"]["nudges"]
+                if not history or history[-1]["number"] < stage + 1:
+                    notice = dict(id=job["id"], assignment=job["assignment"]["sha256"], number=stage + 1, issued=now)
+                    history.append(notice)
+                    nudges.append(notice)
+                break
+    return dict(activationMisses=misses, operationChecks=checks, expired=expirations, nudges=nudges)
 
 
 def wake_failed(state, payload, now, grant):
@@ -119,17 +174,59 @@ def wake_failed(state, payload, now, grant):
     return {"id": job["id"], "state": job["state"]}
 
 
-def register_operation(job, payload, now):
+def register_operation(job, payload, now, grant):
     expected = {"id", "assignment", "nextCheck", "progress"}
     require(set(payload) == expected and matches(REFERENCE, payload["progress"])
             and job.get("assignment", {}).get("sha256") == payload["assignment"]
             and job["mode"] == "manual" and type(payload["nextCheck"]) in (float, int)
             and now < payload["nextCheck"] <= job["until"], "invalid long operation check")
-    operation = job.setdefault("longOperation", dict(timer(now, payload["nextCheck"] - now),
-                                                     progress=payload["progress"]))
+    if "longOperation" not in job:
+        delay = payload["nextCheck"] - now
+        job["longOperation"] = dict(timer(now, delay), progress=payload["progress"],
+                                    review=timer(now, delay + policy(grant)["pmRecoverySeconds"]))
+    operation = job["longOperation"]
     require(operation["due"] == payload["nextCheck"] and operation["progress"] == payload["progress"],
             "long operation check already registered")
     return {"id": job["id"], "nextCheck": operation["due"]}
+
+
+def record_operation(job, payload, now, *, observe):
+    check = job.get("longOperation")
+    require(set(payload) == {"id", "assignment", "evidence"} and matches(REFERENCE, payload["evidence"])
+            and job["assignment"]["sha256"] == payload["assignment"] and check and due(check, now)
+            and payload["evidence"] != check["progress"], "provide a current independent operation observation")
+    evidence = payload["evidence"]
+    if observe:
+        require(check.setdefault("independentObservation", evidence) == evidence, "operation observation changed")
+    else:
+        require(check.get("independentObservation") == evidence, "the independent operation observation is required")
+        check["observedProgress"] = evidence
+    return {"id": job["id"], "evidence": evidence}
+
+
+def missed_checks(state, now):
+    if state["state"] != "running":
+        return []
+    overdue = []
+    for job in state["jobs"].values():
+        check = job.get("longOperation", {})
+        if job["state"] == "running" and "review" in check and "observedProgress" not in check and due(check["review"], now):
+            assignment = job["assignment"]["sha256"]
+            key = f"pm-progress/{state['generation']}/{assignment}"
+            overdue.append(dict(id=key, job=job["id"], assignment=assignment, generation=state["generation"],
+                                expectedCheck=check["due"], responseDue=check["review"]["due"],
+                                progress=check["progress"]))
+    return overdue
+
+
+def audit_progress(state, now):
+    overdue = missed_checks(state, now)
+    for check in overdue:
+        key = check["id"]
+        state.setdefault("pmProgressAlarms", {}).setdefault(key, check)
+        state.setdefault("decisions", {}).setdefault(key, dict(id=key, actor="agent/auditor",
+            question=f"PM missed the progress response deadline for assignment {check['job']}. Review oversight."))
+    return {"overduePm": overdue}
 
 
 def open_outage(state, role):
@@ -150,8 +247,10 @@ def observe_outage(state, targets, maximum):
 def supervisor_attempt(state, command, payload, now):
     role = payload.get("target")
     attempt_id = payload.get("id")
-    require(role in ("agent/pm", "agent/auditor") and nonempty(attempt_id)
-            and role in (state["hold"].get("missing", []) if isinstance(state.get("hold"), dict) else []),
+    hold = state.get("hold")
+    targets = hold.get("missing", []) if isinstance(hold, dict) else []
+    overdue_pm = role == "agent/pm" and isinstance(hold, dict) and hold.get("overduePm")
+    require(role in ("agent/pm", "agent/auditor") and nonempty(attempt_id) and (role in targets or overdue_pm),
             "no observed oversight outage")
     incident_id, incident = open_outage(state, role)
     require(incident, "no unresolved oversight outage")

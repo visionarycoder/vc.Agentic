@@ -54,6 +54,18 @@ The optional protected `aliases` map links an unoccupied legacy agent address or
 
 After outstanding obligations are resolved, the CEO can remove an alias or retire its registered recipient through the stopped-host grant replacement. Remove aliases that point to a retiring recipient in the same successor grant. Retired agent addresses and aliases stay reserved, and a continuing alias must keep its original canonical mailbox.
 
+### Temporary document ownership
+
+Use the optional protected `documentOwnerLeases` map for scoped temporary ownership of suite Markdown. Each exact document path maps to its registered `owner`, a Unix timestamp `expires` and the CEO's `decision` address@revision. The owner must match the installed documents map. PM and Scribe can request `document-owner` with the path and use the returned registry reference and digest in the Assigned `inputs`. The assignment must identify the same owner. The runtime checks the binding when dispatching, claiming, reviewing or performing effects for the document. Expiry holds that document's work while work outside its scope can continue.
+
+Reconcile affected work and stage the exact successor grant under `next-grant.json` while the host is stopped. The CEO uses `rebind` with its SHA-256 digest and the Scribe uses `confirm-rebind` with the identical digest. The Scribe receipt advances the tracked document registry and preserves its previous revisions. Install the approved successor grant after receipt, refresh the PM decision and create a fresh assignment using the new registry reference and digest before resuming. Repeat an interrupted confirmation using the same digest after the protected grant is installed to recover the committed receipt.
+
+## Reconcile a planned reboot
+
+Use `requirements-status` as CEO or PM to inspect the current intake digest and the digest used for the last activation. As CEO, send `plan-reboot` with a unique `id` and the current `requirementsSha256`. The host checks for pending file effects, pauses delivery and records the launch, generation, active increment evidence and running assignments in a protected receipt.
+
+Include the receipt's `reference` as `rebootPlan` in the next CEO `start`, `restart` or `resume`. The host verifies the requirements inventory against the actual source files before advancing the execution generation. Following a requirements change, reconcile the intake with the Product Owner and include the new `requirementsSha256` in the CEO request. Reconcile blocked assignments under the current generation before restarting their work. An active audit hold blocks activation.
+
 ## Assign work at the correct gate
 
 Each mailbox request resolves an existing Assigned revision in the protected delivery journal. The exact recipient, work kind, execution, approved plan, instruction digest, and permissions come from that revision. Claim rechecks the journal, live dependencies and suite decision.
@@ -95,6 +107,14 @@ Use `write` with a unique effect `id`, mailbox `assignment` ID, live `lease`, ex
 
 The PM freezes candidate bytes after the recorded construction effects are ready for review. The host checks the checkout inventory against the starting baseline and authorized effects. The TA approves a separate integration verification assignment against those frozen bytes, and the observer records the run from the approved literal command and logs. The host resolves independent acceptance, LSI evidence and reviewer decisions before completing the source work. Resolve recorded debt findings with the approved authorities before requesting increment closure.
 
+### Schema migration rehearsal
+
+For database migration work, the registered Database Architect approves the construction plan with a `migration` object. Set `script` to the exact created or replaced construction path and pin `sourceSchema`, `targetSchema`, `data`, `compatibility` and `recovery` by address@revision. The frozen candidate retains the applied script digest and the approving architect's canonical address.
+
+The Test Architect approves a controlled verification command for this candidate. The independent observer records the rehearsal log from approved representative data. The log is one JSON object with the exact frozen `migration` object and `checks` for `reconciliation`, `mixedVersions`, `restart` and `restoration`. Each check carries a passing `outcome` of `passed` and an `observation` describing the actual result. The Test Architect reviews the observations before approval.
+
+Immediately before promotion, the protected Scribe can call `migration-readiness` with the completed `item`, `candidate`, proposed `scriptSha256`, live `sourceSchema` and intended `targetSchema`. The read verifies the current candidate bytes, completed work, independent rehearsal and matching approvals. The suite release adapter must supply the independently observed inputs, enforce the release authorization and target, and record the actual migration and independent operational verification.
+
 ## Host operations
 
 | Caller | Command and protected request | Outcome |
@@ -107,9 +127,10 @@ The PM freezes candidate bytes after the recorded construction effects are ready
 | Any registered operator | status | Read counters, intake categories, reservations and agent activity. |
 | PO | discover | After the ready decision, inspect the ontology and requirements intake categories. Read original inputs from the adopted suite and obtain actual intake receipts from the Scribe. |
 | PM | send with id, to, message, optional item and priority, or a registered planning ID | Item defaults to id. Resolve a current Assigned journal revision and bind it to the message. An identical retry returns the recorded mailbox state. Higher priorities run first, then earlier arrival. |
-| Assigned actor | receive | Claim one manual message and obtain the approved assignment, message, lease and deadline. Null means no eligible assignment. |
+| Assigned actor | receive | Claim one manual message and obtain the approved assignment, message, lease, deadline, fresh activation ID and latest private checkpoint. Null means no eligible assignment. |
+| Assigned actor | worker-heartbeat with id and lease | Record liveness for the current manual execution. The heartbeat leaves the progress deadline and lease duration in force. |
 | Assigned actor | confirm-assignment with id, lease, assignment, understanding, outcome and preserve | Confirm the assigned journal SHA-256 and exact approved outcome, explain the understood outcome and supply the complete list of preserved behavior IDs. The command returns the receipt the protected Scribe needs for In Progress. |
-| Assigned actor | ack or fail with id, lease and result | Acknowledge as responded, needs-clarification, submitted or blocked using disposition. Submitted requires confirmed In Progress work. Fail records blocked. |
+| Assigned actor | ack or fail with id, lease and result | Acknowledge as responded, needs-clarification, submitted or blocked using disposition. A manual ack may include activation and a context object. Submitted requires confirmed In Progress work. Fail records blocked. |
 | PM | run | Claim one eligible provider message, dispatch and record its answer. Run concurrently up to the global and per-provider limits. |
 | PM or assignee | read with id | Inspect the saved assignment and result without exposing its lease. |
 | PM or designated owner | clarifications | Inspect recorded questions, their original assignments and owner decisions. An owner can see clarifications for their own assignments. |
@@ -117,16 +138,20 @@ The PM freezes candidate bytes after the recorded construction effects are ready
 | PM and auditor | pulse | Report service liveness at the adopted heartbeat intervals. A pulse cannot extend a worker lease. |
 | Supervisor | tick | Return expired IDs, block uncertain effects and pause on missing PM or auditor heartbeats. Schedule independently and route worker alerts to the PM and service alerts to the CEO. |
 | PM | retry with id | After recording reconciliation and reassignment in the journal, reserve a bounded recovery attempt and requeue the same instructions against the newer assignment and fresh execution. |
-| PM | recovery-scan | Report overdue activations and registered operation checks from the protected schedule. |
+| PM | recovery-scan | Record due worker nudges, activation deadlines, recovery deadlines and registered operation checks from the protected schedule. |
 | PM | activation-failed with id, assignment and evidence | Record an observed failed wake under the exact Assigned digest and a revisioned evidence reference. Preserve the attempt count. |
 | PM | register-operation with id, assignment, nextCheck and progress | Register a revisioned progress signal and finite check time as Unix seconds within a confirmed, live manual execution. |
+| Auditor | observe-operation with id, assignment and evidence | Record a fresh independent progress observation for the exact due check and live assignment. |
+| PM | review-operation with id, assignment and evidence | Record the PM's acknowledgement of the auditor's exact progress observation. |
 | PM, responsible owner, CEO, auditor or supervisor | recovery-incidents | Inspect incidents visible to the caller. Worker records are available to the PM, CEO and recorded owner. Oversight records are available to the CEO, auditor and supervisor. |
 | Supervisor | supervisor-recovery-start with target and id | Reserve one attempt for an observed oversight outage under its current generation. |
 | Supervisor | supervisor-recovery-failed with target, id and evidence | Record a revisioned failure observation. At exhaustion retain the hold and file a CEO decision request. |
-| Auditor | audit, hold with reason, release | Verify the chained log, pause execution or lift a hold. CEO resume is still required. |
+| Auditor | audit, audit-progress, hold with reason, release | Verify the chained log, observe overdue PM operation checks, pause execution or lift a hold. CEO resume is still required. |
 | Document owner | propose with id, job, lease, path, content and expected | Stage a scoped Markdown revision during confirmed In Progress work. Supply the prior file digest or null for creation. |
 | Scribe | publish with id | Recheck the active execution and authorized document operation, replace the file and verify the digest. A completed publication can be read back with the same ID. |
 | Scribe | delivery with command and any required identifiers | Call the [Ifx journal bridge](../samples/delivery/README.md#protected-runtime-bridge) using protected evidence. Start with command init, then activate under an authorized handoff while stopped. |
+
+For a manual checkpoint, send the exact `activation` from `receive` and an object in `context` with the acknowledgement. The host appends the checkpoint in the same transaction as the acknowledgement and returns `checkpointSha256`. The next authenticated claim for that address returns `checkpoint` with the prior context, activation, assignment and execution identifiers, and the digest chain. The checkpoint is a local continuity hint. The current grant, approved assignment and lease still control execution. Context is absent from provider dispatch, status, overview and mailbox reads.
 
 For journal transitions the Scribe stages the exact request, control and evidence under exclusive operator access. Match the current scope and delivery digests. At readiness the Scribe can request or define work. Include the registered `PlanningPurpose` in protected control for planning work. Advancing design requires a `design` receipt and the worker named in the grant. The journal adapter independently verifies the ontology against the authenticated suite root and applies transition, generation, integrity and integration checks. A protected request to record a blocked item can proceed under a hold. Assessment and confirmation of existing publication receipts are available at readiness.
 
@@ -147,6 +172,8 @@ The PO submits approval through `propose` with `ontologyChange` set to the reque
 Bind affected work to exact ontology entry references and hashes in the approved assignment inputs. The host holds affected executions and their recorded dependents after confirming a changed entry. Reconcile the journal and supply fresh matching inputs and evidence before retry. Unrelated ready work can continue with its unchanged entry pins. Design and implementation still require a shared current delivery baseline and decision that cover the published ontology.
 
 ## Independent duplicate analysis
+
+The scan receipt binds the installed Python executable, packaged runtime Python modules, and qualification helpers. After an upgrade, run the duplicate analyzer again before using the scan for acceptance or increment closure.
 
 Freeze the candidate through the existing construction workflow. The TA approves a separate verification plan with the exact absolute paths of the runtime Python executable and the installed [duplicate analyzer](scan_duplicates.py) as its two command arguments. The PM dispatches it to an independent worker. The observer runs the approved command with [verify_candidate.py](verify_candidate.py) against a disposable checkout of the same candidate and retains the report as the protected run log. The runner checks the candidate and analyzer digests before and after execution.
 
@@ -171,7 +198,9 @@ Stage the independently verified artifact descriptor in protected integration co
 
 ## Recovery and upgrades
 
-Queueing an eligible assignment records its activation deadline from the adopted worker recovery policy. Capacity waits and host restarts preserve the deadline. Claims check the deadline before issuing a lease. The PM and supervisor observe deadlines through their independent service loops. An overdue or failed wake stays blocked for PM reconciliation and a fresh assignment. Count recovery attempts at requeue, including reissues under a different mailbox ID. The PM and designated owner can inspect the recorded outcomes and exhaustion in the recovery record.
+Queueing an eligible assignment records its activation deadline from the adopted worker recovery policy. Capacity waits and host restarts preserve the deadline. Claims check the deadline before issuing a lease. The PM and supervisor observe deadlines through their independent service loops. An overdue or failed wake stays blocked for PM reconciliation and a fresh assignment. Count recovery attempts at requeue, including reissues under a different mailbox ID. The PM and designated owner can inspect the recorded outcomes and exhaustion in the recovery record. Use the assigned worker's mailbox read to retrieve the PM's durable nudges for the current execution. The PM records a due worker nudge once. A registered operation defers its progress check to the agreed time and still requires liveness.
+
+The auditor independently checks for registered operations whose PM response deadline elapsed before the PM recorded the auditor's independent progress observation. The due poll and service heartbeats leave that evidence obligation open. An overdue check creates a durable CEO decision request bound to the assignment and PM generation. The supervisor verifies the same check is still overdue before placing an oversight hold, including when both services are sending heartbeats.
 
 The supervisor records each oversight recovery attempt before an external replacement step and records its observed result outside the failing service. A repeated attempt ID returns the recorded attempt. Only one pending attempt is allowed per observed outage. The auditor supplies a reconciliation reference before releasing a hold with recorded attempts. An exhausted outage first requires a CEO decision. Executing and independently verifying an actual replacement still uses the installed suite's recovery procedure.
 
@@ -179,4 +208,4 @@ The CEO's first `init` records the suite, checkout, launch and runtime home in t
 
 Keep the private runtime.db and delivery.db across process restarts. When upgrading, retain existing mailbox and journal records. Reconcile unbound messages and active assignments that lack approved owner or preservation evidence, including pre-upgrade clarification requests. Obtain the owner's decision in the protected journal for any unresolved legacy clarification and issue a fresh approved assignment before resuming work. Service heartbeats update two local rows without extending the event log. Read-only status and heartbeat polling verify the current snapshot. The independent auditor and protected work operations verify the full chain. Audit independently and retain an external record of trusted receipts. The hash chain detects local inconsistencies and cannot attest to a complete database replacement. The supervisor must track scheduled service heartbeats, protect the CEO alert route and monitor PM and auditor availability outside the command process. A lease timeout alone cannot establish Governance recovery coverage. Do not approve any unexercised case.
 
-For a launch-preserving grant change, pause dispatch, reconcile all work and stop the host. Stage the approved replacement at next-grant.json in the protected home. The CEO invokes `rebind` with the exact file SHA-256 in `sha256`. After the database commits the successor pin, the operator replaces grant.json with the staged bytes. An interruption between these steps leaves the old grant blocked. Finish the approved replacement before resuming. Keep the same suite, canonical root and launch. Repeat qualification and obtain fresh decisions. Prior assignments linked to a superseded qualification cannot run. Preserve them for reconciliation and issue fresh assignment IDs.
+For a launch-preserving grant change, pause dispatch, reconcile all work and stop the host. Stage the approved replacement at next-grant.json in the protected home. The CEO invokes `rebind` with the exact file SHA-256 in `sha256`. Changes to [temporary document ownership](#temporary-document-ownership) also require the Scribe's confirmation. After the database commits the successor pin, the operator replaces grant.json with the staged bytes. An interruption between these steps leaves the old grant blocked. Finish the approved replacement before resuming. Keep the same suite, canonical root and launch. Repeat qualification and obtain fresh decisions. Prior assignments linked to a superseded qualification cannot run. Preserve them for reconciliation and issue fresh assignment IDs.

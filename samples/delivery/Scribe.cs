@@ -40,6 +40,17 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return journal.ReadFence(PmFence);
     }
 
+    public RecordRevision? RecoverTransition(string suite, string launch, string requestId, string requestHash)
+    {
+        RequireSuite(suite, launch);
+        Require(!string.IsNullOrWhiteSpace(requestId) && requestHash.Length == 64 &&
+            requestHash.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f'),
+            "Invalid transition recovery identity.");
+        var receipt = journal.Receipt("transition/" + requestId);
+        Require(receipt == null || Parse(receipt).Control.RequestHash == requestHash, "Request ID conflict.");
+        return receipt;
+    }
+
     private long ReadGeneration(string reference)
     {
         long generation = journal.ReadFence(PmFence);

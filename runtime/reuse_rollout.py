@@ -224,11 +224,20 @@ def check_assignment(home, suite, grant, state, assignment):
     else:
         require(not attached, "unregistered reuse migration ticket")
     for producer in related:
-        reference = state.get("reusePublicationByDecision", {}).get(extractions[producer])
-        guidance = state.get("reuseGuidanceByPublication", {}).get(reference)
-        require(guidance and guidance in state.get("closedReuseRollouts", {}),
-                "approved migration tickets govern dependent work until rollout reconciliation")
-        publication(home, suite, grant, state, reference)
+        _, published = current_rollout(home, suite, grant, state, producer,
+                                       "approved migration tickets govern dependent work until rollout reconciliation")
+        require(published["revision"] == dependencies[producer], "dependency differs from the rollout producer revision")
+
+
+def observed_migration(home, suite, grant, state, ticket, actor, work_revision, work_digest):
+    finished = completion(home, suite, grant, state, ticket["item"], work_revision, work_digest)
+    check_ticket(finished["scope"], finished["dependencies"], ticket)
+    independent(grant, finished["candidate"], actor, "agent/scribe")
+    for path, sha256 in finished["effects"].items():
+        check_effect(suite, path, sha256)
+    return receipt("reuse-migration", dict(ticket=ticket["reference"], component=ticket["component"],
+                   item=ticket["item"], revision=work_revision, workSha256=work_digest,
+                   publication=ticket["publication"], verification=finished["verification"], observer=actor))
 
 
 def record_migration(home, suite, grant, actor, state, request):
@@ -237,14 +246,7 @@ def record_migration(home, suite, grant, actor, state, request):
     ticket = state.get("reuseTickets", {}).get(request["ticket"])
     require(ticket, "current migration ticket required")
     resolve_guidance(home, suite, grant, state, ticket["guidance"])
-    finished = completion(home, suite, grant, state, ticket["item"], request["revision"], request["sha256"])
-    check_ticket(finished["scope"], finished["dependencies"], ticket)
-    independent(grant, finished["candidate"], actor, "agent/scribe")
-    for path, sha256 in finished["effects"].items():
-        check_effect(suite, path, sha256)
-    outcome = receipt("reuse-migration", dict(ticket=ticket["reference"], component=ticket["component"],
-                     item=ticket["item"], revision=request["revision"], workSha256=request["sha256"],
-                     publication=ticket["publication"], verification=finished["verification"], observer=actor))
+    outcome = observed_migration(home, suite, grant, state, ticket, actor, request["revision"], request["sha256"])
     outcomes = state.setdefault("reuseMigrations", {})
     require(outcomes.setdefault(ticket["reference"], outcome) == outcome, "migration outcome already recorded")
     return outcome
@@ -256,20 +258,53 @@ def check_migration_completion(home, suite, grant, state, item):
         resolve_guidance(home, suite, grant, state, state["reuseTickets"][ticket_ref]["guidance"])
 
 
-def close(home, suite, grant, state, request):
-    require(request.keys() == {"guidance"}, "expected SA guidance for rollout reconciliation")
-    guidance, published = resolve_guidance(home, suite, grant, state, request["guidance"])
+def reconciled_rollout(home, suite, grant, state, guidance, published):
     tickets = state.get("reuseTicketsByGuidance", {}).get(guidance["reference"], {})
     require(tickets.keys() == set(guidance["components"]), "issue tickets for the exact approved consumer set")
     outcomes = {}
     for component, reference in tickets.items():
         outcome = state.get("reuseMigrations", {}).get(reference)
         require(outcome and outcome["component"] == component, "independent migration required for " + component)
-        fresh = record_migration(home, suite, grant, outcome["observer"], state,
-                                 dict(ticket=reference, revision=outcome["revision"], sha256=outcome["workSha256"]))
+        ticket = state["reuseTickets"][reference]
+        require(ticket["guidance"] == guidance["reference"] and ticket["component"] == component
+                and ticket["publication"] == published["reference"], "migration ticket does not match current guidance")
+        fresh = observed_migration(home, suite, grant, state, ticket, outcome["observer"],
+                                   outcome["revision"], outcome["workSha256"])
+        require(fresh == outcome, "migration outcome changed")
         outcomes[component] = fresh["reference"]
-    item = receipt("reuse-rollout", dict(guidance=guidance["reference"], publication=published["reference"],
+    return receipt("reuse-rollout", dict(guidance=guidance["reference"], publication=published["reference"],
                    outcomes=outcomes))
+
+
+def close(home, suite, grant, state, request):
+    require(request.keys() == {"guidance"}, "expected SA guidance for rollout reconciliation")
+    guidance, published = resolve_guidance(home, suite, grant, state, request["guidance"])
+    item = reconciled_rollout(home, suite, grant, state, guidance, published)
     closed = state.setdefault("closedReuseRollouts", {})
     require(closed.setdefault(guidance["reference"], item) == item, "rollout reconciliation changed")
     return item
+
+
+def current_rollout(home, suite, grant, state, producer, missing_reason):
+    decision = state["reuseExtractions"][producer]
+    reference = state.get("reusePublicationByDecision", {}).get(decision)
+    guidance_ref = state.get("reuseGuidanceByPublication", {}).get(reference)
+    saved = state.get("closedReuseRollouts", {}).get(guidance_ref)
+    require(saved, missing_reason)
+    guidance, published = resolve_guidance(home, suite, grant, state, guidance_ref)
+    require(published["item"] == producer, "rollout belongs to a different IFX producer")
+    current = reconciled_rollout(home, suite, grant, state, guidance, published)
+    require(current == saved, "rollout reconciliation changed")
+    return current, published
+
+
+def increment_rollouts(home, suite, grant, state, completions):
+    extractions = state.get("reuseExtractions", {})
+    rollouts = {}
+    for producer in sorted(completions.keys() & extractions.keys()):
+        current, published = current_rollout(home, suite, grant, state, producer,
+                                             "Scribe rollout reconciliation required for increment work: " + producer)
+        require(published["workSha256"] == completions[producer],
+                "rollout does not match the increment's producer completion: " + producer)
+        rollouts[producer] = current["reference"]
+    return rollouts
