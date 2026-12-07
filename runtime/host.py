@@ -674,7 +674,7 @@ def apply(command, home, suite, grant, actor, p, state):
             recovery.close_worker(state, jobs[reconciled["id"]], now, "clarification reconciled")
         return response
     if command == "request-ontology-change":
-        return ontology_changes.request(suite, grant, actor, state, p)
+        return ontology_changes.request(home, suite, grant, actor, state, p)
     if command == "route-ontology-change":
         role("pm")
         require(set(p) == {"id", "job"}, "expected request and follow-up work")
@@ -838,7 +838,7 @@ def apply(command, home, suite, grant, actor, p, state):
                     "leaseSha256": digest(job["lease"])}
         saved = state["proposals"].get(p["id"])
         if saved is None:
-            ontology_changes.protect_update(suite, state, actor, p, job, proposal)
+            ontology_changes.protect_update(home, suite, state, actor, p, job, proposal)
             state["proposals"][p["id"]] = proposal
         else:
             require(all(saved[k] == value for k, value in proposal.items())
