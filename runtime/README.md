@@ -50,6 +50,10 @@ The [host](host.py) is a local command endpoint. An operator invokes it once per
 
 The optional `expires` field is a Unix timestamp. Revoke temporary installation permissions before readiness. The installed grant binds stable actor addresses, assignment routes, document ownership and provider selection. Map each activated agent to a [provider key](providers.md) or null for manual handling. Only explicitly authorized provider configurations may run. An optional `budget` object bounds aggregate `maxTokens` and `maxCostMicros` reservations for this launch. Each provider attempt reserves its configured maxima, including failed attempts. No reservation is refunded.
 
+The optional protected `aliases` map links an unoccupied legacy agent address or an `alias/<slug>` address to a registered mailbox in the same suite. Its values can point to another alias or use a suite-qualified form such as `orders/agent/developer`. The host rejects cycles, unknown targets, cross-suite routes and names already used by operators. Aliases grant no credentials or ownership. Dispatch resolves the canonical mailbox before assignment comparison and request deduplication, and queued work retains that mailbox address. PM notices retain rejected routes and their reasons.
+
+After outstanding obligations are resolved, the CEO can remove an alias or retire its registered recipient through the stopped-host grant replacement. Remove aliases that point to a retiring recipient in the same successor grant. Retired agent addresses and aliases stay reserved, and a continuing alias must keep its original canonical mailbox.
+
 ## Assign work at the correct gate
 
 Each mailbox request resolves an existing Assigned revision in the protected delivery journal. The exact recipient, work kind, execution, approved plan, instruction digest, and permissions come from that revision. Claim rechecks the journal, live dependencies and suite decision.
@@ -68,6 +72,16 @@ The PM dispatches exact requests from the authenticated grant's `planning` map o
 These purposes all map to the `planning` work kind in the Governance lifecycle. All other assignments, including implementation and executable tests, require `planned`. The host binds the required gate and the PM decision to the assignment and rechecks them when claiming work, retrying and recording a result. When a claim discovers superseded queued work, the host blocks it for reconciliation.
 
 For planning publications, list each approved Markdown path under `docs/business/`, `docs/design/`, `docs/adr/` or `docs/plan/` in `planningDocuments` and give its exact owner in `documents`. The owner must hold one of the roles above. Explicitly granted PO business documents remain available at readiness. The PO proposes the approved ontology and the Scribe publishes it. Design publications require the `design` check. Other publications require `planned`.
+
+For product-ranked work, configure the protected `outcomeWork` map from approved outcome IDs to exact work items. The PO uses `order-product-outcomes` with the complete ordered `outcomes`, the `expected` order revision, and the `rationale`. The PM uses `select-product-work` with the defined `item`, its current `revision`, and the PO `order` reference. The Scribe includes the returned `productSelection` receipt in the Assigned transition. The receipt records which higher-ranked items were blocked and why. Dispatch uses the recorded order for queue priority and checks current eligibility again at claim.
+
+## System Design approval
+
+Register the canonical SA-owned Markdown path in `systemDesign`, `documents`, and `planningDocuments` in the protected grant. The SA proposes the revision under the active assignment and the Scribe publishes it as the review candidate. The PM calls `submit-system-design` with the current publication ID and the observed contributor addresses, including the SA. The host freezes the publication ID, exact file digest, protected scope and ontology selection.
+
+The EA approves the ordinary route. The CEO can record a durable direction with `set-design-mandate`, `route` (`ea`, `ceo`, or `dual`) and `rationale`. The CEO and EA must use independent principals on the dual route. The host checks their principals against the recorded design contributors. Each required approver invokes `review-system-design` with the frozen `design` reference, `outcome` (`accepted` or `rejected`), and `evidenceSha256` for preserved review evidence at `reviews/<sha256>` in the protected home.
+
+Record the exact `design` and aggregate `approval` references in the protected delivery record as `systemDesign` and `designApproval` and refresh the planned PM decision. All required approvals must match the same current design, protected inputs, and mandate. Amendments and changed mandates require a fresh submission and decisions. Rejection or missing and changed evidence blocks planned execution. Installations without a configured `systemDesign` path retain their current setup until the protected grant is adopted and qualified. Independent observation establishes the completeness of the contributor and review evidence.
 
 ## Governed construction
 
@@ -102,7 +116,13 @@ The PM freezes candidate bytes after the recorded construction effects are ready
 | Designated owner | resolve-clarification with id, assignment and answer | Record an immutable decision under the exact original assignment SHA-256. Return its journal resolution reference. |
 | PM and auditor | pulse | Report service liveness at the adopted heartbeat intervals. A pulse cannot extend a worker lease. |
 | Supervisor | tick | Return expired IDs, block uncertain effects and pause on missing PM or auditor heartbeats. Schedule independently and route worker alerts to the PM and service alerts to the CEO. |
-| PM | retry with id | After recording reconciliation and reassignment in the journal, requeue the same instructions against the newer assignment and fresh execution within the retry limit. |
+| PM | retry with id | After recording reconciliation and reassignment in the journal, reserve a bounded recovery attempt and requeue the same instructions against the newer assignment and fresh execution. |
+| PM | recovery-scan | Report overdue activations and registered operation checks from the protected schedule. |
+| PM | activation-failed with id, assignment and evidence | Record an observed failed wake under the exact Assigned digest and a revisioned evidence reference. Preserve the attempt count. |
+| PM | register-operation with id, assignment, nextCheck and progress | Register a revisioned progress signal and finite check time as Unix seconds within a confirmed, live manual execution. |
+| PM, responsible owner, CEO, auditor or supervisor | recovery-incidents | Inspect incidents visible to the caller. Worker records are available to the PM, CEO and recorded owner. Oversight records are available to the CEO, auditor and supervisor. |
+| Supervisor | supervisor-recovery-start with target and id | Reserve one attempt for an observed oversight outage under its current generation. |
+| Supervisor | supervisor-recovery-failed with target, id and evidence | Record a revisioned failure observation. At exhaustion retain the hold and file a CEO decision request. |
 | Auditor | audit, hold with reason, release | Verify the chained log, pause execution or lift a hold. CEO resume is still required. |
 | Document owner | propose with id, job, lease, path, content and expected | Stage a scoped Markdown revision during confirmed In Progress work. Supply the prior file digest or null for creation. |
 | Scribe | publish with id | Recheck the active execution and authorized document operation, replace the file and verify the digest. A completed publication can be read back with the same ID. |
@@ -118,6 +138,14 @@ Escalation and decision records remain available during holds. Keep their text f
 
 Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records delivery and response dispositions. An automated provider can supply an advisory response. Confirmed manual work and the journal record govern consequential effects. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination. Stage independently retrieved bytes at `published/<sha256>` before `confirm-at`; the bridge hashes the bytes and checks the publication observation.
 
+## Change a published ontology entry
+
+The SA uses `request-ontology-change` with the request `id`, registered ontology `path`, expected publication digest `expected`, stable `entry`, source revision `source`, proposed `wording` and `reason`. The PM opens and dispatches the PO's registered discovery work with authority to update that document, then uses `route-ontology-change` with the request `id` and mailbox `job`. Read the resulting decision and publication history with `ontology-changes`.
+
+The PO submits approval through `propose` with `ontologyChange` set to the request ID and `rationale` alongside the existing publication parameters. Keep the replacement scoped to the requested entry and increment its revision. To reject or defer the request use `dispose-ontology-change` with `id`, `job`, `lease`, `disposition` and `rationale`. The existing Scribe command publishes the approved bytes and confirms readback.
+
+Bind affected work to exact ontology entry references and hashes in the approved assignment inputs. The host holds affected executions and their recorded dependents after confirming a changed entry. Reconcile the journal and supply fresh matching inputs and evidence before retry. Unrelated ready work can continue with its unchanged entry pins. Design and implementation still require a shared current delivery baseline and decision that cover the published ontology.
+
 ## Independent duplicate analysis
 
 Freeze the candidate through the existing construction workflow. The TA approves a separate verification plan with the exact absolute paths of the runtime Python executable and the installed [duplicate analyzer](scan_duplicates.py) as its two command arguments. The PM dispatches it to an independent worker. The observer runs the approved command with [verify_candidate.py](verify_candidate.py) against a disposable checkout of the same candidate and retains the report as the protected run log. The runner checks the candidate and analyzer digests before and after execution.
@@ -130,11 +158,22 @@ The SA uses `decide-duplicate-proposal` with the exact proposal reference and ra
 
 Carry the current scan reference in `Receipts.duplicateScan` for protected acceptance and completion. The runtime verifies the recorded dispositions and applicable debt before those transitions and again at increment closure. Repeat the scan and affected reviews on candidate drift. Keep the scanner reports, decision evidence and run logs in the protected home.
 
+## Roll out an approved IFX capability
+
+1. Bind the SA's shared-extraction decision to the IFX producer's approved assignment and complete the producer through independent candidate verification.
+2. The Scribe uses `publish-ifx-capability` with the decision, completed work revision and digest, artifact path and versioned capability address. The observer reads the authoritative Surface Area with `read-ifx-capability` and uses `observe-ifx-capability` against the exact publication.
+3. The SA uses `guide-ifx-reuse` with the exact publication and availability references. The guidance identifies the existing scoped consumer architects. The PM uses `issue-ifx-migration` to bind one work item per approved component. Each migration binds the ticket and completed producer revision in its assignment.
+4. The observer uses `record-ifx-migration` after independent verification and completion for each consumer. The Scribe uses `close-ifx-rollout` after reconciling all current observations. Work that depends on the rollout waits for that record.
+
 ## Release artifact verification
 
 Stage the independently verified artifact descriptor in protected integration control and the exact artifact bytes at `evidence/release-artifact.bin`. The Scribe rechecks those bytes at acceptance and completion. A changed verified build requires fresh acceptance. For promotion, stage the protected authorization and exact bytes, then invoke the Scribe's `delivery` action with `command: promote-release`. Witness the same verified artifact at the external release boundary. The [delivery adapter procedure](../samples/delivery/README.md#release-artifact-verification) defines the protected inputs.
 
 ## Recovery and upgrades
+
+Queueing an eligible assignment records its activation deadline from the adopted worker recovery policy. Capacity waits and host restarts preserve the deadline. Claims check the deadline before issuing a lease. The PM and supervisor observe deadlines through their independent service loops. An overdue or failed wake stays blocked for PM reconciliation and a fresh assignment. Count recovery attempts at requeue, including reissues under a different mailbox ID. The PM and designated owner can inspect the recorded outcomes and exhaustion in the recovery record.
+
+The supervisor records each oversight recovery attempt before an external replacement step and records its observed result outside the failing service. A repeated attempt ID returns the recorded attempt. Only one pending attempt is allowed per observed outage. The auditor supplies a reconciliation reference before releasing a hold with recorded attempts. An exhausted outage first requires a CEO decision. Executing and independently verifying an actual replacement still uses the installed suite's recovery procedure.
 
 The CEO's first `init` records the suite, checkout, launch and runtime home in the private authority registry. Use one authorized `authorityHome` for the suite. The default is `~/.vc-framework-authority`. Re-run `init` on the adopted protected home to register an existing installation before dispatch. Resolve outstanding work before changing an address, and retain retired identities in the registry.
 

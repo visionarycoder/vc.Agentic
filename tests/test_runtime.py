@@ -274,6 +274,34 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call("start")
 
+    def test_activation_deadline_survives_restart_and_fences_claim(self):
+        self.assign("waiting", "po", "task")
+        self.call("send", "pm", id="waiting", to="agent/po", message="task")
+        timer = self.call("read", "pm", id="waiting")["activation"]
+        self.call("restart")
+        self.assertEqual(self.call("read", "pm", id="waiting")["activation"], timer)
+        with patch("time.time", return_value=timer["due"]):
+            self.assertIsNone(self.call("receive", "po"))
+            self.assertEqual(self.call("recovery-scan", "pm")["activationMisses"], ["waiting"])
+            self.assertEqual(self.call("recovery-scan", "pm")["activationMisses"], [])
+        incident, = self.call("recovery-incidents", "pm")["workers"]
+        self.assertEqual(incident["attempts"], [])
+        for revision in range(4, 7):
+            self.assign("waiting", "po", "task", revision=revision)
+            self.call("retry", "pm", id="waiting")
+            binding = self.call("read", "pm", id="waiting")["assignment"]
+            report = dict(id="waiting", assignment=binding["sha256"], evidence=f"observer/activation@{revision}")
+            with self.assertRaisesRegex(ValueError, "requires pm"):
+                self.call("activation-failed", "po", **report)
+            self.assertEqual(self.call("activation-failed", "pm", **report),
+                             self.call("activation-failed", "pm", **report))
+            self.call("restart")
+        self.assign("waiting", "po", "task", revision=7)
+        for command, data in (("retry", {"id": "waiting"}),
+                              ("send", dict(id="other-id", item="waiting", to="agent/po", message="task"))):
+            with self.assertRaisesRegex(ValueError, "recovery exhausted"):
+                self.call(command, "pm", **data)
+
     def test_recovery_fences_old_leases(self):
         self.assertEqual(len(self.call("discover", "po")["intake"]), 2)
         job = dict(id="one", to="agent/po", message="task")
@@ -359,7 +387,7 @@ class RuntimeTests(unittest.TestCase):
         next_grant.replace(self.home / "grant.json")
         self.call("start")
         with patch.dict(qualify.checker, load_policy=lambda _: dict(pmRecoverySeconds=5, auditorHeartbeatSeconds=5,
-                                                                  missedHeartbeatThreshold=2)):
+                                                                  missedHeartbeatThreshold=2, maxSupervisorRecoveryAttempts=3)):
             with patch("host.time.monotonic", return_value=10):
                 self.call("pulse", "pm")
                 self.call("pulse", "auditor")
@@ -368,6 +396,26 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.call("status")["state"], "paused")
         with self.assertRaises(ValueError):
             self.call("resume")
+        self.call("release", "auditor")
+        self.call("resume")
+        with patch.dict(qualify.checker, load_policy=lambda _: dict(pmRecoverySeconds=5, auditorHeartbeatSeconds=5,
+                                                                  missedHeartbeatThreshold=2, maxSupervisorRecoveryAttempts=3)):
+            with patch("host.time.monotonic", return_value=20):
+                self.call("pulse", "pm")
+                self.call("pulse", "auditor")
+            with patch("host.time.monotonic", return_value=26):
+                self.assertEqual(self.call("tick", "supervisor")["alerts"], ["agent/pm"])
+        old, current = self.call("recovery-incidents", "supervisor")["oversight"]
+        self.assertEqual(old["generation"], current["generation"])
+        self.assertIn("reconciled", old)
+        request = dict(target="agent/pm", id="bounded")
+        started = self.call("supervisor-recovery-start", "supervisor", **request)
+        with self.assertRaisesRegex(ValueError, "pending recovery"):
+            self.call("supervisor-recovery-start", "supervisor", **dict(request, id="parallel"))
+        with self.assertRaisesRegex(ValueError, "requires supervisor"):
+            self.call("supervisor-recovery-failed", "pm", **request, evidence="observer/failed@1")
+        self.call("supervisor-recovery-failed", "supervisor", **request, evidence="observer/failed@1")
+        self.assertEqual(self.call("supervisor-recovery-start", "supervisor", **request), started)
         fixture.write(self.home / "grant.json", dict(self.grant, operators={"agent/ceo": "invalid"}))
         with self.assertRaisesRegex(ValueError, "credentials"):
             self.call("status")

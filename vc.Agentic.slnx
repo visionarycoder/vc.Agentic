@@ -1404,21 +1404,27 @@
   </Folder>
   <Folder Name="/runtime/">
     <File Path="runtime/README.md" />
+    <File Path="runtime/addressing.py" />
     <File Path="runtime/assignments.py" />
     <File Path="runtime/authority.py" />
     <File Path="runtime/clone_review.py" />
     <File Path="runtime/construction.py" />
     <File Path="runtime/debt.py" />
     <File Path="runtime/delivery.py" />
+    <File Path="runtime/design_review.py" />
     <File Path="runtime/exercise.py" />
     <File Path="runtime/files.py" />
     <File Path="runtime/host.py" />
     <File Path="runtime/inspection.py" />
+    <File Path="runtime/ontology_changes.py" />
+    <File Path="runtime/product_priority.py" />
     <File Path="runtime/provenance.py" />
     <File Path="runtime/providers.md" />
     <File Path="runtime/providers.py" />
     <File Path="runtime/qualification.md" />
     <File Path="runtime/qualify.py" />
+    <File Path="runtime/recovery.py" />
+    <File Path="runtime/reuse_rollout.py" />
     <File Path="runtime/scan_duplicates.py" />
     <File Path="runtime/service.md" />
     <File Path="runtime/service.py" />
@@ -1475,6 +1481,7 @@
     <File Path="tests/test_inspection.py" />
     <File Path="tests/test_instruction_consistency.py" />
     <File Path="tests/test_portable_records.py" />
+    <File Path="tests/test_reuse_rollout.py" />
     <File Path="tests/test_runtime.py" />
     <File Path="tests/test_scan_duplicates.py" />
     <File Path="tests/test_skill_maintenance.py" />
