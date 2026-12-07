@@ -163,6 +163,9 @@ def approve(home, suite, grant, state, request, decision):
     reference = f"verification/{request['id']}@1"
     review = dict(reference=reference, approval=f"review/{request['id']}@1", id=request["id"],
                   generation=state["generation"], candidate=item["reference"], resultSha256=record["resultSha256"])
+    if "migration" in item:
+        proof = digest(encode({"migration": item["migration"], "review": review}))
+        review["migration"] = f"migration/{proof}@1"
     require(state.setdefault("verificationApprovals", {}).setdefault(reference, review) == review,
             "verification approval changed")
     return review
@@ -194,6 +197,7 @@ def accepted(home, suite, state, item, receipts, decision):
     require(review and review["candidate"] == reference and review["approval"] == receipts.get("approvals")
             and review["generation"] == state["generation"],
             "resolve a passing independent test and its current TA approval")
+    require(receipts.get("migration") == review.get("migration"), "migration receipt differs from the approved rehearsal")
     run = state["verificationRuns"][review["id"]]
     check_verification_log(home, current, run)
     decisions = state.get("candidateReviews", {}).get(reference, {})

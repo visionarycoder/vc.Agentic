@@ -643,6 +643,9 @@ def apply(command, home, suite, grant, actor, p, state):
         return {"state": "running", "generation": state["generation"]}
     require(state["state"] == "running", "host is not running")
     if command == "delivery":
+        if action == "promote-release":
+            from migrations import check_release
+            check_release(home, suite, grant, state, evidence)
         if action == "advance" and request["Target"] == "Assigned":
             assignment = dict(item=request["Item"], worker=control["Worker"], kind=request["Kind"],
                               plan=control["Receipts"]["plan"], scope=control["Assignment"],

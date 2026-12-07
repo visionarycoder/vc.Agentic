@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 
 from assignments import REFERENCE, matches, nonempty
-from qualify import checker, require
+from qualify import checker, read, require
 
 
 REFERENCES = ("sourceSchema", "targetSchema", "data", "compatibility", "recovery")
@@ -61,4 +61,32 @@ def readiness(home, suite, grant, state, request, decision):
     require(migration and all(request[key] == migration[key] for key in ("scriptSha256", "sourceSchema", "targetSchema")),
             "promotion inputs differ from the approved migration")
     return dict(candidate=item["reference"], migration=migration, rehearsal=review["reference"],
-                approval=review["approval"], workRevision=record["Revision"], workSha256=record["Sha256"])
+                approval=review["approval"], proof=review["migration"],
+                workRevision=record["Revision"], workSha256=record["Sha256"])
+
+
+def check_release(home, suite, grant, state, decision):
+    from files import revision, target
+
+    observation = read(target(home, "release-promotion.json"))
+    proofs = observation.get("MigrationProofs")
+    if proofs is None:
+        return
+    require(isinstance(proofs, dict), "invalid migration promotion proofs")
+    if not proofs:
+        return
+    inventory = read(target(home, "release-migrations.json"))
+    require(inventory.keys() == {"releaseSha256", "artifactSha256", "target", "migrations"}
+            and inventory["releaseSha256"] == observation["CompletedSha256"]
+            and inventory["artifactSha256"] == observation["ArtifactSha256"]
+            and inventory["target"] == observation["Target"]
+            and isinstance(inventory["migrations"], dict) and inventory["migrations"].keys() == proofs.keys(),
+            "migration inventory differs from the approved release and target")
+    for item, proposed in inventory["migrations"].items():
+        require(isinstance(proposed, dict) and proposed.keys() == {"candidate", "scriptSha256", "sourceSchema", "targetSchema"},
+                "invalid release migration inputs")
+        binding = readiness(home, suite, grant, state, dict(proposed, item=item), decision)
+        script_digest = binding["migration"]["scriptSha256"]
+        script = target(home, "evidence/release-migrations/" + script_digest + ".bin")
+        require(binding["proof"] == proofs[item] and revision(script) == script_digest,
+                "selected release migration bytes differ from the rehearsed digest: " + item)

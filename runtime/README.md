@@ -115,6 +115,8 @@ The Test Architect approves a controlled verification command for this candidate
 
 Immediately before promotion, the protected Scribe can call `migration-readiness` with the completed `item`, `candidate`, proposed `scriptSha256`, live `sourceSchema` and intended `targetSchema`. The read verifies the current candidate bytes, completed work, independent rehearsal and matching approvals. The suite release adapter must supply the independently observed inputs, enforce the release authorization and target, and record the actual migration and independent operational verification.
 
+Record the Test Architect's `migration` receipt from verification approval in the source work's Accepted and Completed controls. Include every migration's exact completed work revision among the release integration prerequisites. When calling `delivery promote-release`, stage `MigrationProofs` in `release-promotion.json` as a map from migration work IDs to those receipts. Stage `release-migrations.json` with the completed integration record's `releaseSha256`, selected package `artifactSha256`, authorized `target` and a `migrations` map keyed by the same work IDs. Each entry carries the proposed candidate, script digest, live source schema and target schema using the `migration-readiness` names. Independently retrieve each proposed migration from the selected release package into `evidence/release-migrations/<scriptSha256>.bin`. The host rechecks these bytes and evidence before the adapter records promotion. The promotion receipt preserves the exact migration proofs together with the package and target.
+
 ## Host operations
 
 | Caller | Command and protected request | Outcome |

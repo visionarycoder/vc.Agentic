@@ -87,12 +87,22 @@ internal sealed class Scribe(SqliteRevisionStore journal)
             "Release authorization differs from the completed candidate or artifact.");
         Require(ReleaseArtifact.IsReference(observation.Target) && ReleaseArtifact.IsReference(observation.Authorization),
             "Invalid release target or promotion authorization.");
-        CheckPrerequisites(completed.Change);
+        var migrations = new Dictionary<string, string>(StringComparer.Ordinal);
+        CheckDependencies(completed.Change.Dependencies, new HashSet<string> { observation.Item }, migrations: migrations);
+        Require((observation.MigrationProofs?.Count ?? 0) == migrations.Count &&
+                migrations.All(binding => observation.MigrationProofs?.GetValueOrDefault(binding.Key) == binding.Value),
+            "Promotion must bind every registered migration rehearsal.");
 
         using var readback = ReleaseArtifact.OpenVerified(artifact, artifactPath);
         var targetIdentity = JsonSerializer.SerializeToUtf8Bytes(new { artifact.Artifact, observation.Target });
         string address = "release-promotion/" + Convert.ToHexStringLower(SHA256.HashData(targetIdentity));
-        string content = JsonSerializer.Serialize(new { Observation = observation, Artifact = artifact });
+        var trackedProofs = migrations.Count == 0 ? null : migrations.OrderBy(binding => binding.Key, StringComparer.Ordinal)
+            .ToDictionary(binding => binding.Key, binding => binding.Value);
+        string content = JsonSerializer.Serialize(new
+        {
+            Observation = observation with { MigrationProofs = trackedProofs },
+            Artifact = artifact
+        });
         return journal.CommitIfCurrent(PmFence, generation, address, 0, address, content);
     }
 
@@ -282,7 +292,8 @@ internal sealed class Scribe(SqliteRevisionStore journal)
     }
 
     private void CheckDependencies(Dictionary<string, long> dependencies, HashSet<string> visited,
-        Dictionary<string, (string Reference, ContractArtifact Artifact)>? publications = null)
+        Dictionary<string, (string Reference, ContractArtifact Artifact)>? publications = null,
+        Dictionary<string, string>? migrations = null)
     {
         foreach (var (id, revision) in dependencies)
         {
@@ -292,7 +303,12 @@ internal sealed class Scribe(SqliteRevisionStore journal)
             Require(dependency.Change.Target == "Completed", "Incomplete dependency: " + id);
             if (publications != null && dependency.Change.Kind == "contract")
                 publications.Add(id, ContractPublication.Resolve(journal, record, dependency));
-            if (visited.Add(id)) CheckDependencies(dependency.Change.Dependencies, visited);
+            if (migrations != null && dependency.Control.Receipts.TryGetValue("migration", out string? proof))
+            {
+                Require(ReleaseArtifact.IsReference(proof), "Invalid migration rehearsal: " + id);
+                migrations[id] = proof;
+            }
+            if (visited.Add(id)) CheckDependencies(dependency.Change.Dependencies, visited, migrations: migrations);
         }
     }
 
