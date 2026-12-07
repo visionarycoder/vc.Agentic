@@ -503,11 +503,18 @@ def apply(command, home, suite, grant, actor, p, state):
             assignment = dict(item=request["Item"], worker=control["Worker"], kind=request["Kind"],
                               plan=control["Receipts"]["plan"], scope=control["Assignment"])
             construction_plan(assignment, evidence, baseline=True)
-        if (action == "advance" and request["Target"] in ("Accepted", "Completed")
-                and any(j.get("item") == request["Item"] and j.get("construction")
-                        and j.get("assignment", {}).get("execution") == request["Execution"] for j in jobs.values())):
-            import provenance
-            provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
+        if action == "advance" and request["Target"] in ("Accepted", "Completed"):
+            from construction import KINDS
+            if request["Kind"] in KINDS:
+                require(any(j.get("item") == request["Item"] and j.get("construction") and j["state"] == "submitted"
+                            and j.get("assignment", {}).get("execution") == request["Execution"] for j in jobs.values()),
+                        "current source assignment must be submitted")
+                import provenance
+                provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
+            elif request["Kind"] == "integration":
+                from clone_review import resolved
+                receipts = control["Receipts"]
+                resolved(home, suite, grant, state, receipts.get("duplicateScan"), receipts["candidate"], evidence)
         response = journal()
         if reconciled is not None:
             entry = response["result"]
@@ -518,6 +525,11 @@ def apply(command, home, suite, grant, actor, p, state):
     if command == "discover":
         role("po")
         return {"intake": state["intake"], "suiteId": grant["suiteId"]}
+    if command in ("record-duplicate-scan", "review-duplicate", "decide-duplicate-proposal"):
+        import clone_review
+        operation = {"record-duplicate-scan": clone_review.capture, "review-duplicate": clone_review.review,
+                     "decide-duplicate-proposal": clone_review.decide}[command]
+        return operation(home, suite, grant, actor, state, p, evidence)
     if command in ("audit-debt", "justify-debt", "defer-debt", "request-increment-closure", "close-increment"):
         import debt
         if command == "audit-debt":

@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-05"
+updated: "2026-12-06"
 ---
 
 # Local agent runtime
@@ -117,6 +117,18 @@ At acceptance, the protected harness supplies an independent TA verification rec
 Escalation and decision records remain available during holds. Keep their text free of sensitive details. A supervisor hold is visible in `overview` even if sending an alert failed. The operator must retain a separate route to the CEO for failures that prevent recording the alert.
 
 Use the Ifx delivery journal for authoritative work transitions and portable publication receipts. The local mailbox records delivery and response dispositions. An automated provider can supply an advisory response. Confirmed manual work and the journal record govern consequential effects. A response never approves a work transition. Scribe file replacement provides a local read-back digest. Confirm portable revisions separately against the protected destination. Stage independently retrieved bytes at `published/<sha256>` before `confirm-at`; the bridge hashes the bytes and checks the publication observation.
+
+## Independent duplicate analysis
+
+Freeze the candidate through the existing construction workflow. The TA approves a separate verification plan with the exact absolute paths of the runtime Python executable and the installed [duplicate analyzer](scan_duplicates.py) as its two command arguments. The PM dispatches it to an independent worker. The observer runs the approved command with [verify_candidate.py](verify_candidate.py) against a disposable checkout of the same candidate and retains the report as the protected run log. The runner checks the candidate and analyzer digests before and after execution.
+
+After the successful run is submitted, the observer invokes `record-duplicate-scan` with the verification assignment ID. The scan receipt binds the frozen candidate, comparison corpus, observed run and report digests. The built-in analyzer searches exact blocks of at least four nonblank normalized lines across the governed source, test, infrastructure and generated text inventory. Findings include exact file and line ranges. The report identifies skipped assets and scope limits. A recognized source file with unsupported text encoding fails the run.
+
+The exact suite-local IFX AA records a reasoned `review-duplicate` decision with the scan reference and finding ID. Register that architect under `agent/aa/ifx` or set the protected `cloneArchitect` grant field to the exact suite-local IFX component architect. A dismissal records why the matching behavior should remain separate. A local disposition identifies the component and corrective work. A proposal identifies the affected components for SA review.
+
+The SA uses `decide-duplicate-proposal` with the exact proposal reference and rationale. An approval records the permitted components, dependencies, migration constraints and System Design disposition. A declined extraction retains the applicable debt obligation. Use a fresh independently observed scan and decision when the original classification changes.
+
+Carry the current scan reference in `Receipts.duplicateScan` for protected acceptance and completion. The runtime verifies the recorded dispositions and applicable debt before those transitions and again at increment closure. Repeat the scan and affected reviews on candidate drift. Keep the scanner reports, decision evidence and run logs in the protected home.
 
 ## Release artifact verification
 

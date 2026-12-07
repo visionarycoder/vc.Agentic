@@ -1,0 +1,56 @@
+"""Check deterministic source locations and overlapping clone windows."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+
+SCANNER = Path(__file__).resolve().parents[1] / "runtime/scan_duplicates.py"
+
+
+class DuplicateScanTests(unittest.TestCase):
+    def exercise(self, files):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "-q", root], check=True, capture_output=True)
+            for name, content in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            command = [sys.executable, SCANNER]
+            result = subprocess.run(command, cwd=root, check=True, capture_output=True, timeout=30)
+            self.assertEqual(subprocess.run(command, cwd=root, check=True, capture_output=True, timeout=30).stdout,
+                             result.stdout)
+            return json.loads(result.stdout)
+
+    def test_merges_windows_and_preserves_exact_source_ranges(self):
+        body = b"load(input);\ncheck(input);\nconvert(input);\npersist(input);\nreturn input;\n"
+        report = self.exercise({
+            "src/Orders/Generated.cs": b"int Orders()\n" + body,
+            "tests/Shipping/Verification.cs": b"int Verify()\n\n" + body.replace(b"\n", b"\r\n  "),
+            "infra/image.bin": b"\x00\xff\x12",
+            "docs/Example.cs": body
+        })
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["scannedFiles"], 2)
+        self.assertEqual(list(report["skippedFiles"]), ["infra/image.bin"])
+        self.assertEqual(list(report["findings"].values()), [[
+            dict(path="src/Orders/Generated.cs", line=2, endLine=6),
+            dict(path="tests/Shipping/Verification.cs", line=3, endLine=7)
+        ]])
+
+    def test_never_reports_overlapping_windows_as_two_occurrences(self):
+        report = self.exercise({"src/orders.cs": b"value++;\n" * 7})
+        self.assertEqual(report["findings"], {})
+
+    def test_known_source_with_unreadable_encoding_fails_the_scan(self):
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.exercise({"src/Orders.cs": b"\x00\xff\x12"})
+        self.assertIn(b"unsupported encoding for scan source: src/Orders.cs", error.exception.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

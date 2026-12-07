@@ -87,6 +87,9 @@ def design(suite, grant, state, request, decision):
             "register a separate observer and Test Architect")
     independent(grant, item, request["worker"], "agent/observer", "agent/ta")
     approval = dict(request, sha256=item["sha256"], generation=state["generation"])
+    from clone_review import analyzer_fingerprint, duplicate_analyzer
+    if len(argv) > 1 and Path(argv[1]) == Path(duplicate_analyzer()[1]):
+        approval["analyzerSha256"] = analyzer_fingerprint(argv)
     require(state.setdefault("verificationPlans", {}).setdefault(request["id"], approval) == approval,
             "verification plan changed, use a new assignment")
     return approval
@@ -98,7 +101,7 @@ def verification_assignment(suite, grant, state, key, worker, reference, decisio
             and approval["generation"] == state["generation"], "missing Test Architect verification plan")
     item = candidate(suite, state, reference, decision)
     independent(grant, item, worker, "agent/observer", "agent/ta")
-    return {k: approval[k] for k in ("candidate", "sha256", "command")}
+    return {k: approval[k] for k in ("candidate", "sha256", "command", "analyzerSha256") if k in approval}
 
 
 def task(suite, grant, actor, state, request, decision, now):
@@ -115,9 +118,8 @@ def task(suite, grant, actor, state, request, decision, now):
 
 
 def observe(home, suite, grant, state, observation, decision, now):
-    require(observation.keys() == {"id", "execution", "candidate", "sha256", "command", "exitCode", "outputSha256"},
-            "invalid controlled result")
     expected = task(suite, grant, "agent/observer", state, {"id": observation["id"]}, decision, now)
+    require(observation.keys() == expected.keys() | {"exitCode", "outputSha256"}, "invalid controlled result")
     require(all(observation[k] == v for k, v in expected.items()) and type(observation["exitCode"]) is int
             and hash_value(observation["outputSha256"]), "test result does not match the live dispatch")
     require(revision(target(home, "verification/" + expected["id"] + ".log")) == observation["outputSha256"],
@@ -132,6 +134,7 @@ def approve(home, suite, grant, state, request, decision):
     require(request.keys() == {"id", "resultSha256"}, "expected verification result digest")
     job = state["jobs"][request["id"]]
     record = state.get("verificationRuns", {}).get(request["id"])
+    require(not record or "analyzerSha256" not in record, "duplicate analysis cannot establish functional verification")
     require(record and record["resultSha256"] == request["resultSha256"] and record["exitCode"] == 0
             and job["state"] == "submitted" and job["evidence"] == decision and record["execution"] == job["assignment"]["execution"]
             and job["generation"] == state["generation"], "missing or failed independent verification")
@@ -198,3 +201,5 @@ def integrity(home, suite, grant, state, item, receipts, decision):
     require(manifest["verifications"] and all(
         entry["artifact"] == review["reference"] and entry["verifier"] == worker and entry["outcome"] == "passed"
         for entry in manifest["verifications"]), "LSI verification differs from the controlled execution")
+    from clone_review import resolved
+    resolved(home, suite, grant, state, receipts.get("duplicateScan"), review["candidate"], decision)
