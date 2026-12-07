@@ -9,6 +9,7 @@ import time
 
 import assignments
 import host
+from recovery import ACTIVATION_REASONS
 from host import encode, require
 from qualify import OntologyPrerequisitePending, checker, read
 
@@ -94,14 +95,21 @@ def serve(home, suite, once=False, role=None):
             policy = checker["load_policy"](Path(grant["governance"]) / "templates/agent-context/recovery-policy.json")
             next_beat = time.monotonic() + policy["pmHeartbeatSeconds" if pm else "auditorHeartbeatSeconds"]
         if pm and state == "running":
+            result.update(call("recovery-scan"))
+            if result["activationMisses"]:
+                status = call("overview")
             jobs = status["jobs"]
+            waiting = [job["id"] for job in jobs if job["state"] == "blocked" and job.get("reason") in ACTIVATION_REASONS]
+            if waiting:
+                result["waitingForActivationRecovery"] = waiting
             existing = {job["id"] for job in jobs}
             escalated = {d["id"] for d in status["decisions"]}
             if status["pendingClarifications"]:
                 result["waitingForClarification"] = status["pendingClarifications"]
             for job in jobs:
                 key = f"blocked-{job['id']}-{job['attempts']}"
-                if job["state"] == "blocked" and job.get("reason") != "owner clarification pending" and key not in escalated:
+                if (job["state"] == "blocked" and job.get("reason") not in (*ACTIVATION_REASONS, "owner clarification pending")
+                        and key not in escalated):
                     call("escalate", id=key, question="Review assignment " + job["id"] + ": " + job["reason"])
             for key, item in grant.get("planning", {}).items():
                 if key not in existing:
@@ -123,7 +131,7 @@ def serve(home, suite, once=False, role=None):
                 if code:
                     call("escalate", id=f"dispatch-{time.time_ns()}", question="Dispatch failed. Reconcile blocked work.")
                     raise RuntimeError("dispatch failed, reconcile before restarting")
-        if once or state == "stopped" or result.get("alerts") or result.get("expired"):
+        if once or state == "stopped" or any(result.get(k) for k in ("alerts", "expired", "activationMisses", "operationChecks")):
             print(encode(result), flush=True)
         if once or state == "stopped":
             return
