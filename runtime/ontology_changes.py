@@ -50,25 +50,49 @@ def current(suite, state, path):
     return proposal
 
 
-def request(suite, grant, actor, state, payload):
+def require_approved_domain(home, path, entry):
+    from qualify import read
+
+    domain = entry.split("/")[1]
+    scope = read(target(home, "scope.json"))
+    baseline = read(target(home, "delivery.json"))
+    require(any(domain in outcome.get("ontologyDomains", []) for outcome in scope["outcomes"].values()
+                if outcome.get("disposition") == "required")
+            and any(document["path"] == path and domain in document["ontologyDomains"]
+                    for document in baseline.get("ontologies", [])),
+            "new ontology domains require separately approved scope and initial publication")
+
+
+def request(home, suite, grant, actor, state, payload):
     from assignments import REFERENCE as SOURCE_REFERENCE, matches, nonempty
 
     require(actor == "agent/sa", "requires SA")
-    require(set(payload) == {"id", "path", "expected", "entry", "source", "wording", "reason"}
-            and all(nonempty(payload[key]) for key in payload) and matches(SOURCE_REFERENCE, payload["source"]),
+    fields = {"id", "path", "expected", "entry", "source", "wording", "reason"}
+    operation = payload.get("operation", "revise")
+    require(fields <= payload.keys() <= fields | {"operation"}
+            and all(nonempty(payload[key]) for key in payload) and matches(SOURCE_REFERENCE, payload["source"])
+            and re.fullmatch(ENTRY, payload["entry"]) and operation in ("add", "revise"),
             "expected an addressed ontology change with source revision")
     path = payload["path"]
     require(is_ontology(path) and grant["documents"].get(path) == "agent/po", "unregistered ontology")
     cases = state.setdefault("ontologyChanges", {})
     original = {**payload, "requester": actor}
+    if operation == "revise":
+        original.pop("operation", None)
     if payload["id"] in cases:
         item = cases[payload["id"]]
         require(all(item[key] == value for key, value in original.items()), "ontology request ID reused")
         return item
     publication = current(suite, state, path)
     entry = entries(publication["content"]).get(payload["entry"])
-    require(entry is not None and publication["published"] == payload["expected"], "stale ontology request")
-    item = dict(original, before=f"{payload['entry']}@{entry[0]}", entrySha256=entry[1])
+    require(publication["published"] == payload["expected"], "stale ontology request")
+    item = dict(original)
+    if operation == "add":
+        require(entry is None, "ontology entry already exists")
+        require_approved_domain(home, path, payload["entry"])
+    else:
+        require(entry is not None, "ontology revision request requires an existing entry")
+        item.update(before=f"{payload['entry']}@{entry[0]}", entrySha256=entry[1])
     cases[payload["id"]] = item
     return item
 
@@ -106,7 +130,7 @@ def decision(state, actor, request_id, job, disposition, rationale, **publicatio
     return item
 
 
-def protect_update(suite, state, actor, p, job, publication):
+def protect_update(home, suite, state, actor, p, job, publication):
     path = publication["path"]
     if not is_ontology(path) or path not in state.get("publications", {}):
         require("ontologyChange" not in p, "ontology change requires a current published baseline")
@@ -115,20 +139,25 @@ def protect_update(suite, state, actor, p, job, publication):
     require(publication["expected"] == previous["published"], "stale ontology publication")
     before, after = entries(previous["content"]), entries(publication["content"])
     changed = {key: old for key, old in before.items() if after.get(key) != old}
+    added = after.keys() - before.keys()
     require(all(key not in after or after[key][0] > old[0] for key, old in changed.items()),
             "changed ontology entries require a fresh revision")
     request_id = p.get("ontologyChange")
     if request_id is not None:
         item = state.get("ontologyChanges", {})[request_id]
-        require(item["path"] == path and item["expected"] == previous["published"]
-                and set(changed) == {item["entry"]} and item["entry"] in after
-                and after.keys() == before.keys(), "ontology approval differs from the addressed change")
+        entry = item["entry"]
+        if item.get("operation") == "add":
+            require_approved_domain(home, path, entry)
+        exact_change = (not changed and added == {entry} if item.get("operation") == "add"
+                        else set(changed) == {entry} and entry in after and not added)
+        require(item["path"] == path and item["expected"] == previous["published"] and exact_change,
+                "ontology approval differs from the addressed change")
         publication["ontologyChange"] = request_id
         publication["ontologyRationale"] = p.get("rationale")
         decision(state, actor, request_id, job, "approved", p.get("rationale"),
                  publication=p["id"], sha256=digest(publication["content"]))
     else:
-        require(not any(item["path"] == path and item["entry"] in changed and "route" in item
+        require(not any(item["path"] == path and item["entry"] in (changed.keys() | added) and "route" in item
                         and "decision" not in item for item in state.get("ontologyChanges", {}).values()),
                 "link the routed ontology change to its PO decision")
     publication["invalidated"] = {f"{key}@{old[0]}": old[1] for key, old in changed.items()}

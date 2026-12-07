@@ -39,8 +39,9 @@ def freeze(suite, grant, state, request, decision):
     expected = dict(job["baseline"])
     subsequent = [(v.get("sequence", 0), v["path"], v["sha256"])
                   for v in effects if v["state"] == "applied"]
-    subsequent.extend((v["sequence"], v["path"], v["published"]) for v in state["proposals"].values()
-                      if "published" in v and "sequence" in v)
+    publications = [v for v in state["proposals"].values()
+                    if "published" in v and v.get("sequence", 0) > job["baselineSequence"]]
+    subsequent.extend((v["sequence"], v["path"], v["published"]) for v in publications)
     for sequence, path, sha256 in sorted(subsequent):
         if sequence > job["baselineSequence"]:
             expected[path] = sha256
@@ -49,7 +50,8 @@ def freeze(suite, grant, state, request, decision):
             "candidate differs from the approved construction effects")
     sha256 = digest(encode(observed))
     reference = f"candidate/{job['id']}/{sha256}@{state['generation']}"
-    contributors = sorted({v["principal"] for v in effects})
+    contributors = sorted({v["principal"] for v in effects}
+                          | {principal(grant, v["owner"]) for v in publications})
     reviewers = {"agent/po", "agent/sa", "agent/ea", state["constructionApprovals"][job["planSha256"]]["actor"]} - {"agent/ta"}
     reviewers.update(grant.get("candidateReviewers", {}).get(job["id"], []))
     require(reviewers <= grant["operators"].keys() and "agent/ta" not in reviewers,
@@ -57,6 +59,12 @@ def freeze(suite, grant, state, request, decision):
     item = dict(reference=reference, item=job["item"], sha256=sha256, decision=decision, contributors=contributors,
                 reviewers=sorted(reviewers),
                 generation=state["generation"])
+    if migration := job["construction"].get("migration"):
+        script = migration["script"]
+        require(any(v["assignment"] == job["id"] and v["path"] == script for v in effects),
+                "migration candidate lacks the approved script effect")
+        item["migration"] = dict(migration, scriptSha256=observed[script],
+                                 owner=state["constructionApprovals"][job["planSha256"]]["actor"])
     require(state.setdefault("candidates", {}).setdefault(reference, item) == item, "candidate evidence changed")
     return item
 
@@ -87,6 +95,8 @@ def design(suite, grant, state, request, decision):
             "register a separate observer and Test Architect")
     independent(grant, item, request["worker"], "agent/observer", "agent/ta")
     approval = dict(request, sha256=item["sha256"], generation=state["generation"])
+    if "migration" in item:
+        approval["migration"] = item["migration"]
     from clone_review import analyzer_fingerprint, duplicate_analyzer
     if len(argv) > 1 and Path(argv[1]) == Path(duplicate_analyzer()[1]):
         approval["analyzerSha256"] = analyzer_fingerprint(argv)
@@ -101,7 +111,7 @@ def verification_assignment(suite, grant, state, key, worker, reference, decisio
             and approval["generation"] == state["generation"], "missing Test Architect verification plan")
     item = candidate(suite, state, reference, decision)
     independent(grant, item, worker, "agent/observer", "agent/ta")
-    return {k: approval[k] for k in ("candidate", "sha256", "command", "analyzerSha256") if k in approval}
+    return {k: approval[k] for k in ("candidate", "sha256", "command", "analyzerSha256", "migration") if k in approval}
 
 
 def task(suite, grant, actor, state, request, decision, now):
@@ -130,6 +140,15 @@ def observe(home, suite, grant, state, observation, decision, now):
     return saved
 
 
+def check_verification_log(home, item, record):
+    log = target(home, "verification/" + record["id"] + ".log")
+    if "migration" in item:
+        from migrations import check_rehearsal
+        check_rehearsal(log, item["migration"], record["outputSha256"])
+    else:
+        require(revision(log) == record["outputSha256"], "controlled run log is missing or changed")
+
+
 def approve(home, suite, grant, state, request, decision):
     require(request.keys() == {"id", "resultSha256"}, "expected verification result digest")
     job = state["jobs"][request["id"]]
@@ -138,13 +157,15 @@ def approve(home, suite, grant, state, request, decision):
     require(record and record["resultSha256"] == request["resultSha256"] and record["exitCode"] == 0
             and job["state"] == "submitted" and job["evidence"] == decision and record["execution"] == job["assignment"]["execution"]
             and job["generation"] == state["generation"], "missing or failed independent verification")
-    require(revision(target(home, "verification/" + request["id"] + ".log")) == record["outputSha256"],
-            "controlled run log is missing or changed")
     item = candidate(suite, state, record["candidate"], decision)
     independent(grant, item, job["to"], record["observer"], "agent/ta")
+    check_verification_log(home, item, record)
     reference = f"verification/{request['id']}@1"
     review = dict(reference=reference, approval=f"review/{request['id']}@1", id=request["id"],
                   generation=state["generation"], candidate=item["reference"], resultSha256=record["resultSha256"])
+    if "migration" in item:
+        proof = digest(encode({"migration": item["migration"], "review": review}))
+        review["migration"] = f"migration/{proof}@1"
     require(state.setdefault("verificationApprovals", {}).setdefault(reference, review) == review,
             "verification approval changed")
     return review
@@ -176,9 +197,9 @@ def accepted(home, suite, state, item, receipts, decision):
     require(review and review["candidate"] == reference and review["approval"] == receipts.get("approvals")
             and review["generation"] == state["generation"],
             "resolve a passing independent test and its current TA approval")
+    require(receipts.get("migration") == review.get("migration"), "migration receipt differs from the approved rehearsal")
     run = state["verificationRuns"][review["id"]]
-    require(revision(target(home, "verification/" + review["id"] + ".log")) == run["outputSha256"],
-            "controlled run log is missing or changed")
+    check_verification_log(home, current, run)
     decisions = state.get("candidateReviews", {}).get(reference, {})
     for actor in current["reviewers"]:
         record = decisions.get(actor)

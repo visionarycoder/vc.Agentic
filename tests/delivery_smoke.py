@@ -197,8 +197,13 @@ with tempfile.TemporaryDirectory() as folder:
     advance("service", 4, "Defined", kind="service")
     advance("service", 5, "Assigned", kind="service", execution="run2", reject="Missing contract publication dependencies")
     check(json.loads(run("read", db, "work/service"))["Revision"] == 5)
+    migration_proof = "migration/" + "a" * 64 + "@1"
+    for revision, target in enumerate(("Requested", "Defined", "Assigned", "In Progress",
+                                       "Ready for Review", "Accepted", "Completed")):
+        advance("schema", revision, target, kind="implementation", worker=revision in (3, 4),
+                preservation={"migration": migration_proof} if revision >= 5 else None)
     candidate = json.loads((evidence / "delivery.json").read_bytes())["candidate"]
-    integration = dict(kind="integration", candidate=candidate)
+    integration = dict(kind="integration", candidate=candidate, dependencies={"schema": 7})
     for revision, target in enumerate(("Requested", "Defined", "Assigned", "In Progress", "Ready for Review")):
         advance("release", revision, target, worker=revision in (3, 4), **integration)
 
@@ -223,6 +228,11 @@ with tempfile.TemporaryDirectory() as folder:
                      Candidate=candidate, Artifact=release["Artifact"], ArtifactSha256=release["Sha256"],
                      Target="environment/staging@1", Authorization="decision/release@1")
     promotion_path.write_text(json.dumps(promotion))
+    run("promote-release", db, promotion_path, release_readback, reject="every registered migration rehearsal")
+    promotion_path.write_text(json.dumps(dict(promotion, MigrationProofs={"schema": "migration/other@1"})))
+    run("promote-release", db, promotion_path, release_readback, reject="every registered migration rehearsal")
+    promotion["MigrationProofs"] = {"schema": migration_proof}
+    promotion_path.write_text(json.dumps(promotion))
     try:
         bridge("promote-release", artifact=str(release_readback))
         raise AssertionError("Accepted caller-supplied release artifact path")
@@ -230,6 +240,7 @@ with tempfile.TemporaryDirectory() as folder:
         pass
     promoted = bridge("promote-release")
     check(promoted["Revision"] == 1 and bridge("promote-release") == promoted)
+    check(json.loads(promoted["Content"])["Observation"]["MigrationProofs"] == {"schema": migration_proof})
     release_readback.write_bytes(b"changed release package")
     run("promote-release", db, promotion_path, release_readback, reject="differ from the approved digest")
     advance("release", 6, "Completed", release_artifact=release, reject="differ from the approved digest",

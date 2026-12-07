@@ -143,6 +143,7 @@ def approve(home, suite, grant, actor, state, request, decision):
             "expected work item, plan reference and exact digest")
     plan = plan_for(home, request["planSha256"])
     fields = {"item", "plan", "component", "worker", "kind", "increment", "inputs", "surface", "answers", "reuse", "paths"}
+    fields.update({"migration"} & plan.keys())
     kind = plan["kind"]
     require(kind in KINDS and plan.keys() == fields | ({"verifies"} if kind == "verification" else set())
             and plan["item"] == request["id"] and plan["plan"] == request["plan"]
@@ -163,6 +164,8 @@ def approve(home, suite, grant, actor, state, request, decision):
     check_start(suite, grant, state, plan, decision)
     check_reuse(plan)
     check_paths(suite, plan)
+    from migrations import validate_plan
+    validate_plan(plan)
     check_baseline(suite, plan)
     check_independence(grant, state, plan)
     approval = dict(sha256=request["planSha256"], actor=actor, item=plan["item"], plan=plan["plan"],

@@ -105,6 +105,10 @@ def approval(home, suite, grant, state, request, decision):
         completions[key] = record["Sha256"]
     receipt = dict(request, generation=state["generation"], duplicateScan=scan_ref,
                    deferrals=deferrals, completions=completions)
+    from reuse_rollout import increment_rollouts
+    rollouts = increment_rollouts(home, suite, grant, state, completions)
+    if rollouts:
+        receipt["reuseRollouts"] = rollouts
     return receipt
 
 

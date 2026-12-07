@@ -9,7 +9,7 @@ import time
 
 import assignments
 import host
-from recovery import ACTIVATION_REASONS
+from recovery import ACTIVATION_REASONS, TIMING_REASONS
 from host import encode, require
 from qualify import OntologyPrerequisitePending, checker, read
 
@@ -85,18 +85,20 @@ def serve(home, suite, once=False, role=None):
             result.update(call("tick"))
             if result["alerts"]:
                 result["state"] = "paused"
-                call("escalate", id=f"heartbeat-{time.time_ns()}", question="Missing heartbeat from " +
-                     ", ".join(result["alerts"]) + ". Review the supervisor hold.")
+                if result["missedHeartbeats"]:
+                    call("escalate", id=f"heartbeat-{time.time_ns()}", question="Missing heartbeat from " +
+                         ", ".join(result["missedHeartbeats"]) + ". Review the supervisor hold.")
         elif state != "stopped" and time.monotonic() >= next_beat:
             if not pm:
                 result.update(call("audit"))
+                result.update(call("audit-progress"))
             if state == "running":
                 call("pulse")
             policy = checker["load_policy"](Path(grant["governance"]) / "templates/agent-context/recovery-policy.json")
             next_beat = time.monotonic() + policy["pmHeartbeatSeconds" if pm else "auditorHeartbeatSeconds"]
         if pm and state == "running":
             result.update(call("recovery-scan"))
-            if result["activationMisses"]:
+            if result["activationMisses"] or result["expired"]:
                 status = call("overview")
             jobs = status["jobs"]
             waiting = [job["id"] for job in jobs if job["state"] == "blocked" and job.get("reason") in ACTIVATION_REASONS]
@@ -108,7 +110,7 @@ def serve(home, suite, once=False, role=None):
                 result["waitingForClarification"] = status["pendingClarifications"]
             for job in jobs:
                 key = f"blocked-{job['id']}-{job['attempts']}"
-                if (job["state"] == "blocked" and job.get("reason") not in (*ACTIVATION_REASONS, "owner clarification pending")
+                if (job["state"] == "blocked" and job.get("reason") not in (*TIMING_REASONS, "owner clarification pending")
                         and key not in escalated):
                     call("escalate", id=key, question="Review assignment " + job["id"] + ": " + job["reason"])
             for key, item in grant.get("planning", {}).items():
@@ -131,7 +133,7 @@ def serve(home, suite, once=False, role=None):
                 if code:
                     call("escalate", id=f"dispatch-{time.time_ns()}", question="Dispatch failed. Reconcile blocked work.")
                     raise RuntimeError("dispatch failed, reconcile before restarting")
-        if once or state == "stopped" or any(result.get(k) for k in ("alerts", "expired", "activationMisses", "operationChecks")):
+        if once or state == "stopped" or any(result.get(k) for k in ("alerts", "expired", "activationMisses", "operationChecks", "nudges", "overduePm")):
             print(encode(result), flush=True)
         if once or state == "stopped":
             return

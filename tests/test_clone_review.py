@@ -151,6 +151,47 @@ class DuplicateReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "analyzer changed"):
             self.resolve(second)
 
+    def test_analyzer_records_imported_sources_and_interpreter(self):
+        dependency = self.root / "rules.py"
+        dependency.write_text("MINIMUM_LINES = 4\n", encoding="utf-8")
+        interpreter = self.root / "python.exe"
+        interpreter.write_bytes(b"first interpreter")
+        self.command[0] = str(interpreter)
+        original = clone_review.analyzer_fingerprint(self.command)
+        dependency.write_text("MINIMUM_LINES = 5\n", encoding="utf-8")
+        modified = clone_review.analyzer_fingerprint(self.command)
+        self.assertNotEqual(modified, original)
+        interpreter.write_bytes(b"second interpreter")
+        self.assertNotEqual(clone_review.analyzer_fingerprint(self.command), modified)
+
+    def test_increment_closure_rechecks_requested_scan(self):
+        self.grant["increments"] = {"increment": ["orders"]}
+        self.prepare("close-first", self.report())
+        first = self.call(clone_review.capture, "agent/observer", id="close-first")["reference"]
+        folder = self.home / "debt"
+        folder.mkdir()
+        audit = encode(dict(candidate=self.reference, findings={})).encode()
+        scan_sha = digest(audit)
+        (folder / (scan_sha + ".json")).write_bytes(audit)
+        debt.scan(self.home, self.suite, self.grant, self.state,
+                  dict(candidate=self.reference, sha256=scan_sha), self.decision)
+        completion = dict(Change=dict(Target="Completed"), Control=dict(Receipts=dict(candidate=self.reference)))
+        journal = {"result": dict(Content=encode(completion), Sha256="1" * 64)}
+        request = dict(id="increment", candidate=self.reference, independentVerification="verification@1",
+                       approvals="approvals@1", scanSha256=scan_sha)
+        with patch("debt.accepted"), patch("delivery.execute", return_value=journal):
+            original = debt.request_closure(self.home, self.suite, self.grant, self.state, request, self.decision)
+            self.prepare("close-second", self.report())
+            second = self.call(clone_review.capture, "agent/observer", id="close-second")["reference"]
+            self.assertNotEqual(first, second)
+            with self.assertRaisesRegex(ValueError, "PM closure decision is stale"):
+                debt.close(self.home, self.suite, self.grant, self.state, original, self.decision)
+            self.assertNotIn("incrementClosures", self.state)
+            current = debt.request_closure(self.home, self.suite, self.grant, self.state, request, self.decision)
+            receipt = debt.close(self.home, self.suite, self.grant, self.state, current, self.decision)
+            self.assertEqual(receipt["duplicateScan"], second)
+            self.assertEqual(self.state["incrementClosures"], {"increment": receipt})
+
     def test_failed_or_incomplete_run_cannot_record_evidence(self):
         self.prepare("failed", self.report(), exit_code=1)
         with self.assertRaisesRegex(ValueError, "submitted successful independent duplicate run"):

@@ -7,6 +7,8 @@ using vc.Agentic.Samples.Delivery;
 using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
 
+const int PortableProjectionApplicationId = 0x56435052;
+
 var options = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true, AllowDuplicateProperties = false };
 try
@@ -46,6 +48,11 @@ try
             DataSource = target, Mode = SqliteOpenMode.ReadWrite, Pooling = false
         }.ToString());
         projection.Open();
+        using (var marker = projection.CreateCommand())
+        {
+            marker.CommandText = "PRAGMA application_id = " + PortableProjectionApplicationId.ToString(CultureInfo.InvariantCulture);
+            marker.ExecuteNonQuery();
+        }
         var store = new SqliteRevisionStore(projection);
         store.Initialize();
         foreach (var entry in plan.GetProperty("events").EnumerateArray())
@@ -76,6 +83,13 @@ try
     using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = args[1],
         Mode = args[0] == "init" ? SqliteOpenMode.ReadWriteCreate : SqliteOpenMode.ReadWrite }.ToString());
     db.Open();
+    using (var marker = db.CreateCommand())
+    {
+        marker.CommandText = "PRAGMA application_id";
+        if (marker.ExecuteScalar() is long applicationId && applicationId == PortableProjectionApplicationId
+            && args[0] is not ("read" or "history"))
+            throw new InvalidDataException("Restored portable projection is read-only.");
+    }
     var journal = new SqliteRevisionStore(db);
     var scribe = new Scribe(journal);
     switch (args)
@@ -97,6 +111,10 @@ try
                 throw new InvalidDataException("Request differs from observed action.");
             var change = JsonSerializer.Deserialize<Transition>(request, options) ?? throw new InvalidDataException();
             Console.WriteLine(JsonSerializer.Serialize(scribe.Apply(change, control, evidence, roots.SingleOrDefault())));
+            break;
+        case ["recover-transition", _, var recoverySuite, var recoveryLaunch, var requestId, var requestHash]:
+            Console.WriteLine(JsonSerializer.Serialize(scribe.RecoverTransition(recoverySuite, recoveryLaunch,
+                requestId, requestHash)));
             break;
         case ["read", _, var address]:
             Console.WriteLine(JsonSerializer.Serialize(journal.Read(address)));

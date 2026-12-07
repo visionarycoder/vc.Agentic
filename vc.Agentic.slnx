@@ -1412,10 +1412,12 @@
     <File Path="runtime/debt.py" />
     <File Path="runtime/delivery.py" />
     <File Path="runtime/design_review.py" />
+    <File Path="runtime/document_owners.py" />
     <File Path="runtime/exercise.py" />
     <File Path="runtime/files.py" />
     <File Path="runtime/host.py" />
     <File Path="runtime/inspection.py" />
+    <File Path="runtime/migrations.py" />
     <File Path="runtime/ontology_changes.py" />
     <File Path="runtime/product_priority.py" />
     <File Path="runtime/provenance.py" />
@@ -1423,6 +1425,7 @@
     <File Path="runtime/providers.py" />
     <File Path="runtime/qualification.md" />
     <File Path="runtime/qualify.py" />
+    <File Path="runtime/reboot.py" />
     <File Path="runtime/recovery.py" />
     <File Path="runtime/reuse_rollout.py" />
     <File Path="runtime/scan_duplicates.py" />

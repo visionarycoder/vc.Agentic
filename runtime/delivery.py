@@ -34,6 +34,11 @@ def execute(home, suite, grant, command, payload, *, expected_generation=None):
         require(all(path.is_file() for path in args), "Expected protected publication observation and readback bytes")
         observation = read(args[0])
         require([observation["Suite"], observation["Launch"]] == identity, "Wrong suite or launch")
+    elif command == "recover-transition":
+        require(payload.keys() == {"requestId", "requestSha256"}
+                and all(isinstance(value, str) and value.strip() for value in payload.values()),
+                "Expected request ID and original SHA-256")
+        args = [*identity, payload["requestId"], payload["requestSha256"]]
     elif command == "assignment":
         require(set(payload) == {"item"} and isinstance(payload["item"], str) and payload["item"].strip(),
                 "Expected a work item")
@@ -52,7 +57,7 @@ def execute(home, suite, grant, command, payload, *, expected_generation=None):
                 "Expected nonempty identifiers")
     else:
         require(command == "next", "Unsupported journal operation")
-    if command not in ("read", "history", "publication-revision", "assess", "assignment"):
+    if command not in ("read", "history", "publication-revision", "assess", "assignment", "recover-transition"):
         require(not payload, "Only protected host records can supply operation inputs")
     result = subprocess.run(["dotnet", adapter, command, journal, *args],
                             cwd=home, capture_output=True, timeout=30)
