@@ -28,6 +28,12 @@ For Governance 2.18.6 and later, use the suite's adopted Design Validation check
 3. Record each checklist result and its evidence against the candidate. Correct blocking findings or hold the affected design and route unresolved decisions. Request Scribe publication of the checked revision, then verify the PM can match the published revision to the check evidence. Repeat affected checks if the candidate changes.
 4. The PM routes the published revision and evidence to the designated independent approver. Wait for the recorded decision before authorizing downstream use.
 
+## Diagramming
+
+Under Governance 2.18.8 or later, include at least one meaningful fenced Mermaid diagram in the System Design. Show the relevant component boundaries, collaborators and allowed interactions using the same component names and ownership as the design. Use a flowchart for structure or a sequence diagram for an important interaction. Use multiple views when topology and ordering need different levels of detail.
+
+Use a fenced Mermaid flowchart for each activity diagram. Follow the [activity diagram procedure](../documentation-authoring/SKILL.md#diagrams). Before requesting publication, render the diagrams in the target preview and reconcile each component, dependency and material activity path against the design and approved inputs. Repeat the affected check when the design changes.
+
 ## When to Use
 
 Use when the prompt asks for a new VBD decomposition.
@@ -89,7 +95,7 @@ Identify cross-component constraints. Leave component design to the AA and verif
 
 | Output | Minimum content |
 |---|---|
-| Design packet | Activity map, scope table, authority matrix, communication matrix |
+| Design packet | Activity map, scope table, authority matrix, communication matrix, and Mermaid diagram when required by the adopted standard |
 | Contract plan | Local DTO ownership, mapper points, caller dependencies |
 | Rationale log | Split and merge decisions tied to change cases |
 | Artifact links | `SYM-*`, `UC-*`, `GAP-*`, and candidate references when available |
@@ -97,6 +103,7 @@ Identify cross-component constraints. Leave component design to the AA and verif
 ## Verification
 
 - [ ] Agent ties every scope to explicit change cases.
+- [ ] Required Mermaid diagrams render and match the submitted System Design revision.
 - [ ] Agent keeps orchestration in managers, shared policy in engines, and resource work in access scopes.
 - [ ] Agent verifies each caller uses only the provider contracts permitted for its direct interactions.
 - [ ] Agent keeps physical packaging after logical design.

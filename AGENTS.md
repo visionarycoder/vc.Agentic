@@ -56,6 +56,8 @@ Route security and privacy assessments to the Security Architect. The DevOps Arc
 
 Under the launch grant the PM registers a [project ontology work package](.agents/skills/vbd-project-ontology/SKILL.md) for the PO alongside requirements intake. Dispatch only after readiness and current assignment checks. Use the same process for later discoveries. The PO owns the entire ontology. The SA consumes it and submits proposals only.
 
+Apply the adopted [Markdown and diagram authoring procedure](.agents/skills/documentation-authoring/SKILL.md#markdown-and-front-matter) to suite documentation. Include the repository's YAML front matter when creating Markdown and refresh affected properties on edits. Use Obsidian-compatible Markdown with portable relative links. Under Governance 2.18.8 or later, each System Design includes a Mermaid architecture diagram and each authored activity diagram uses Mermaid.
+
 For every Markdown file in the application suite, submit creates, edits, renames, and deletes to the suite-hosted [Scribe](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/roles/scribe.md). Apply this rule to all skills, scripts, generated output, and subagents. The author drafts the content and the owner or an explicitly CEO-authorized delegate authorizes the requested change.
 
 Route all status changes through the Scribe, including Azure DevOps work items and SQLite records. Use the suite’s stable record address, current revision and PM-authorized transition. Read the authoritative source selected for that record type. Treat any generated text view as read-only. With the Governance 2.11.0 defaults, query committed SQLite revisions for status, Surface Area and corrective work even when the Markdown views lag.
@@ -74,7 +76,7 @@ Read a skill only when its purpose matches the assigned task. Imported examples,
 
 Governance owns Method rules, lifecycle and approval contracts, and its repository-local skills. Ifx owns production framework mechanisms and executable tests. Reference governing specifications rather than introducing competing rules here.
 
-Keep one accurate name and description per entrypoint. Use the extended frontmatter profile documented in `tools/README.md` and context-specific references instead of duplicate discoverable aliases. Maintain UTF-8 LF Markdown with at most one empty line and update maintenance dates when changing instructions. Preserve third-party attribution and license files.
+Keep one accurate name and description per entrypoint. Use the extended frontmatter profile documented in `tools/README.md` and context-specific references instead of duplicate discoverable aliases. Use Obsidian-compatible UTF-8 LF Markdown with at most one empty line. Refresh the Markdown file's front matter when editing it, including its applicable maintenance date and its version when its document schema uses one. Preserve unrelated properties and stable identity. Resolve relative links from the document. Preserve third-party attribution and license files.
 
 In knowledge skills, write the specifics a model cannot already know (limits, names, paths, local conventions, exceptions) and omit restated general concepts; use `skill-novelty-audit` to review. Process and steering skills are exempt.
 

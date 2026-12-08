@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-04"
+  updated: "2026-12-07"
   collection: "optional"
 ---
 
@@ -30,7 +30,7 @@ Agents draft documentation and prepare record updates for the application suiteâ
 |---|---|
 | Moving or renaming existing documents | `documentation-file-placement` |
 | Repairing links | `documentation-link-repair` |
-| Normalizing front matter only | `documentation-frontmatter` |
+| Normalizing front matter only | [Markdown and front matter](#markdown-and-front-matter) |
 | Tone and wording only | `documentation-style-collaboration` |
 
 ## Status updates
@@ -52,9 +52,15 @@ Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Go
 | No secrets | Search `content` for keys, tokens, and connection strings. | Zero matches. |
 | Work item linked | Read `workitem_link`. | Value is present for every design, review, and test-plan document. |
 
+## Markdown and front matter
+
+Use the repository's document schema and the suite's adopted Governance Documentation Standards. Include YAML front matter in new Markdown and add it when editing a document that lacks it. On each edit, reconcile its properties with the changed content, refresh the schema's update date, and update the document version according to its versioning rules when the schema uses one. Preserve the stable address, authorizing owner and unrelated properties. Apply any identity change through its authorized procedure.
+
+Use Obsidian-compatible Markdown. Use repository-relative Markdown links for shared navigation so the same links resolve in Obsidian, Git review and validators. Preview the changed headings, tables, code blocks, links and diagrams as applicable before handing the draft to the Scribe.
+
 ## Templates by `doc_type`
 
-Markdown documents start with the front matter contract in `.agents/instructions/frontmatter-standard.instructions.md`: `title`, `doc_type`, `status`, `last_updated`.
+Use these sections where the repository uses this document profile. Apply the target repository's required metadata keys.
 
 | `doc_type` | Required sections |
 |---|---|
@@ -63,17 +69,17 @@ Markdown documents start with the front matter contract in `.agents/instructions
 | `test-plan` | Requirement, Test cases (happy path, bad input, failure), Pass criteria, Coverage gaps |
 | `review` | Subject, Standard applied, Verdict, Findings (evidence, root cause, at least two alternatives), Next step |
 | `report` | Summary, Method, Results, Recommendations |
-| `diagram` | Title, Purpose, Mermaid source, Rendered image link, Legend |
+| `diagram` | Title, Purpose, Fenced Mermaid source when required, and legend when needed |
 
 ADRs live in `docs/adr/`. Other placement follows `documentation-file-placement`.
 
 ## Diagrams
 
-1. Write the Mermaid source in a `.mmd` file.
-2. Render to PNG with `mermaid-cli`.
-3. Store the `.mmd` and `.png` together under `docs/`, with the same base name.
-4. Show one idea per diagram. Split any diagram that needs more than about 15 nodes.
-5. Link the PNG from the owning document and add alt text that states what the diagram shows.
+For Governance 2.18.8 or later, put a meaningful fenced Mermaid diagram of component boundaries and interactions directly in each System Design. Use [System Design diagram guidance](../vbd-system-design/SKILL.md#diagramming) for scope and verification.
+
+Write each activity diagram as a fenced Mermaid flowchart in its owning Markdown document. Show its entry and exit, label decision branches and material failure paths, and include material loops, role handoffs, and explicit forks and joins where relevant. Match the approved activity and keep the diagram scoped to one workflow.
+
+Inspect the rendered diagram in the target Markdown preview and resolve syntax errors before submission. Add a separately exported image with descriptive alt text if the publication requires an image.
 
 ## Work Items
 
@@ -95,7 +101,8 @@ Use explicit subjects and zero modal verbs. State each rule as a test with a pas
 
 | Step | Test | Pass criteria |
 |---|---|---|
-| Front matter | `npm run frontmatter:validate` | Zero errors |
-| Links | Check relative links in the new file | Zero broken links |
+| Front matter | Run the repository's front matter validator. | Required fields pass and edited values match the document. |
+| Links | Resolve relative links from the edited file. | Zero broken links. |
+| Diagrams | Preview Mermaid and compare it with the design or activity. | The diagram renders and its boundaries, interactions or paths agree with the source. |
 | Placement | Compare path with the canonical location | File sits in the correct folder |
 | Template | Compare headings with the table above | Every required section present |
