@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-07"
   collection: "vbd"
 ---
 
@@ -18,6 +18,15 @@ For governed suites, consume the [PO-owned ontology](../vbd-project-ontology/SKI
 Agent designs or reviews VBD scope from change evidence, owned authority, and stable contracts.
 
 Under Governance 2.9.0 or later the SA submits the exact design revision for [independent approval](https://github.com/visionarycoder/vc.Governance/blob/48e1524cd3d00e098009e523972484b561f24868/docs/the-method/system-design/design-validation.md#completion). Record the EA decision or CEO-directed route, resolve affected security and operational findings and return rejections to the SA. A changed revision needs fresh approval. The PM confirms the decision before downstream use.
+
+## Before submitting System Design
+
+For Governance 2.18.6 and later, use the suite's adopted Design Validation checklist and Structure's boundary type inventory. Apply both to new designs and amendments.
+
+1. Trace affected requirements and ontology entries to the exact source revisions. Flag any placement, component or dependency prescription. Preserve the business need and record the disposition from the applicable owner before affected design continues.
+2. Inventory each affected business type crossing a component boundary. Record the defining owner, its volatility, the defining contract, approved consumers and call paths, and any boundary mapping. Assess each proposed IFX or Util type for a technical purpose and dependency direction.
+3. Record each checklist result and its evidence against the candidate. Correct blocking findings or hold the affected design and route unresolved decisions. Request Scribe publication of the checked revision, then verify the PM can match the published revision to the check evidence. Repeat affected checks if the candidate changes.
+4. The PM routes the published revision and evidence to the designated independent approver. Wait for the recorded decision before authorizing downstream use.
 
 ## When to Use
 
@@ -49,7 +58,7 @@ Do not use when the prompt asks for template-driven layer generation.
 | 1. Baseline activities | Agent groups activities by trigger, outcome, and change driver. | Activity map | Agent reads the map. | Every activity has one trigger, one outcome, and at least one change driver. |
 | 2. Generate scope options | Agent groups logic into manager, engine, and access scopes. | Scope option table | Agent reads the option table. | Every scope owns one clear reason to change. |
 | 3. Assign authority | Agent assigns orchestration to managers, policy to engines, and resource work to access scopes. | Authority matrix | Agent reads the authority matrix. | Zero scope owns mixed authority without written rationale. |
-| 4. Define contracts | Agent generates local contract ownership and mapper points for each caller transition. | Contract ownership table | Agent reads the contract table. | Every caller depends on the immediate contract only. |
+| 4. Define contracts | Agent identifies the component owning each exposed contract and any caller-side mapping. | Contract ownership table | Agent reads the contract table. | Every caller depends on the immediate contract only. |
 | 5. Review communication | Agent reviews call count, payload ownership, and failure coupling. | Communication matrix | Agent reads the matrix. | Zero cyclic flow exists. Zero fine-grained chatty path lacks rationale. |
 | 6. Map physical packaging | Agent maps the logical design to contract, service, and optional ORM projects after the logical design is stable. | Packaging summary | Agent reads the summary. | Physical packaging does not change logical authority. |
 
@@ -89,7 +98,7 @@ Identify cross-component constraints. Leave component design to the AA and verif
 
 - [ ] Agent ties every scope to explicit change cases.
 - [ ] Agent keeps orchestration in managers, shared policy in engines, and resource work in access scopes.
-- [ ] Agent gives each caller one immediate contract dependency.
+- [ ] Agent verifies each caller uses only the provider contracts permitted for its direct interactions.
 - [ ] Agent keeps physical packaging after logical design.
 - [ ] Agent records `SYM-*` and `UC-*` links when analysis artifacts exist.
 
@@ -102,5 +111,5 @@ Pass: Exit code = 0. Zero unresolved required references.
 |---|---|
 | One deployable unit becomes one logical scope | Agent separates logical design from hosting |
 | Engine split follows nouns, not change | Agent splits only on independent policy change |
-| Caller uses downstream DTOs directly | Agent generates local DTO ownership and mapping |
+| Caller exposes provider types through its own public contract | Agent checks approved ownership and maps data where the caller owns a separate representation |
 | Ratio becomes a design target | Agent records ratio as a note only |

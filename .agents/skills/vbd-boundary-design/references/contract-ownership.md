@@ -2,7 +2,7 @@
 title: VBD Contract Ownership
 doc_type: reference
 status: active
-last_updated: 2026-09-28
+last_updated: 2026-12-07
 ---
 
 # VBD contract ownership
@@ -25,4 +25,4 @@ last_updated: 2026-09-28
 Duplicate DTOs only when independent evolution evidence exists.
 Do not require a DTO for every boundary.
 Do not share downstream DTOs when the caller needs an independently stable shape.
-In Financial IDL, keep the local immediate contract and mapping service rule.
+Apply the suite's adopted contract ownership and boundary type inventory. For each affected public business type check the defining component and contract, volatility, approved callers and mapping.
