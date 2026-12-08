@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-07"
   collection: "vbd"
 ---
 
@@ -17,6 +17,10 @@ Agent converts a selected candidate into an executable construction graph withou
 
 The consuming project's governance, accepted SDP, review routes and PM assignment
 control this graph. Candidate selection alone does not authorize construction.
+Apply the [governed assignment checks](../../../AGENTS.md#working-on-a-governed-assignment)
+before adding a contract or IFX dependency to the graph. Trace each business contract
+node to its owning component. Hold affected nodes when the approved inputs prescribe
+conflicting ownership or placement.
 Inspect existing Ifx mechanisms before proposing foundations. Record capability,
 existing package/API and version, suitability evidence, selection and any gap in
 the detailed design. Reuse suitable mechanisms; do not regenerate Ifx, proxies,

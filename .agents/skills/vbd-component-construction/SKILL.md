@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-03"
+  updated: "2026-12-07"
   collection: "vbd"
 ---
 
@@ -25,7 +25,7 @@ checks. A self-generated snapshot cannot establish the approved baseline.
 
 For Governance 2.11.0 and later follow the [contract publication sequence](../vbd-contract-first-construction/SKILL.md#contract-publication). On a contract assignment create only the assigned contract project. Before service generation, confirm the approved publication receipts for the component and all consumed contracts. Keep provider services out of consumer references.
 
-1. Read the target repository's governing instructions, accepted component design, actual Ifx API, SDK/package baseline, and testing conventions. Resolve missing design decisions through the assigned owner before construction depends on them.
+1. Read the target repository's governing instructions, accepted component design, actual Ifx API, SDK/package baseline, and testing conventions. Apply the [governed assignment checks](../../../AGENTS.md#working-on-a-governed-assignment) to the accepted contract and ownership before scaffolding. Record conflicts and hold affected generation through the prescribed owner route.
 2. Identify capability, approved Manager/Engine/Access classification, contract surface, namespaces, collaborators, and resource boundaries. Reuse supplied answers instead of repeatedly interviewing the user.
 3. Read [repository discovery](references/repository-discovery.md), [naming](references/naming.md), and [project topology](references/project-topology.md). Adapt examples to the accepted graph rather than treating historical defaults as new architecture policy.
 4. Follow [component initialization](references/component-base.md), [registration](references/module-registration.md), and [testing](references/testing.md). Preserve the requested ILoggerFactory constructor and verified base-class signature, separate top-level type files, and unprefixed fields.

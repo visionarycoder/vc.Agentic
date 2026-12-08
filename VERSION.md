@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.10.3"
-updated: "2026-12-05"
+version: "1.10.4"
+updated: "2026-12-07"
 ---
 
 # VERSION
 
-1.10.3
+1.10.4
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.10.4 | 2026-12-07 | Applied component ownership, contract placement and IFX scope checks before governed design and scaffolding. Routed conflicting inputs back to the responsible owners. |
 | 1.10.3 | 2026-12-05 | Bound worker confirmation and owner clarification to the approved assignment. Verified exact contract publication and artifact inputs before dependent service work. |
 | 1.10.2 | 2026-12-05 | Bound mailbox dispatch and worker start to the protected journal assignment, required exact component architect routing, and fenced document writes and retries. |
 | 1.10.1 | 2026-12-05 | Enforced the current PO-approved ontology and Scribe publication before design and implementation dispatch with Governance 2.18.1. |

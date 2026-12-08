@@ -5,7 +5,7 @@ description: "Preserve scoped source guidance for vbd-architecture-conformance."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2026-12-07"
 ---
 
 # VBD Architecture Conformance Testing
@@ -29,7 +29,7 @@ Do not use when the prompt asks for communication substrate design. Use the comm
 
 | Input | Required | Description |
 |---|---|---|
-| Selected design rules | Yes | Allowed dependencies, naming, proxy, bus, and vault rules |
+| Selected design rules | Yes | Allowed dependencies, naming, proxy, bus, vault rules, and the accepted component ownership map |
 | Project graph | Yes | Solution or project subset to test |
 | Bus providers | No | In-memory and durable implementations |
 | Existing analyzer assets | No | Analyzer, code-fix, or generator templates to extend |
@@ -38,7 +38,7 @@ Do not use when the prompt asks for communication substrate design. Use the comm
 
 | Step | Agent action | Output | Test | Pass |
 |---|---|---|---|---|
-| 1. Generate rule catalog | Agent generates one automated assertion per architecture rule. | Rule catalog | Agent reads the catalog. | Every rule has one test technique and one owner. |
+| 1. Generate rule catalog | Agent identifies structural assertions and required design review evidence per architecture rule. | Rule catalog | Agent reads the catalog. | Every rule has one test technique and one owner. |
 | 2. Run graph checks | Agent runs project-graph and symbol-graph checks for dependency and caller rules. | Graph report | Agent reads the report. | Violations include file, symbol, and rule ID. |
 | 3. Run provider suite | Agent runs the shared bus-provider conformance matrix. | Provider matrix | Agent reads the matrix. | Every configured provider has pass or fail per test row. |
 | 4. Generate templates | Agent generates analyzer, code-fix, and generator skeletons when a rule lacks automation. | Template packet | Agent reads the packet. | Every new template has positive, negative, and fix-all test scope. |
@@ -52,9 +52,12 @@ Do not use when the prompt asks for communication substrate design. Use the comm
 | ARCH-002 | Managers do not call other managers directly | Zero direct manager-to-manager calls |
 | ARCH-003 | Callers depend on contracts only | Zero caller dependencies on service or ORM projects |
 | ARCH-004 | Vault isolation holds | Manager code touches declared activity vaults only |
-| ARCH-005 | Ifx and utility code stay business-neutral | Zero business policy or workflow branching in shared infrastructure |
+| ARCH-005 | Ifx and utility code stay business-neutral | No business contracts, objects, policy or workflow branching in shared infrastructure |
 | ARCH-006 | Naming rules hold | Zero prohibited naming patterns |
 | ARCH-007 | Bus provider passes contract suite | All provider matrix rows pass |
+| ARCH-008 | Business contracts and public business types belong to a single component and its approved volatility | Every business surface maps to its owning component and approved callers. No suite-wide pool or type combining independent component responsibilities. |
+
+For ARCH-005 and ARCH-008, compare project and symbol ownership against the accepted design revision and provider contract list. Validate placements and references mechanically where the design identifies owners and allowed paths. Obtain an independent architecture review of whether the types carry business meaning or combine independent reasons to change. Use the adopted Governance rules and record violations against the exact design and affected symbols. Follow the [governed assignment checks](../../../../../../AGENTS.md#working-on-a-governed-assignment) to resolve findings before accepting dependent work.
 
 ## Provider Conformance Matrix
 
@@ -79,7 +82,7 @@ Do not use when the prompt asks for communication substrate design. Use the comm
 
 ## Verification
 
-- [ ] Agent gives every rule an automated assertion.
+- [ ] Agent records automated evidence for structural assertions and independent review evidence for semantic assertions.
 - [ ] Agent runs the full provider suite for every configured provider.
 - [ ] Agent gives templates paired positive, negative, and fix-all tests.
 - [ ] Agent links violations to remediation skills.
@@ -92,7 +95,7 @@ Pass: Zero unwaived rule failures remain. Every provider row passes or is blocke
 
 | Pitfall | Fix |
 |---|---|
-| Code review is the only conformance gate | Agent writes automated assertions |
+| Code review is the only evidence for project structure | Agent verifies declared owners and dependencies against project and symbol graphs |
 | One provider passes and others are assumed safe | Agent runs the same matrix for every provider |
 | Templates fork per finding | Agent reuses shared skeletons |
 | Waivers accumulate silently | Agent writes waiver owner and expiration |
