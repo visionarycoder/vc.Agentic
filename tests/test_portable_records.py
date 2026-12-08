@@ -58,6 +58,21 @@ class PortableRecordsTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 manifest_path(invalid)
 
+    def test_manifest_cannot_change_bound_identity_or_reactivate_retired_address(self):
+        path = "agents/sa/manifest.json"
+        manifest = dict(address="agent/sa", role="sa", authorityRef="grant@1", status="retired")
+        self.write(path, **manifest)
+        retired = self.commit()
+        check(self.repo, "orders", retired, self.base)
+
+        for change, reason in (({"role": "ceo"}, "bound identity"),
+                               ({"authorityRef": "grant@2"}, "bound identity"),
+                               ({"status": "registered"}, "reactivated a retired address")):
+            with self.subTest(change=change):
+                self.write(path, **(manifest | change))
+                with self.assertRaisesRegex(ValueError, reason):
+                    check(self.repo, "orders", self.commit(), retired)
+
     def test_replay_preserves_causal_order_and_competing_proposals(self):
         first = self.event(B, address="agent/pm")
         second = self.event(A, causes=[B])

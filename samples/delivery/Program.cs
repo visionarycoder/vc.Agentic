@@ -41,40 +41,61 @@ try
             throw new InvalidDataException("Replay plan suite or revision mismatch.");
 
         PortableArtifacts.Verify(plan, locations.SingleOrDefault());
-        // A restore is never a live writer. Exclusive creation prevents replacing existing state.
-        using (File.Open(target, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
-        using var projection = new SqliteConnection(new SqliteConnectionStringBuilder
+        string destination = Path.GetFullPath(target);
+        string staged = Path.Combine(Path.GetDirectoryName(destination)!, $".portable-projection-{Guid.NewGuid():N}.db");
+        using (File.Open(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
+        try
         {
-            DataSource = target, Mode = SqliteOpenMode.ReadWrite, Pooling = false
-        }.ToString());
-        projection.Open();
-        using (var marker = projection.CreateCommand())
-        {
-            marker.CommandText = "PRAGMA application_id = " + PortableProjectionApplicationId.ToString(CultureInfo.InvariantCulture);
-            marker.ExecuteNonQuery();
+            using (var projection = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = staged, Mode = SqliteOpenMode.ReadWrite, Pooling = false
+            }.ToString()))
+            {
+                projection.Open();
+                using (var marker = projection.CreateCommand())
+                {
+                    marker.CommandText = "PRAGMA application_id = " + PortableProjectionApplicationId.ToString(CultureInfo.InvariantCulture);
+                    marker.ExecuteNonQuery();
+                }
+                var store = new SqliteRevisionStore(projection);
+                store.Initialize();
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var streamHeads = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var entry in plan.GetProperty("events").EnumerateArray())
+                {
+                    string content = entry.GetProperty("content").GetString() ?? throw new InvalidDataException("Missing event content.");
+                    string id = entry.GetProperty("eventId").GetString() ?? throw new InvalidDataException("Missing event ID.");
+                    string address = entry.GetProperty("address").GetString() ?? throw new InvalidDataException("Missing event address.");
+                    string hash = entry.GetProperty("sha256").GetString() ?? throw new InvalidDataException("Missing event digest.");
+                    long expected = entry.GetProperty("expectedRevision").GetInt64();
+                    long resulting = entry.GetProperty("resultingRevision").GetInt64();
+                    using var eventDocument = JsonDocument.Parse(content, new JsonDocumentOptions { AllowDuplicateProperties = false });
+                    var record = eventDocument.RootElement;
+                    if (record.GetProperty("schemaVersion").GetInt32() != 1
+                        || record.GetProperty("suiteId").GetString() != suiteId
+                        || record.GetProperty("eventId").GetString() != id
+                        || record.GetProperty("address").GetString() != address
+                        || record.GetProperty("expectedRevision").GetInt64() != expected
+                        || record.GetProperty("resultingRevision").GetInt64() != resulting
+                        || record.GetProperty("sequence").GetInt64() != resulting
+                        || resulting != checked(expected + 1)
+                        || Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(content))) != hash)
+                        throw new InvalidDataException("Replay event differs from validated plan.");
+                    if (record.GetProperty("previousDigest").GetString() != streamHeads.GetValueOrDefault(address)
+                        || record.GetProperty("causalEventIds").EnumerateArray().Any(cause => !seen.Contains(cause.GetString()!))
+                        || !seen.Add(id))
+                        throw new InvalidDataException("Replay event has an invalid predecessor, causal order or duplicate ID.");
+                    var receipt = store.Commit(address, expected, id, content);
+                    store.ConfirmPublication(receipt.RequestId, sourceRevision, hash);
+                    streamHeads[address] = hash;
+                }
+            }
+            // Only a fully replayed read-only projection may appear at the requested path.
+            File.Move(staged, destination);
         }
-        var store = new SqliteRevisionStore(projection);
-        store.Initialize();
-        foreach (var entry in plan.GetProperty("events").EnumerateArray())
+        finally
         {
-            string content = entry.GetProperty("content").GetString() ?? throw new InvalidDataException("Missing event content.");
-            string id = entry.GetProperty("eventId").GetString() ?? throw new InvalidDataException("Missing event ID.");
-            string address = entry.GetProperty("address").GetString() ?? throw new InvalidDataException("Missing event address.");
-            string hash = entry.GetProperty("sha256").GetString() ?? throw new InvalidDataException("Missing event digest.");
-            long expected = entry.GetProperty("expectedRevision").GetInt64();
-            long resulting = entry.GetProperty("resultingRevision").GetInt64();
-            using var eventDocument = JsonDocument.Parse(content, new JsonDocumentOptions { AllowDuplicateProperties = false });
-            var record = eventDocument.RootElement;
-            if (record.GetProperty("suiteId").GetString() != suiteId
-                || record.GetProperty("eventId").GetString() != id
-                || record.GetProperty("address").GetString() != address
-                || record.GetProperty("expectedRevision").GetInt64() != expected
-                || record.GetProperty("resultingRevision").GetInt64() != resulting
-                || resulting != checked(expected + 1)
-                || Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(content))) != hash)
-                throw new InvalidDataException("Replay event differs from validated plan.");
-            var receipt = store.Commit(address, expected, id, content);
-            store.ConfirmPublication(receipt.RequestId, sourceRevision, hash);
+            File.Delete(staged);
         }
         Console.WriteLine("Restored isolated projection; independent reconciliation and fresh authority required.");
         return 0;

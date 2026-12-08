@@ -49,7 +49,7 @@ Invoke `dotnet samples/delivery/bin/Release/net10.0/Delivery.dll` with the argum
 | `confirm-at DB REQUEST_ID DESTINATION_REVISION SHA256` | Atomically store the independently verified publication revision and committed digest. |
 | `publication-revision DB REQUEST_ID` | Read the durable destination reference or null. |
 | `history DB ADDRESS` | Read validated revisions in order. |
-| `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256 [ARTIFACT_DIRECTORY]` | Verify the referenced artifact bytes and reconstruct a new isolated event projection. |
+| `restore-portable NEW_DB PLAN SUITE REVISION PLAN_SHA256 [ARTIFACT_DIRECTORY]` | Verify artifacts and causal replay, then publish a complete read-only projection at a new database path. |
 
 ### Protected runtime bridge
 
@@ -59,12 +59,17 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 | --- | --- |
 | `init` | Grant fields `suiteId` and `launch`. The journal is `delivery.db`. Repeat after interruption to complete both intake records. |
 | `activate` | After authorized handoff and reconciliation, stage `handoff.json` containing matching `suiteId`, `launch` and integer `expectedGeneration`. Remove it after reconciliation. |
-| `advance` | Stage `request.json`, independently sourced `control.json` and frozen `evidence/`. |
+| `stage-transition` | Retain the exact protected `request.json`, independently sourced `control.json` and frozen transition evidence before applying the journal change. |
+| `pending-transitions` | Read staged requests in intake order and recover a staging receipt after an interrupted reply. |
+| `apply-transition` | Submit the exact staging `receipt`. The host rechecks current authority and applies the retained input. |
+| `advance` | Apply an unstaged request through the original immediate path. A staged request uses its exact retained receipt. |
 | `publish-contract` | Stage the protected `contract-publication.json` and independently retrieved `contract-artifact.bin` after validating the build grant and the destination. |
 | `promote-release` | Stage the protected `release-promotion.json` and the selected artifact at `evidence/release-artifact.bin`. |
 | `confirm-at` | Stage `publication.json` with `requestId`, `destinationRevision` and `sha256` together with independently retrieved record bytes at `published/<sha256>`. |
 
 Use `next` and `generation` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
+
+A staged request ID binds the request, control and evidence bytes to the host grant and writer generation. The Scribe can replay an applied receipt without adding a journal event. If a writer has been replaced, look up any committed result with `recover-transition` using the staged request ID and SHA-256. An uncommitted request from the former generation remains in the intake history and needs a new request under current authority.
 
 ### Assignment scope
 

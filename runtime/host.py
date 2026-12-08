@@ -221,7 +221,7 @@ def _execute(command, home, suite, grant, actor, payload):
     return result
 
 
-def apply(command, home, suite, grant, actor, p, state):
+def apply(command, home, suite, grant, actor, p, state, *, intake=None):
     import ontology_changes
 
     def role(name):
@@ -450,8 +450,16 @@ def apply(command, home, suite, grant, actor, p, state):
         role("scribe")
         from delivery import execute as deliver
         action = p["command"]
+        import scribe_intake
+        if action in scribe_intake.COMMANDS:
+            return scribe_intake.handle(home, suite, grant, state, p, lambda directory: apply(
+                "delivery", home, suite, grant, actor, {"command": "advance"}, state, intake=directory))
+
         def journal():
-            return deliver(home, suite, grant, action, {k: v for k, v in p.items() if k != "command"})
+            inputs = {k: v for k, v in p.items() if k != "command"}
+            if intake is not None:
+                return deliver(home, suite, grant, action, inputs, intake=intake)
+            return deliver(home, suite, grant, action, inputs)
         if action in ("read", "history", "next", "publication-revision", "generation", "recover-transition"):
             return journal()
         reconciled = None
@@ -459,9 +467,13 @@ def apply(command, home, suite, grant, actor, p, state):
             gate = "ready"
         if action == "advance":
             from qualify import read
-            request = read(home / "request.json")
-            control = read(home / "control.json")
-            require(control["RequestHash"] == digest((home / "request.json").read_bytes())
+            journal_inputs = intake if intake is not None else home
+            request = read(journal_inputs / "request.json")
+            control = read(journal_inputs / "control.json")
+            if intake is None:
+                require(request.get("RequestId") not in state.get("scribeIntake", {}),
+                        "apply the retained staged transition")
+            require(control["RequestHash"] == digest((journal_inputs / "request.json").read_bytes())
                     and control["Suite"] == grant["suiteId"] and control["Launch"] == grant["launch"],
                     "mismatched delivery request")
             if request["Target"] == "Blocked":
@@ -532,7 +544,7 @@ def apply(command, home, suite, grant, actor, p, state):
             for name in ("scope.json", "delivery.json"):
                 if name == "delivery.json" and request["Kind"] == "integration" and request["Target"] in ("Accepted", "Completed"):
                     from files import target
-                    final = target(home, "evidence/delivery.json")
+                    final = target(journal_inputs, "evidence/delivery.json")
                     require(control["Digests"][name] == digest(final.read_bytes()), "unconfirmed integration evidence")
                     baseline = read(home / name)
                     integrated = read(final)
@@ -663,7 +675,8 @@ def apply(command, home, suite, grant, actor, p, state):
                 import provenance
                 from reuse_rollout import check_migration_completion
                 check_migration_completion(home, suite, grant, state, request["Item"])
-                provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
+                manifest = {"manifest": intake / "evidence/change-set.lsi.json"} if intake is not None else {}
+                provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence, **manifest)
             elif request["Kind"] == "integration":
                 from clone_review import resolved
                 receipts = control["Receipts"]

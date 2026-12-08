@@ -209,9 +209,9 @@ def accepted(home, suite, state, item, receipts, decision):
     return review
 
 
-def integrity(home, suite, grant, state, item, receipts, decision):
+def integrity(home, suite, grant, state, item, receipts, decision, *, manifest=None):
     review = accepted(home, suite, state, item, receipts, decision)
-    path = target(home, "evidence/change-set.lsi.json")
+    path = manifest if manifest is not None else target(home, "evidence/change-set.lsi.json")
     require(receipts.get("lsi") == f"lsi/{revision(path)}@1", "LSI receipt differs from the observed manifest")
     manifest = read(path)
     contributors = state["candidates"][review["candidate"]]["contributors"]
