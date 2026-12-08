@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-07"
   collection: "optional"
 ---
 
@@ -62,6 +62,10 @@ For architecture consoles, schema explorers, state-machine inspectors, dependenc
    - on mobile, show a focused default subdiagram or outline plus detail path instead of stacking every control above the diagram
    - use mobile landscape for wide schema, sequence, or dependency inspection when it improves legibility, while preserving a useful portrait entry point
    - use compact command bars, synchronized outlines, central scrollable canvases, and inspector rails instead of equal-weight cards
+
+## Governed Markdown diagrams
+
+Apply the suite's adopted documentation standard when authoring diagrams for a governed suite. For Governance 2.18.8 or later, System Design includes a fenced Mermaid architecture diagram and any activity diagram uses a fenced Mermaid flowchart. Use the [authoring guidance](../documentation-authoring/SKILL.md#diagrams) for workflow semantics and render checks.
 
 ## Diagram Selection Defaults
 

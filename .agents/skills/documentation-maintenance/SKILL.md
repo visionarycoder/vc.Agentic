@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-11-08"
+  updated: "2026-12-07"
   collection: "optional"
 ---
 
@@ -61,7 +61,7 @@ Every observable code change requires matching documentation review.
 
 | 2. Search | Agent finds references to changed names, paths, routes, flags, and config keys. | Reference inventory |
 
-| 3. Update | Agent edits only the surfaces that assert the changed behavior. | Synchronized docs |
+| 3. Update | Edit the affected surfaces. Follow [Markdown and front matter](../documentation-authoring/SKILL.md#markdown-and-front-matter) for each edited file. | Synchronized docs |
 
 | 4. Validate | Agent checks front matter, links, and code-comment coverage. | Validation results |
 

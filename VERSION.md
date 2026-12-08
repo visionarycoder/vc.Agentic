@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.10.5"
+version: "1.10.6"
 updated: "2026-12-07"
 ---
 
 # VERSION
 
-1.10.5
+1.10.6
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.10.6 | 2026-12-07 | Aligned authoring and design guidance with Obsidian-compatible Markdown, maintained YAML front matter, and fenced Mermaid for System Design and activity diagrams. |
 | 1.10.5 | 2026-12-07 | Added System Design pre-submission checks, business type inventory and early routing of architecture prescriptions. |
 | 1.10.4 | 2026-12-07 | Applied component ownership, contract placement and IFX scope checks before governed design and scaffolding. Routed conflicting inputs back to the responsible owners. |
 | 1.10.3 | 2026-12-05 | Bound worker confirmation and owner clarification to the approved assignment. Verified exact contract publication and artifact inputs before dependent service work. |
