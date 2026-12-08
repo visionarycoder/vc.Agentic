@@ -90,7 +90,11 @@ def serve(home, suite, once=False, role=None):
                 result.update(call("audit"))
                 result.update(call("audit-progress"))
             if state == "running":
-                call("pulse")
+                try:
+                    call("pulse")
+                except host.recovery.CoverageExpired:
+                    state = result["state"] = "paused"
+                    result["coverageExpired"] = True
             policy = checker["load_policy"](Path(grant["governance"]) / "templates/agent-context/recovery-policy.json")
             next_beat = time.monotonic() + policy["pmHeartbeatSeconds" if pm else "auditorHeartbeatSeconds"]
         if pm and state == "running":
@@ -130,7 +134,9 @@ def serve(home, suite, once=False, role=None):
                 if code:
                     call("escalate", id=f"dispatch-{time.time_ns()}", question="Dispatch failed. Reconcile blocked work.")
                     raise RuntimeError("dispatch failed, reconcile before restarting")
-        if once or state == "stopped" or any(result.get(k) for k in ("alerts", "expired", "activationMisses", "operationChecks", "nudges", "overduePm")):
+        if once or state == "stopped" or any(result.get(k) for k in ("alerts", "expired", "activationMisses",
+                                                                   "operationChecks", "nudges", "overduePm",
+                                                                   "coverageExpired")):
             print(encode(result), flush=True)
         if once or state == "stopped":
             return

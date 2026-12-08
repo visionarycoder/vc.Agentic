@@ -25,8 +25,8 @@ class DuplicateReviewTests(unittest.TestCase):
         (self.home / "verification").mkdir()
         self.suite.mkdir()
         (self.suite / "src").mkdir()
-        for name in ("one.cs", "two.cs"):
-            (self.suite / "src" / name).write_bytes(b"line1\nline2\nline3\nline4\n")
+        (self.suite / "src/one.cs").write_bytes(b"line1\nline2\nline3\nline4\n")
+        (self.suite / "surface.md").write_bytes(b"# Fixture Surface Area\n")
         subprocess.run(["git", "-C", self.suite, "init", "-q"], check=True, capture_output=True)
         self.tool = self.root / "analyzer.py"
         self.tool.write_bytes(b"# packaged analyzer fixture\n")
@@ -34,13 +34,30 @@ class DuplicateReviewTests(unittest.TestCase):
         analyzer = patch("clone_review.duplicate_analyzer", return_value=self.command)
         analyzer.start()
         self.addCleanup(analyzer.stop)
-        roles = ("developer", "test-developer", "observer", "aa/ifx", "sa", "ta", "auditor", "ceo")
-        self.grant = dict(operators={"agent/" + key: key for key in roles}, agents={"agent/test-developer": None})
+        roles = ("developer", "test-developer", "observer", "aa/ifx", "po", "sa", "ea", "ta", "auditor", "ceo")
+        self.grant = dict(operators={"agent/" + key: key for key in roles},
+                          agents={"agent/developer": None, "agent/test-developer": None})
         self.decision = "current-qualification"
-        self.reference = "candidate/orders@1"
-        self.item = dict(reference=self.reference, item="orders", sha256=digest(encode(provenance.snapshot(self.suite))),
-                         decision=self.decision, contributors=["agent/developer"], generation=1)
-        self.state = dict(candidates={self.reference: self.item}, generation=1, jobs={})
+        self.freeze_candidate(b"line1\nline2\nline3\nline4\n")
+
+    def freeze_candidate(self, content):
+        item, execution, path = "orders", "orders-execution", "src/two.cs"
+        baseline = provenance.snapshot(self.suite)
+        baseline.pop(path, None)
+        plan = dict(kind="implementation", surface="surface.md", inputs={"surface.md": baseline["surface.md"]},
+                    paths={path: {"op": "create", "sha256": None}})
+        plan_digest = digest(encode(plan))
+        job = dict(id=item, item=item, to="agent/developer", construction=plan, planSha256=plan_digest,
+                   state="running", evidence=self.decision, baseline=baseline, baselineSequence=0,
+                   generation=1, assignment=dict(execution=execution))
+        (self.suite / path).write_bytes(content)
+        effect = dict(assignment=item, item=item, execution=execution, principal="agent/developer",
+                      path=path, sha256=digest(content), state="applied", sequence=1)
+        self.state = dict(generation=1, jobs={item: job}, proposals={}, sourceEffects={"create-source": effect},
+                          constructionApprovals={plan_digest: dict(actor="agent/aa/ifx")})
+        candidate = provenance.freeze(self.suite, self.grant, self.state, {"id": item}, self.decision)
+        self.reference = candidate["reference"]
+        job["state"] = "submitted"
 
     def report(self, findings=None, **overrides):
         return dict(schemaVersion=1, complete=True, coverage=["production", "tests", "infrastructure", "generated"],
@@ -204,9 +221,7 @@ class DuplicateReviewTests(unittest.TestCase):
             self.call(clone_review.capture, "agent/observer", id="missing-cover")
 
     def test_report_uses_the_scanners_decoded_source_line_numbers(self):
-        source = self.suite / "src" / "two.cs"
-        source.write_bytes("line1\u2028line2\u2028line3\u2028line4".encode("utf-16"))
-        self.item["sha256"] = digest(encode(provenance.snapshot(self.suite)))
+        self.freeze_candidate("line1\u2028line2\u2028line3\u2028line4".encode("utf-16"))
         match = [{"path": "src/one.cs", "line": 1, "endLine": 4}, {"path": "src/two.cs", "line": 1, "endLine": 4}]
         self.prepare("decoded", self.report({"5" * 64: match}))
         scan = self.call(clone_review.capture, "agent/observer", id="decoded")
