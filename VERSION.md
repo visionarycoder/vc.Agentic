@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "1.10.7"
-updated: "2026-12-07"
+version: "0.1.10"
+updated: "2026-12-08"
 ---
 
 # VERSION
 
-1.10.7
+0.1.10
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.1.10 | 2026-12-08 | Reset the repository version to the 0.x development series and clarified historical Governance thresholds. |
 | 1.10.7 | 2026-12-07 | Clarified that Markdown navigation links resolve from the containing document's directory. |
 | 1.10.6 | 2026-12-07 | Aligned authoring and design guidance with Obsidian-compatible Markdown, maintained YAML front matter, and fenced Mermaid for System Design and activity diagrams. |
 | 1.10.5 | 2026-12-07 | Added System Design pre-submission checks, business type inventory and early routing of architecture prescriptions. |
