@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-07"
+updated: "2026-12-08"
 ---
 
 # Local agent runtime
@@ -13,6 +13,8 @@ updated: "2026-12-07"
 The [host](host.py) is a local command endpoint. An operator invokes it once per request under a dedicated OS account. SQLite serializes those invocations across processes. Idle workers need no process or inference call. The [service runner](service.md) schedules the supervisor, independent auditor and PM in separate processes with separate credentials. This endpoint does not expose a network listener.
 
 ## Install and register
+
+Resolve the runtime rules against the suite's adopted Governance revision. See the [version reset guidance](../AGENTS.md#working-on-a-governed-assignment) when a procedure refers to a historical 2.x introduction point.
 
 1. Use the CEO launch grant and the [project initialization procedure](../.agents/skills/project-initialization/SKILL.md). Install the locked Agentic tree and Python 3.10 or later outside worker control. Build the [delivery adapter](../samples/delivery/README.md) and Governance validator from the approved baseline. Protect executables, dependencies, environment and operator inputs.
 2. Configure one absolute `VC_RUNTIME_HOME` per suite on the authorized host, outside all working trees. Set owner-only access (0700 on POSIX or an equivalent Windows ACL). Bind all worktrees to one protected canonical checkout. Never initialize a competing home from a clone. Keep its databases, tokens and qualification exports out of Git. Enforce exclusive OS access to the publication target during Scribe writes.
@@ -68,7 +70,7 @@ Include the receipt's `reference` as `rebootPlan` in the next CEO `start`, `rest
 
 ### Authorized development reset
 
-For Governance 2.18.6 and later, use the authorized development reset procedure in the adopted Governance checkout. Use `plan-reboot` only for execution handback. The receipt records the paused execution state and supplies no authority for removal or replacement.
+If the adopted Governance revision defines an authorized development reset, follow that procedure from the adopted checkout. Use `plan-reboot` only for execution handback. The receipt records the paused execution state and supplies no authority for removal or replacement.
 
 Use the ordinary authorized work path for approved changes. The `planned` gate still applies to protected source changes.
 
@@ -95,7 +97,7 @@ For product-ranked work, configure the protected `outcomeWork` map from approved
 
 ## System Design approval
 
-For Governance 2.18.6 and later, the SA completes the [pre-submission checks](../.agents/skills/vbd-system-design/SKILL.md#before-submitting-system-design) before asking the Scribe to publish. The PM resolves the self-check evidence in the governed work record and confirms it applies to the published bytes before submitting the revision. Independent reviewers record their own decision and evidence through the existing command.
+When the adopted Governance revision requires a System Design self-check, the SA completes the [pre-submission checks](../.agents/skills/vbd-system-design/SKILL.md#before-submitting-system-design) before asking the Scribe to publish. The PM resolves the self-check evidence in the governed work record and confirms it applies to the published bytes before submitting the revision. Independent reviewers record their own decision and evidence through the existing command.
 
 Register the canonical SA-owned Markdown path in `systemDesign`, `documents`, and `planningDocuments` in the protected grant. The SA proposes the revision under the active assignment and the Scribe publishes it as the review candidate. The PM calls `submit-system-design` with the current publication ID and the observed contributor addresses, including the SA. The host freezes the publication ID, exact file digest, protected scope and ontology selection.
 

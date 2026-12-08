@@ -1,7 +1,7 @@
 ---
 metadata-version: "1.0.0"
 title: "vc.Agentic"
-description: "Reusable agent skills, supporting resources, task templates, and illustrative component scaffolds."
+description: "Reusable agent skills, runtime adoption guidance, supporting resources, task templates, and illustrative component scaffolds."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
@@ -28,13 +28,17 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 
 ## Agent harnesses
 
+Use the suite's adopted Governance revision to resolve which rules apply. The [version reset guidance](AGENTS.md#working-on-a-governed-assignment) maps historical 2.x thresholds to the 0.x development baseline.
+
 Start governed suites with [project initialization](.agents/skills/project-initialization/SKILL.md). Use [delivery validation](.agents/skills/delivery-validation/SKILL.md) at each decision. The optional [suite delivery adapter](samples/delivery/README.md) exercises the adopted Governance rules with Ifx SQLite storage.
 
-For Governance 2.16.0 and later, adopt the [agent runtime directory](https://github.com/visionarycoder/vc.Governance/blob/a1e1bd9e6ff30780262e404ad6dc3d7c02a14ade/docs/software-delivery-governance/infrastructure/durable-context-and-rehydration.md#agent-runtime-directory) through project initialization. The consuming suite hosts one coordinated runtime across humans, worktrees and platforms. Git carries approved portable records; local SQLite carries operational state. The [portable record checker](tools/README.md#portable-records) validates the reference format and supplies an ordered reconstruction plan. Use the runtime only behind an operator-controlled boundary. Schedule supervision independently of workers.
+When the adopted Governance revision requires a coordinated runtime, use the [agent runtime directory](https://github.com/visionarycoder/vc.Governance/blob/a1e1bd9e6ff30780262e404ad6dc3d7c02a14ade/docs/software-delivery-governance/infrastructure/durable-context-and-rehydration.md#agent-runtime-directory) through project initialization. The consuming suite hosts one coordinated runtime across humans, worktrees and platforms. Git carries approved portable records; local SQLite carries operational state. The [portable record checker](tools/README.md#portable-records) validates the reference format and supplies an ordered reconstruction plan. Use the runtime only behind an operator-controlled boundary. Schedule supervision independently of workers.
 
-For Governance 2.12.0 and later, follow the [virtual actor lifecycle](.agents/skills/virtual-actor-lifecycle/SKILL.md) to route messages, put workers to sleep and restore them by address.
+When the adopted Governance revision defines virtual actors, follow the [virtual actor lifecycle](.agents/skills/virtual-actor-lifecycle/SKILL.md) to route messages, put workers to sleep and restore them by address.
 
-For a suite adopting vc.Governance 2.10.0 or later, use [harness qualification](.agents/skills/harness-qualification/SKILL.md) with the suite's approved policy and independently collected observations. The scripts help check evidence and recovery decisions. The application suite hosts its agents, enforces permissions and retains the evidence.
+When the adopted Governance revision requires harness qualification, use [harness qualification](.agents/skills/harness-qualification/SKILL.md) with the suite's approved policy and independently collected observations. The scripts help check evidence and recovery decisions. The application suite hosts its agents, enforces permissions and retains the evidence.
+
+When the adopted Governance revision defines specialist handoffs, use [specialist assignments](.agents/skills/specialist-assignments/SKILL.md) to prepare schema, environment and client handoffs and collect PO journey decisions.
 
 | Harness | Entry mechanism |
 | --- | --- |
@@ -49,7 +53,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current version: **0.1.10**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current development version is **0.1.10**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 
@@ -90,5 +94,3 @@ The [instruction consistency check](tools/README.md#instruction-consistency) mus
 Every skill uses the [extended metadata profile](tools/README.md). Run `python tools/skills.py check` to validate the library and `python tools/skills.py refresh` after changes (it also regenerates the solution). The GitHub Actions validation workflow runs the frontmatter validator, repository check, and maintenance unit tests on pushes and pull requests across Python 3.10, 3.11, and 3.12.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled license evidence.
-
-For Governance 2.14 and later, use [specialist assignments](.agents/skills/specialist-assignments/SKILL.md) to prepare schema, environment and client handoffs and collect PO journey decisions.
