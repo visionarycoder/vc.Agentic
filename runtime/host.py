@@ -576,9 +576,10 @@ def apply(command, home, suite, grant, actor, p, state, *, intake=None):
     require("hold" not in state, "audit hold")
     from qualify import OntologyPrerequisitePending, verify
 
-    def observed_gate(required):
+    def observed_gate(required, continuation=None):
         current = {key: state["proposals"][key] for key in state.get("publications", {}).values()}
-        observed = verify(home, suite, grant, required, current)
+        options = {"continuation": continuation} if continuation is not None else {}
+        observed = verify(home, suite, grant, required, current, **options)
         if required == "planned" and "systemDesign" in grant:
             from design_review import require_approved
             require_approved(home, suite, grant, state)
@@ -627,7 +628,16 @@ def apply(command, home, suite, grant, actor, p, state, *, intake=None):
             design = path.startswith("docs/design/") or any(
                 re.fullmatch(PLANNERS[kind], owner) for kind in DESIGN_PURPOSES)
             gate = "design" if design else "ready"
-    evidence = observed_gate(gate)
+    def live_ontology_continuation():
+        job = jobs[p["assignment"]]
+        require(actor == job["to"] and job.get("construction") and job["gate"] == "planned",
+                "continuation requires the assigned construction worker")
+        assignment = confirmed_work(job, p["lease"], "In Progress")
+        return assignment, state, job["evidence"]
+
+    continuation = (live_ontology_continuation if grant.get("outcomeWork") and
+                    command in ("prepare-write", "apply-write") else None)
+    evidence = observed_gate(gate, continuation)
     require(evidence, "missing qualification")
     now = time.time()
     require(now < grant.get("expires", float("inf")), "grant expired")

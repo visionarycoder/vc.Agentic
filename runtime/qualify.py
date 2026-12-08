@@ -49,7 +49,7 @@ def evidence(home, suite, grant, prepare=False):
     return {"cases": len(expected["cases"]), "reportSha256": digest(args.report)}
 
 
-def verify(home, suite, grant, gate="ready", publications=None):
+def verify(home, suite, grant, gate="ready", publications=None, *, continuation=None):
     report = evidence(home, suite, grant)
     decision = read(home / "pm.json")
     require(gate in ("ready", "design", "planned") and decision["gate"] in
@@ -67,6 +67,7 @@ def verify(home, suite, grant, gate="ready", publications=None):
     baseline = read(scope)
     require(baseline["suite"] == grant["suiteId"] and baseline["launch"] == grant["launch"]
             and read(home / "grant.json") == grant, "Launch or grant mismatch")
+    observed = sha256(json.dumps(decision, sort_keys=True).encode()).hexdigest()
     command = ["dotnet", str(validator), "--delivery", gate, str(scope), str(delivery)]
     if gate != "ready":
         command.append(str(suite))
@@ -77,13 +78,19 @@ def verify(home, suite, grant, gate="ready", publications=None):
             command[3] = "design"
             prerequisite = subprocess.run(command, capture_output=True, cwd=home, timeout=30)
         if prerequisite.returncode == 1:
-            raise OntologyPrerequisitePending(prerequisite.stderr.decode(errors="replace").strip())
+            if gate != "planned" or continuation is None:
+                raise OntologyPrerequisitePending(prerequisite.stderr.decode(errors="replace").strip())
+            assignment, state, prior_decision = continuation()
+            require(observed == prior_decision, "continuation requires the existing PM assignment decision")
+            from ontology_continuation import planned_effect
+            planned_effect(home, suite, grant, validator, assignment, state)
+            return observed
     require(result.returncode == 0, f"Governance rejected {gate} delivery evidence")
     if gate != "ready":
         documents = read(delivery).get("ontologies", [])
         if not documents or not all(confirmed_ontology(doc, suite, grant, publications or {}) for doc in documents):
             raise OntologyPrerequisitePending("Missing current Product Owner approval and Scribe publication for the ontology")
-    return sha256(json.dumps(decision, sort_keys=True).encode()).hexdigest()
+    return observed
 
 
 def confirmed_ontology(document, suite, grant, publications):
