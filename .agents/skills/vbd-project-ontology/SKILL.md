@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-05"
+  updated: "2026-12-07"
   collection: "vbd"
 ---
 
@@ -26,7 +26,7 @@ For later discoveries, link a matching open proposal or create a follow-up PO as
 ## PO generation
 
 1. Read existing entries before extracting nouns, verbs, relationships, states and constraints. Compare conflicting usage against original sources. Keep distinct meanings separate.
-2. Draft the [ontology template](assets/ontology.md) in memory. Reuse stable addresses and increment only changed entry revisions. Keep implementation details out unless they need a shared definition. Leave unsupported claims open.
+2. Draft the [ontology template](assets/ontology.md) in memory. Reuse stable addresses and increment only changed entry revisions. Publish shared business meanings here. If an input also prescribes a component, package or dependency, preserve the source and send the architecture question through the PM to the SA. Leave unsupported claims open.
 3. Record approval, rejection or deferral with rationale. Keep unresolved proposals in their work records until accepted. Include a revisit trigger and identify any blocked uses. Preserve the prior approved definition while a proposal is pending.
 4. Mark the resolved standalone artifact approved. Submit it to the suite Scribe with the expected revision and work reference. Verify the returned revision and receipt. The PM checks sources, dispositions, dependencies and receipt before closure.
 

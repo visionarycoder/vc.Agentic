@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-04"
+  updated: "2026-12-07"
   collection: "vbd"
 ---
 
@@ -22,7 +22,7 @@ Use `vbd-design-validation` for simulation, review, or QA checks.
 ## Boundary contract
 
 A boundary hides one reason to change from its callers.
-The caller depends on a stable contract, not downstream data types.
+A caller can consume the immediate provider's published contract and its public types through an approved path. Keep the provider's private types and transitive dependencies behind that boundary.
 The contract states owner, payload, failure behavior, compatibility rule, and mapper location.
 A local repository rule takes precedence when it requires a stricter immediate contract.
 
@@ -51,7 +51,7 @@ Inspect upward calls and callbacks by dependency effect. Do not use an unverifie
 3. Define the caller-facing contract for each boundary.
 4. Assign mapping at the immediate boundary transition.
 5. Record the relationship policy used for each call.
-6. Record exceptions with source, scope, rationale, and owner.
+6. Record the governing decision with its source, scope, rationale, and owner. Escalate any unresolved conflict.
 
 ## Required output
 

@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-06"
+updated: "2026-12-07"
 ---
 
 # Local agent runtime
@@ -66,6 +66,12 @@ Use `requirements-status` as CEO or PM to inspect the current intake digest and 
 
 Include the receipt's `reference` as `rebootPlan` in the next CEO `start`, `restart` or `resume`. The host verifies the requirements inventory against the actual source files before advancing the execution generation. Following a requirements change, reconcile the intake with the Product Owner and include the new `requirementsSha256` in the CEO request. Reconcile blocked assignments under the current generation before restarting their work. An active audit hold blocks activation.
 
+### Authorized development reset
+
+For Governance 2.18.6 and later, use the authorized development reset procedure in the adopted Governance checkout. Use `plan-reboot` only for execution handback. The receipt records the paused execution state and supplies no authority for removal or replacement.
+
+Use the ordinary authorized work path for approved changes. The `planned` gate still applies to protected source changes.
+
 ## Assign work at the correct gate
 
 Each mailbox request resolves an existing Assigned revision in the protected delivery journal. The exact recipient, work kind, execution, approved plan, instruction digest, and permissions come from that revision. Claim rechecks the journal, live dependencies and suite decision.
@@ -88,6 +94,8 @@ For planning publications, list each approved Markdown path under `docs/business
 For product-ranked work, configure the protected `outcomeWork` map from approved outcome IDs to exact work items. The PO uses `order-product-outcomes` with the complete ordered `outcomes`, the `expected` order revision, and the `rationale`. The PM uses `select-product-work` with the defined `item`, its current `revision`, and the PO `order` reference. The Scribe includes the returned `productSelection` receipt in the Assigned transition. The receipt records which higher-ranked items were blocked and why. Dispatch uses the recorded order for queue priority and checks current eligibility again at claim.
 
 ## System Design approval
+
+For Governance 2.18.6 and later, the SA completes the [pre-submission checks](../.agents/skills/vbd-system-design/SKILL.md#before-submitting-system-design) before asking the Scribe to publish. The PM resolves the self-check evidence in the governed work record and confirms it applies to the published bytes before submitting the revision. Independent reviewers record their own decision and evidence through the existing command.
 
 Register the canonical SA-owned Markdown path in `systemDesign`, `documents`, and `planningDocuments` in the protected grant. The SA proposes the revision under the active assignment and the Scribe publishes it as the review candidate. The PM calls `submit-system-design` with the current publication ID and the observed contributor addresses, including the SA. The host freezes the publication ID, exact file digest, protected scope and ontology selection.
 
