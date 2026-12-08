@@ -119,6 +119,8 @@ Record the Test Architect's `migration` receipt from verification approval in th
 
 ## Host operations
 
+The host enforces the adopted auditor heartbeat window at protected work boundaries. Expiry places a durable hold and fences live assignments even when the supervisor is unavailable. The next authenticated supervisor cycle records the CEO escalation. Late heartbeats, pause and stop preserve the hold. Reconcile the incident through the auditor before resuming work.
+
 | Caller | Command and protected request | Outcome |
 | --- | --- | --- |
 | CEO | init, start, pause, resume, stop, restart | Pause and stop prevent new work and acknowledgements. Resume keeps the live lease and writer generation. Start and restart reconcile and advance the durable journal writer generation and then replace the lease generation. |

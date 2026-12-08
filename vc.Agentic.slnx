@@ -1419,6 +1419,7 @@
     <File Path="runtime/inspection.py" />
     <File Path="runtime/migrations.py" />
     <File Path="runtime/ontology_changes.py" />
+    <File Path="runtime/ontology_continuation.py" />
     <File Path="runtime/product_priority.py" />
     <File Path="runtime/provenance.py" />
     <File Path="runtime/providers.md" />
@@ -1429,6 +1430,7 @@
     <File Path="runtime/recovery.py" />
     <File Path="runtime/reuse_rollout.py" />
     <File Path="runtime/scan_duplicates.py" />
+    <File Path="runtime/scribe_intake.py" />
     <File Path="runtime/service.md" />
     <File Path="runtime/service.py" />
     <File Path="runtime/verify_candidate.py" />

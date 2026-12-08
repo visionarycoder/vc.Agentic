@@ -132,6 +132,17 @@ def activate_writer(home, suite, grant, generation):
         current = advanced
 
 
+def heartbeat_escalation(state, actor, missing):
+    incidents = [recovery.open_outage(state, target)[0] for target in missing]
+    escalation = "heartbeat/" + digest(encode(incidents))
+    decisions = state.setdefault("decisions", {})
+    if escalation in decisions:
+        return False
+    decisions[escalation] = dict(id=escalation, actor=actor, incidents=incidents,
+                                question="Missing heartbeat from " + ", ".join(missing) + ". Review the supervisor hold.")
+    return True
+
+
 def execute(command, home, suite, grant, actor, payload):
     if command in ("write", "publish"):
         _execute("prepare-" + command, home, suite, grant, actor, payload)
@@ -168,19 +179,23 @@ def _execute(command, home, suite, grant, actor, payload):
         require(state["grant"] == digest(encode(grant)), "host grant changed")
         if command not in ("status", "overview", "pulse", "tick"):
             verify_chain(db)
-        if command in ("pulse", "start", "restart", "resume", "tick"):
+        running = state["state"] == "running"
+        if running or command in ("pulse", "start", "restart", "resume", "tick"):
             db.execute("CREATE TABLE IF NOT EXISTS heartbeats(actor TEXT PRIMARY KEY, stamp REAL)")
-        if command == "pulse":
-            require(actor in ("agent/pm", "agent/auditor") and state["state"] == "running"
-                    and time.time() < grant.get("expires", float("inf")), "inactive service")
-            db.execute("INSERT OR REPLACE INTO heartbeats VALUES(?,?)", (actor, time.monotonic()))
-            return {"actor": actor}
+        pulses = dict(db.execute("SELECT actor,stamp FROM heartbeats")) if running or command == "tick" else {}
         if command == "tick":
-            payload = dict(db.execute("SELECT actor,stamp FROM heartbeats"))
+            payload = pulses
         require(read(home / "grant.json") == grant, "host grant changed")
         failure = None
         try:
-            result = apply(command, home, suite, grant, actor, payload, state)
+            if command == "pulse":
+                require(actor in ("agent/pm", "agent/auditor") and running
+                        and time.time() < grant.get("expires", float("inf")), "inactive service")
+                active = [job for job in state["jobs"].values() if job["state"] == "running"]
+                recovery.require_coverage(state, active, pulses, grant)
+                db.execute("INSERT OR REPLACE INTO heartbeats VALUES(?,?)", (actor, time.monotonic()))
+                return {"actor": actor}
+            result = apply(command, home, suite, grant, actor, payload, state, pulses)
         except addressing.RoutingError as error:
             if command != "send":
                 raise
@@ -190,28 +205,31 @@ def _execute(command, home, suite, grant, actor, payload):
             state.setdefault("notices", {}).setdefault(digest(encode(notice)), notice)
         except (ValueError, OSError, KeyError, TypeError) as error:
             if command not in ("prepare-write", "apply-write", "prepare-publish", "apply-publish"):
-                raise
+                if not isinstance(error, recovery.CoverageExpired):
+                    raise
+            else:
+                proposal = state["proposals"].get(str(payload.get("id")), {})
+                request_id = proposal.get("job", payload.get("assignment"))
+                job = state["jobs"].get(str(request_id), {})
+                owner = proposal.get("owner") or state.get("constructionApprovals", {}).get(job.get("planSha256"), {}).get("actor")
+                report = dict(actor=actor, owner=owner, action=command, id=payload.get("id"),
+                              assignment=request_id, path=proposal.get("path", payload.get("path")),
+                              reason=str(error), requestSha256=digest(encode(payload)))
+                state.setdefault("notices", {}).setdefault(digest(encode(report)), report)
+                if job.get("state") == "running" and job.get("executor") == actor and job.get("lease") == payload.get("lease"):
+                    job.update(state="blocked", reason="denied write, reconcile effects")
             failure = error
-            proposal = state["proposals"].get(str(payload.get("id")), {})
-            request_id = proposal.get("job", payload.get("assignment"))
-            job = state["jobs"].get(str(request_id), {})
-            owner = proposal.get("owner") or state.get("constructionApprovals", {}).get(job.get("planSha256"), {}).get("actor")
-            report = dict(actor=actor, owner=owner, action=command, id=payload.get("id"),
-                          assignment=request_id, path=proposal.get("path", payload.get("path")),
-                          reason=str(error), requestSha256=digest(encode(payload)))
-            state.setdefault("notices", {}).setdefault(digest(encode(report)), report)
-            if job.get("state") == "running" and job.get("executor") == actor and job.get("lease") == payload.get("lease"):
-                job.update(state="blocked", reason="denied write, reconcile effects")
-        if command in ("start", "restart", "resume"):
+        if failure is None and command in ("start", "restart", "resume"):
             db.executemany("INSERT OR REPLACE INTO heartbeats VALUES(?,?)",
                            [(service, time.monotonic()) for service in ("agent/pm", "agent/auditor")])
-        if command in ("status", "overview", "audit", "read", "readiness", "clarifications", "notices", "verification-task",
-                       "ontology-changes", "read-ifx-capability", "recovery-incidents", "requirements-status"):
+        if failure is None and command in ("status", "overview", "audit", "read", "readiness", "clarifications",
+                                           "notices", "verification-task", "ontology-changes", "read-ifx-capability",
+                                           "recovery-incidents", "requirements-status"):
             return result
         snapshot = encode(state)
         if not item or snapshot != item[0]:
             db.execute("INSERT OR REPLACE INTO runtime VALUES(1,?)", (snapshot,))
-        if command == "tick" and item[0] != snapshot:
+        if command in ("tick", "pulse") and item[0] != snapshot:
             verify_chain(db)
         if not item or snapshot != item[0] or command == "delivery":
             record(db, actor, command, {"snapshot": digest(snapshot), "request": digest(encode(payload)),
@@ -221,7 +239,7 @@ def _execute(command, home, suite, grant, actor, payload):
     return result
 
 
-def apply(command, home, suite, grant, actor, p, state):
+def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=None):
     import ontology_changes
 
     def role(name):
@@ -234,6 +252,16 @@ def apply(command, home, suite, grant, actor, p, state):
     operators = grant["operators"]
     now = time.time()
     active = [j for j in jobs.values() if j["state"] == "running"]
+
+    def check_coverage():
+        recovery.require_coverage(state, active, pulses if pulses is not None else {}, grant)
+
+    def preserve_coverage_hold():
+        try:
+            check_coverage()
+        except recovery.CoverageExpired:
+            pass
+
     if command not in ("pause", "stop", "hold"):
         require(now < grant.get("expires", float("inf")), "grant expired")
     if command == "audit":
@@ -365,28 +393,33 @@ def apply(command, home, suite, grant, actor, p, state):
         return recovery.supervisor_attempt(state, command, p, now)
     if command == "tick":
         role("supervisor")
+        pulses = p if pulses is None else pulses
         scheduled = recovery.scan(state, now, grant)
         missing, overdue, alerts = [], [], []
         if state["state"] == "running" and "governance" in grant:
             policy = recovery.policy(grant)
-            limits = {"agent/pm": policy["pmRecoverySeconds"],
-                      "agent/auditor": policy["auditorHeartbeatSeconds"] * policy["missedHeartbeatThreshold"]}
-            missing = [a for a, limit in limits.items() if a not in p or not 0 <= time.monotonic() - p[a] < limit]
+            missing = recovery.missed_heartbeats(pulses, policy)
             observations = state.get("pmProgressAlarms", {})
             overdue = [v for v in recovery.missed_checks(state, now) if observations.get(v["id"]) == v]
-            alerts = [actor for actor in limits if actor in missing or (actor == "agent/pm" and overdue)]
+            alerts = [target for target in ("agent/pm", "agent/auditor")
+                      if target in missing or (target == "agent/pm" and overdue)]
             if alerts:
-                recovery.observe_outage(state, alerts, policy["maxSupervisorRecoveryAttempts"])
                 hold = {"missing": missing}
                 if overdue:
                     hold["overduePm"] = [item["id"] for item in overdue]
-                state.update(state="paused", hold=hold)
-                for job in active:
-                    job.update(state="blocked", reason="oversight interrupted, reconcile and reassign")
+                recovery.suspend_oversight(state, alerts, hold, policy, active)
+                if missing:
+                    heartbeat_escalation(state, actor, missing)
+        elif state["state"] in ("paused", "stopped"):
+            target = "agent/auditor"
+            _, incident = recovery.open_outage(state, target)
+            if incident and incident.get("coverageExpired") and heartbeat_escalation(state, actor, [target]):
+                alerts = missing = [target]
         return dict(alerts=alerts, missedHeartbeats=missing,
                     overduePm=[item["id"] for item in overdue], **scheduled)
     if command == "hold":
         role("auditor")
+        preserve_coverage_hold()
         if state["state"] != "stopped":
             state["state"] = "paused"
         state["hold"] = p["reason"]
@@ -450,8 +483,16 @@ def apply(command, home, suite, grant, actor, p, state):
         role("scribe")
         from delivery import execute as deliver
         action = p["command"]
+        import scribe_intake
+        if action in scribe_intake.COMMANDS:
+            return scribe_intake.handle(home, suite, grant, state, p, lambda directory: apply(
+                "delivery", home, suite, grant, actor, {"command": "advance"}, state, pulses, intake=directory))
+
         def journal():
-            return deliver(home, suite, grant, action, {k: v for k, v in p.items() if k != "command"})
+            inputs = {k: v for k, v in p.items() if k != "command"}
+            if intake is not None:
+                return deliver(home, suite, grant, action, inputs, intake=intake)
+            return deliver(home, suite, grant, action, inputs)
         if action in ("read", "history", "next", "publication-revision", "generation", "recover-transition"):
             return journal()
         reconciled = None
@@ -459,9 +500,13 @@ def apply(command, home, suite, grant, actor, p, state):
             gate = "ready"
         if action == "advance":
             from qualify import read
-            request = read(home / "request.json")
-            control = read(home / "control.json")
-            require(control["RequestHash"] == digest((home / "request.json").read_bytes())
+            journal_inputs = intake if intake is not None else home
+            request = read(journal_inputs / "request.json")
+            control = read(journal_inputs / "control.json")
+            if intake is None:
+                require(request.get("RequestId") not in state.get("scribeIntake", {}),
+                        "apply the retained staged transition")
+            require(control["RequestHash"] == digest((journal_inputs / "request.json").read_bytes())
                     and control["Suite"] == grant["suiteId"] and control["Launch"] == grant["launch"],
                     "mismatched delivery request")
             if request["Target"] == "Blocked":
@@ -532,7 +577,7 @@ def apply(command, home, suite, grant, actor, p, state):
             for name in ("scope.json", "delivery.json"):
                 if name == "delivery.json" and request["Kind"] == "integration" and request["Target"] in ("Accepted", "Completed"):
                     from files import target
-                    final = target(home, "evidence/delivery.json")
+                    final = target(journal_inputs, "evidence/delivery.json")
                     require(control["Digests"][name] == digest(final.read_bytes()), "unconfirmed integration evidence")
                     baseline = read(home / name)
                     integrated = read(final)
@@ -553,14 +598,17 @@ def apply(command, home, suite, grant, actor, p, state):
         sources, target = transitions[command]
         require(state["state"] in sources, "invalid transition")
         if target != "running":
+            preserve_coverage_hold()
             state["state"] = target
             return {"state": target}
     require("hold" not in state, "audit hold")
+    check_coverage()
     from qualify import OntologyPrerequisitePending, verify
 
-    def observed_gate(required):
+    def observed_gate(required, continuation=None):
         current = {key: state["proposals"][key] for key in state.get("publications", {}).values()}
-        observed = verify(home, suite, grant, required, current)
+        options = {"continuation": continuation} if continuation is not None else {}
+        observed = verify(home, suite, grant, required, current, **options)
         if required == "planned" and "systemDesign" in grant:
             from design_review import require_approved
             require_approved(home, suite, grant, state)
@@ -609,8 +657,18 @@ def apply(command, home, suite, grant, actor, p, state):
             design = path.startswith("docs/design/") or any(
                 re.fullmatch(PLANNERS[kind], owner) for kind in DESIGN_PURPOSES)
             gate = "design" if design else "ready"
-    evidence = observed_gate(gate)
+    def live_ontology_continuation():
+        job = jobs[p["assignment"]]
+        require(actor == job["to"] and job.get("construction") and job["gate"] == "planned",
+                "continuation requires the assigned construction worker")
+        assignment = confirmed_work(job, p["lease"], "In Progress")
+        return assignment, state, job["evidence"]
+
+    continuation = (live_ontology_continuation if grant.get("outcomeWork") and
+                    command in ("prepare-write", "apply-write") else None)
+    evidence = observed_gate(gate, continuation)
     require(evidence, "missing qualification")
+    check_coverage()
     now = time.time()
     require(now < grant.get("expires", float("inf")), "grant expired")
     if command == "readiness":
@@ -663,7 +721,8 @@ def apply(command, home, suite, grant, actor, p, state):
                 import provenance
                 from reuse_rollout import check_migration_completion
                 check_migration_completion(home, suite, grant, state, request["Item"])
-                provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence)
+                manifest = {"manifest": intake / "evidence/change-set.lsi.json"} if intake is not None else {}
+                provenance.integrity(home, suite, grant, state, request["Item"], control["Receipts"], evidence, **manifest)
             elif request["Kind"] == "integration":
                 from clone_review import resolved
                 receipts = control["Receipts"]
@@ -783,6 +842,7 @@ def apply(command, home, suite, grant, actor, p, state):
         require(job["evidence"] == evidence and actor == job["to"], "assignment evidence changed")
         assignment = confirmed_work(job, p["lease"], "In Progress")
         plan = construction_plan(assignment, evidence)
+        check_coverage()
         return construction.write(suite, grant, actor, state, job, plan, p, command == "prepare-write")
     if command == "worker-heartbeat":
         require(set(p) == {"id", "lease"}, "provide the active worker lease")
@@ -866,6 +926,7 @@ def apply(command, home, suite, grant, actor, p, state):
                     and digest(job.get("lease", "")) == proposal.get("leaseSha256"), "stale document assignment")
             document_work(job, proposal["path"], proposal["expected"])
             actual = revision(destination)
+            check_coverage()
             if not proposal.get("prepared"):
                 require(command == "prepare-publish" and actual in (proposal["expected"], expected),
                         "destination revision changed")
@@ -916,6 +977,7 @@ def apply(command, home, suite, grant, actor, p, state):
             job["verification"] = verification_assignment(suite, grant, state, p["id"], p["to"], p["verification"], evidence)
         ontology_changes.remember(job, assignment)
         incident = recovery.worker_incident(state, job["item"])
+        check_coverage()
         if incident:
             previous = jobs[incident["job"]]
             require(previous["state"] == "blocked", "another recovery attempt is pending")
@@ -954,6 +1016,7 @@ def apply(command, home, suite, grant, actor, p, state):
             from provenance import snapshot
             job.update(construction=plan, planSha256=assignment["scope"]["planSha256"], baseline=snapshot(suite),
                        baselineSequence=state.get("fileEffectSequence", 0))
+        check_coverage()
         if incident:
             recovery.reserve_worker(incident, job, binding, now)
         for key in ("reason", "lease", "confirmation", "result", "longOperation", "response"):
@@ -1019,6 +1082,7 @@ def apply(command, home, suite, grant, actor, p, state):
                     continue
                 job.pop("priorityHold", None)
                 job["productPriorityClaim"] = priority["productPriority"]
+            check_coverage()
             config = grant.get("providers", {}).get(provider, {}) if command == "run" else {}
             if command == "run":
                 require(config and config.get("enabled") is True, "provider unavailable")

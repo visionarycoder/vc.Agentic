@@ -7,7 +7,7 @@ from files import revision, target
 from qualify import read, require
 
 
-def execute(home, suite, grant, command, payload, *, expected_generation=None):
+def execute(home, suite, grant, command, payload, *, expected_generation=None, intake=None):
     adapter = Path(grant["delivery"])
     require(adapter.is_absolute() and adapter.is_file() and not adapter.resolve().is_relative_to(suite),
             "Configure the protected Delivery.dll outside the checkout")
@@ -26,7 +26,8 @@ def execute(home, suite, grant, command, payload, *, expected_generation=None):
         require(type(generation) is int and generation >= 0, "Invalid authorized handoff")
         args = [*identity, str(generation)]
     elif command == "advance":
-        args = [home / "request.json", home / "control.json", home / "evidence", suite]
+        inputs = intake if intake is not None else home
+        args = [inputs / "request.json", inputs / "control.json", inputs / "evidence", suite]
     elif command in ("publish-contract", "promote-release"):
         names = ("contract-publication.json", "contract-artifact.bin") if command == "publish-contract" else (
             "release-promotion.json", "evidence/release-artifact.bin")

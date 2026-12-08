@@ -131,6 +131,7 @@ def check(repo, suite, revision, base=None):
     commit = resolve(repo, revision)
     current = tracked(repo, commit)
     baseline = None
+    changed_manifests = {}
     if base is not None:
         baseline = resolve(repo, base)
         git(repo, "merge-base", "--is-ancestor", baseline, commit)
@@ -139,6 +140,8 @@ def check(repo, suite, revision, base=None):
                 require(current.get(path) == oid, "Immutable record changed or removed: " + path)
             elif path.startswith(ROOT + "agents/"):
                 require(path in current, "Registered identity removed: " + path)
+                if current[path] != oid:
+                    changed_manifests[path] = read_record(git(repo, "cat-file", "blob", oid), suite)
     require(ROOT + "configuration.json" in current, "Missing suite configuration")
     events, proposals, checkpoints, agents = {}, {}, {}, {}
     seen = set()
@@ -154,6 +157,12 @@ def check(repo, suite, revision, base=None):
             nonempty(record["role"])
             nonempty(record["authorityRef"])
             require(record["status"] in ("registered", "retired"), "Invalid registration status")
+            if path in changed_manifests:
+                prior = changed_manifests[path]
+                require(all(record[key] == prior[key] for key in ("address", "role", "authorityRef")),
+                        "Portable manifest changed its bound identity: " + path)
+                require(prior["status"] != "retired" or record["status"] == "retired",
+                        "Portable manifest reactivated a retired address: " + path)
             agents[record["address"]] = record
             continue
         prefix, name = path.removeprefix(ROOT).split("/", 1)

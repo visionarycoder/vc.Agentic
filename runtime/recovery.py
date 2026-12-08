@@ -13,11 +13,41 @@ RESPONSE_EXPIRED = "worker recovery deadline missed"
 TIMING_REASONS = (*ACTIVATION_REASONS, LEASE_EXPIRED, RESPONSE_EXPIRED)
 
 
+class CoverageExpired(ValueError):
+    """The auditor's existing heartbeat window elapsed before a supervisor tick."""
+
+
 def policy(grant):
     if "governance" in grant:
         return checker["load_policy"](Path(grant["governance"]) / "templates/agent-context/recovery-policy.json")
     return dict(workerRecoverySeconds=600, firstNudgeSeconds=180, secondNudgeSeconds=300,
                 pmRecoverySeconds=120, maxWorkerRecoveryAttempts=3)
+
+
+def missed_heartbeats(pulses, adopted):
+    observed = time.monotonic()
+    limits = {"agent/pm": adopted["pmRecoverySeconds"],
+              "agent/auditor": adopted["auditorHeartbeatSeconds"] * adopted["missedHeartbeatThreshold"]}
+    return [role for role, limit in limits.items() if role not in pulses or not 0 <= observed - pulses[role] < limit]
+
+
+def suspend_oversight(state, targets, hold, adopted, active):
+    observe_outage(state, targets, adopted["maxSupervisorRecoveryAttempts"])
+    state.update(state="paused", hold=hold)
+    for job in active:
+        job.update(state="blocked", reason="oversight interrupted, reconcile and reassign")
+
+
+def require_coverage(state, active, pulses, grant):
+    if state["state"] != "running" or "governance" not in grant:
+        return
+    adopted = policy(grant)
+    auditor = "agent/auditor"
+    if auditor in missed_heartbeats(pulses, adopted):
+        suspend_oversight(state, [auditor], {"missing": [auditor], "coverageExpired": True}, adopted, active)
+        _, incident = open_outage(state, auditor)
+        incident["coverageExpired"] = True
+        raise CoverageExpired("auditor coverage expired, reconcile oversight")
 
 
 def arm(job, now, grant):
@@ -284,7 +314,7 @@ def reconcile_outage(state, payload):
     for incident in state.get("supervisorRecovery", {}).values():
         if "reconciled" in incident or incident["generation"] != state["generation"]:
             continue
-        if incident["attempts"]:
+        if incident["attempts"] or incident.get("coverageExpired"):
             require(matches(REFERENCE, payload.get("reconciliation")),
                     "provide independent oversight reconciliation")
             if "escalation" in incident:
