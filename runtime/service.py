@@ -83,7 +83,7 @@ def serve(home, suite, once=False, role=None):
         result = {"actor": actor, "state": state}
         if actor == "agent/supervisor":
             result.update(call("tick"))
-            if result["alerts"]:
+            if result["alerts"] and state == "running":
                 result["state"] = "paused"
         elif state != "stopped" and time.monotonic() >= next_beat:
             if not pm:

@@ -256,6 +256,12 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
     def check_coverage():
         recovery.require_coverage(state, active, pulses if pulses is not None else {}, grant)
 
+    def preserve_coverage_hold():
+        try:
+            check_coverage()
+        except recovery.CoverageExpired:
+            pass
+
     if command not in ("pause", "stop", "hold"):
         require(now < grant.get("expires", float("inf")), "grant expired")
     if command == "audit":
@@ -404,7 +410,7 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
                 recovery.suspend_oversight(state, alerts, hold, policy, active)
                 if missing:
                     heartbeat_escalation(state, actor, missing)
-        elif state["state"] == "paused":
+        elif state["state"] in ("paused", "stopped"):
             target = "agent/auditor"
             _, incident = recovery.open_outage(state, target)
             if incident and incident.get("coverageExpired") and heartbeat_escalation(state, actor, [target]):
@@ -413,6 +419,7 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
                     overduePm=[item["id"] for item in overdue], **scheduled)
     if command == "hold":
         role("auditor")
+        preserve_coverage_hold()
         if state["state"] != "stopped":
             state["state"] = "paused"
         state["hold"] = p["reason"]
@@ -591,6 +598,7 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
         sources, target = transitions[command]
         require(state["state"] in sources, "invalid transition")
         if target != "running":
+            preserve_coverage_hold()
             state["state"] = target
             return {"state": target}
     require("hold" not in state, "audit hold")

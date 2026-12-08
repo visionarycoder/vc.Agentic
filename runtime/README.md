@@ -119,7 +119,7 @@ Record the Test Architect's `migration` receipt from verification approval in th
 
 ## Host operations
 
-The host enforces the adopted auditor heartbeat window at protected work boundaries. Expiry places a durable hold and fences live assignments even when the supervisor is unavailable. The next authenticated supervisor cycle records the CEO escalation. A late heartbeat cannot clear the hold. Reconcile the incident through the auditor before resuming work.
+The host enforces the adopted auditor heartbeat window at protected work boundaries. Expiry places a durable hold and fences live assignments even when the supervisor is unavailable. The next authenticated supervisor cycle records the CEO escalation. Late heartbeats, pause and stop preserve the hold. Reconcile the incident through the auditor before resuming work.
 
 | Caller | Command and protected request | Outcome |
 | --- | --- | --- |

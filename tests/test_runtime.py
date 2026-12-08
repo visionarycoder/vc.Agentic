@@ -385,10 +385,10 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call("start")
         next_grant.replace(self.home / "grant.json")
-        self.call("start")
         with patch.dict(qualify.checker, load_policy=lambda _: dict(pmRecoverySeconds=5, auditorHeartbeatSeconds=5,
                                                                   missedHeartbeatThreshold=2, maxSupervisorRecoveryAttempts=3)):
             with patch("host.time.monotonic", return_value=10):
+                self.call("start")
                 self.call("pulse", "pm")
                 self.call("pulse", "auditor")
             with patch("host.time.monotonic", return_value=16):
@@ -397,10 +397,10 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call("resume")
         self.call("release", "auditor")
-        self.call("resume")
         with patch.dict(qualify.checker, load_policy=lambda _: dict(pmRecoverySeconds=5, auditorHeartbeatSeconds=5,
                                                                   missedHeartbeatThreshold=2, maxSupervisorRecoveryAttempts=3)):
             with patch("host.time.monotonic", return_value=20):
+                self.call("resume")
                 self.call("pulse", "pm")
                 self.call("pulse", "auditor")
             with patch("host.time.monotonic", return_value=26):
