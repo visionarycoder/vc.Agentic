@@ -18,6 +18,15 @@ def snapshot(suite):
     return {name: revision(target(suite, name)) for name in sorted(set(names) - {""})}
 
 
+def inherited_contributors(state, job):
+    item = job["item"]
+    baseline = job["baseline"]
+    return {effect["principal"] for effect in state.get("sourceEffects", {}).values()
+            if effect["state"] == "applied" and effect.get("sequence", 0) <= job["baselineSequence"]
+            and (effect["item"] == item or item in effect.get("verifies", ()))
+            and baseline.get(effect["path"]) == effect["sha256"]}
+
+
 def freeze(suite, grant, state, request, decision):
     require(request.keys() == {"id"}, "expected completed construction assignment")
     job = state["jobs"][request["id"]]
@@ -49,16 +58,19 @@ def freeze(suite, grant, state, request, decision):
     require(all(expected.get(path) == observed.get(path) for path in expected.keys() | observed.keys()),
             "candidate differs from the approved construction effects")
     sha256 = digest(encode(observed))
-    reference = f"candidate/{job['id']}/{sha256}@{state['generation']}"
     contributors = sorted({v["principal"] for v in effects}
-                          | {principal(grant, v["owner"]) for v in publications})
+                          | {principal(grant, v["owner"]) for v in publications}
+                          | inherited_contributors(state, job))
+    execution = job["assignment"]["execution"]
+    record_sha256 = digest(encode(dict(sha256=sha256, execution=execution, contributors=contributors)))
+    reference = f"candidate/{job['id']}/{record_sha256}@{state['generation']}"
     reviewers = {"agent/po", "agent/sa", "agent/ea", state["constructionApprovals"][job["planSha256"]]["actor"]} - {"agent/ta"}
     reviewers.update(grant.get("candidateReviewers", {}).get(job["id"], []))
     require(reviewers <= grant["operators"].keys() and "agent/ta" not in reviewers,
             "register all responsible candidate review authorities")
     item = dict(reference=reference, item=job["item"], sha256=sha256, decision=decision, contributors=contributors,
                 reviewers=sorted(reviewers),
-                generation=state["generation"])
+                generation=state["generation"], execution=execution)
     if migration := job["construction"].get("migration"):
         script = migration["script"]
         require(any(v["assignment"] == job["id"] and v["path"] == script for v in effects),
@@ -74,6 +86,13 @@ def candidate(suite, state, reference, decision):
     require(item and item["decision"] == decision and item["generation"] == state["generation"]
             and digest(encode(snapshot(suite))) == item["sha256"],
             "missing or superseded candidate bytes")
+    job_id = reference.removeprefix("candidate/").rsplit("/", 1)[0]
+    job = state["jobs"].get(job_id)
+    require(job and job.get("construction") and job["item"] == item["item"]
+            and item.get("execution", job["assignment"]["execution"]) == job["assignment"]["execution"],
+            "candidate construction execution changed")
+    require(inherited_contributors(state, job) <= set(item["contributors"]),
+            "retained contributor lineage requires a fresh candidate")
     return item
 
 

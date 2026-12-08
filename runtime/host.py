@@ -381,6 +381,12 @@ def apply(command, home, suite, grant, actor, p, state, *, intake=None):
                 if overdue:
                     hold["overduePm"] = [item["id"] for item in overdue]
                 state.update(state="paused", hold=hold)
+                if missing:
+                    incidents = [recovery.open_outage(state, target)[0] for target in missing]
+                    escalation = "heartbeat/" + digest(encode(incidents))
+                    state.setdefault("decisions", {}).setdefault(escalation, dict(
+                        id=escalation, actor=actor, incidents=incidents,
+                        question="Missing heartbeat from " + ", ".join(missing) + ". Review the supervisor hold."))
                 for job in active:
                     job.update(state="blocked", reason="oversight interrupted, reconcile and reassign")
         return dict(alerts=alerts, missedHeartbeats=missing,

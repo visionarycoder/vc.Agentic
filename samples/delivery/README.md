@@ -69,7 +69,7 @@ Set `delivery` in the host grant to the absolute path of the trusted, deployed `
 
 Use `next` and `generation` without arguments. Supply `address` for `read` and `history`, `requestId` for `publication-revision` or a list of `items` for `assess`. Responses carry the adapter output under `result`. Mutation payloads accept only the command name. Following a timeout or crash, reconcile the journal and host audit independently before retrying. Their commits are separate.
 
-A staged request ID binds the request, control and evidence bytes to the host grant and writer generation. The Scribe can replay an applied receipt without adding a journal event. If a writer has been replaced, look up any committed result with `recover-transition` using the staged request ID and SHA-256. An uncommitted request from the former generation remains in the intake history and needs a new request under current authority.
+A staged request ID binds the request, control and evidence bytes to the host grant and writer generation. The Scribe can replay an applied receipt without adding a journal event. If a writer has been replaced after the journal committed and before the host recorded the result, `apply-transition` returns the historical receipt with `requiresReconciliation` set. The pending intake shows `reconcile` so the Scribe and PM can reconcile host effects before resuming work. An uncommitted request from the former generation remains in the intake history and needs a new request under current authority.
 
 ### Assignment scope
 

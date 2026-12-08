@@ -48,8 +48,13 @@ def verify_files(directory, files):
 
 
 def describe(state, record):
-    status = "committed" if "committed" in record else (
-        "pending" if record["generation"] == state["generation"] and record["grant"] == state["grant"] else "stale")
+    status = "pending"
+    if "committed" in record:
+        status = "committed"
+    elif "observedReceipt" in record:
+        status = "reconcile"
+    elif record["generation"] != state["generation"] or record["grant"] != state["grant"]:
+        status = "stale"
     return {**{key: record[key] for key in ("requestId", "receipt", "requestSha256", "generation")}, "status": status}
 
 
@@ -125,8 +130,13 @@ def handle(home, suite, grant, state, payload, advance):
         require(replay["result"] and replay["result"]["Sha256"] == record["committed"],
                 "staged transition receipt no longer matches the journal")
         return replay
-    require(record["generation"] == state["generation"] and record["grant"] == state["grant"],
-            "obsolete staged transition generation")
+    if record["generation"] != state["generation"] or record["grant"] != state["grant"]:
+        historical = observe(home, suite, grant, record)
+        row = historical["result"]
+        require(row, "obsolete staged transition generation")
+        require(record.setdefault("observedReceipt", row["Sha256"]) == row["Sha256"],
+                "staged transition receipt no longer matches the journal")
+        return dict(historical, requiresReconciliation=True)
     intake = target(home, "scribe-intake/" + record["receipt"])
     verify_files(intake, record["files"])
     response = advance(intake)

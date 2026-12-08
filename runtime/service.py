@@ -85,9 +85,6 @@ def serve(home, suite, once=False, role=None):
             result.update(call("tick"))
             if result["alerts"]:
                 result["state"] = "paused"
-                if result["missedHeartbeats"]:
-                    call("escalate", id=f"heartbeat-{time.time_ns()}", question="Missing heartbeat from " +
-                         ", ".join(result["missedHeartbeats"]) + ". Review the supervisor hold.")
         elif state != "stopped" and time.monotonic() >= next_beat:
             if not pm:
                 result.update(call("audit"))
