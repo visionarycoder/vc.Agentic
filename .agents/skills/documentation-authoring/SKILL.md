@@ -56,7 +56,7 @@ Follow the [Governance Scribe procedure](https://github.com/visionarycoder/vc.Go
 
 Use the repository's document schema and the suite's adopted Governance Documentation Standards. Include YAML front matter in new Markdown and add it when editing a document that lacks it. On each edit, reconcile its properties with the changed content, refresh the schema's update date, and update the document version according to its versioning rules when the schema uses one. Preserve the stable address, authorizing owner and unrelated properties. Apply any identity change through its authorized procedure.
 
-Use Obsidian-compatible Markdown. Use repository-relative Markdown links for shared navigation so the same links resolve in Obsidian, Git review and validators. Preview the changed headings, tables, code blocks, links and diagrams as applicable before handing the draft to the Scribe.
+Use Obsidian-compatible Markdown. For links to files in the same repository, use Markdown paths relative to the containing document's directory so the links resolve in Obsidian, Git review and validators. Preview the changed headings, tables, code blocks, links and diagrams as applicable before handing the draft to the Scribe.
 
 ## Templates by `doc_type`
 
