@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-04"
+  updated: "2026-12-12"
   collection: "vbd"
 ---
 
@@ -20,8 +20,8 @@ Follow the adopted [solution organization standard](https://github.com/visionary
 Run [Initialize-Solution.ps1](scripts/Initialize-Solution.ps1) from this skill directory with PowerShell 7. The framework below is illustrative.
 
 ```powershell
-./scripts/Initialize-Solution.ps1 -SuiteName Example -RootPath C:\dev\Example -TargetFramework net11.0
-dotnet sln C:\dev\Example\Example.slnx list
+./scripts/Initialize-Solution.ps1 -SuiteName Example -RootPath <suite-root> -TargetFramework net11.0
+dotnet sln <suite-root>\Example\Example.slnx list
 ```
 
 The [solution template](assets/solution-template.slnx) defines the paths. Supply the framework for a missing [documentation project](assets/docs.csproj.template). Existing projects retain their settings. Rerun after adding projects to remove empty placeholders where direct content or additional directories now exist. Standard subfolders alone retain their parent's placeholder.

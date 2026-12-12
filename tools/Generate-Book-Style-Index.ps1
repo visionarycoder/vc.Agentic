@@ -4,7 +4,7 @@
     and creates a back‑of‑the‑book index linking each term to the markdown files where it appears.
 
     Usage:
-        .\tools\Generate-Book-Style-Index.ps1 -Root "E:\dev\v\vc.Agentic" -Out "docs\BookIndex.md"
+        .\tools\Generate-Book-Style-Index.ps1 -Root "<repo-root>" -Out "docs\BookIndex.md"
 #>
 [CmdletBinding()]
 param(

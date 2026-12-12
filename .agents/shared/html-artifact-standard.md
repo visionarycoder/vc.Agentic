@@ -2,21 +2,20 @@
 title: HTML Artifact Standard
 doc_type: reference
 status: active
-last_updated: 2026-11-23
-summary: Quality bar for bespoke standalone HTML artifacts produced by Public Equity Investing workflows.
+last_updated: 2026-12-12
+summary: Quality bar for bespoke standalone HTML artifacts produced by governed workflows.
 tags:
-  - trading
   - html
   - artifacts
   - quality
 ---
 # HTML Artifact Standard
 
-Shared principles for polished, legible, evidence-aware standalone HTML artifacts such as tearsheets, catalyst calendars, trade pitches, scenario reports, event reports, economic-impact reports, risk plans, and memos. The owning workflow decides the content and structure; this standard sets the quality bar.
+Shared principles for polished, legible, evidence-aware standalone HTML artifacts such as scenario reports, event reports, impact analyses, risk plans, and memos. The owning workflow decides the content and structure; this standard sets the quality bar.
 
 ## When To Use
 
-- Use when a workflow default, an explicit user request, or the intake preflight resolves the presentation surface to HTML.
+- Use when a workflow default, an explicit user request, or the workflow intake resolves the presentation surface to HTML.
 - Do not force a fixed module inventory or the standardized dashboard shell. The decision and the primary analytical object determine the layout.
 
 ## Standalone Requirements
@@ -28,18 +27,18 @@ Shared principles for polished, legible, evidence-aware standalone HTML artifact
 
 ## Reading Order
 
-- Put the decision, conclusion, or answer first: stance, valuation posture, what is priced in, and what changes the view.
+- Put the decision, conclusion, or answer first: what was decided, why, and what changes the view.
 - Follow with the evidence that supports it, then risks, then what to watch next.
-- Keep a visible status block with as-of date, currency and units, source posture, and readiness or confidence.
+- Keep a visible status block with as-of date, units, source posture, and readiness or confidence.
 - Keep the first screen useful without scrolling or interaction.
 
 ## Evidence And Citations
 
-- Give every load-bearing number, quote, date, and management assertion a visible source label or footnote.
+- Give every load-bearing number, quote, date, and assertion a visible source label or footnote.
 - Separate reported facts, provider data, estimates, assumptions, and judgment with consistent labels.
 - Mark stale, conflicting, inferred, or missing evidence where it is used, not only in an appendix.
 - Do not present unverified figures as sourced. Preserve provider and source provenance.
-- Keep source dates and market-data timestamps visible.
+- Keep source dates and data timestamps visible.
 
 ## Layout And Legibility
 
@@ -59,9 +58,9 @@ Shared principles for polished, legible, evidence-aware standalone HTML artifact
 
 ## Honesty And Readiness
 
-- State what the artifact is and is not fit for. Do not imply it is circulation-ready, client-ready, or investment advice unless QC has passed.
+- State what the artifact is and is not fit for. Do not imply it is circulation-ready or client-ready unless QC has passed.
 - Carry limitations from the source posture into the artifact: missing connectors, user-supplied data, and weaker categories.
-- Do not expose internal workflow terms such as `source_category_plan`, `preflight`, or `next_action` in reader-facing text.
+- Do not expose internal workflow terms or record identifiers in reader-facing text.
 
 ## Delivery Checks
 

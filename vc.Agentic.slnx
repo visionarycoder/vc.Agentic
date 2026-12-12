@@ -1500,7 +1500,10 @@
     <File Path="tools/Test-CSharpLayout.ps1" />
     <File Path="tools/Test-CSharpLayoutFixtures.ps1" />
     <File Path="tools/agent_entry.py" />
+    <File Path="tools/check_purity.py" />
     <File Path="tools/portable_records.py" />
+    <File Path="tools/purity-allowlist.json" />
+    <File Path="tools/purity-denylist.json" />
     <File Path="tools/skills.py" />
     <File Path="tools/validate_frontmatter.py" />
   </Folder>
