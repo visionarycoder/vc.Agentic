@@ -2,7 +2,7 @@
 title: STE Validation Script
 doc_type: reference
 status: active
-last_updated: 2026-07-29
+last_updated: 2026-12-12
 ---
 # STE Validation Script
 
@@ -13,7 +13,7 @@ Detect STE compliance violations in `.agents/**/*.md` files.
 ## Usage
 
 ```powershell
-cd D:\transportation agency Laptop\dev\w\0724\.agents
+cd <repo-root>\.agents
 Get-ChildItem -Recurse -Filter *.md | ForEach-Object {
     $content = Get-Content $_.FullName -Raw
     $violations = @()

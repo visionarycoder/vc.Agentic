@@ -2,25 +2,24 @@
 title: Workbook Artifact Standard
 doc_type: reference
 status: active
-last_updated: 2026-11-23
+last_updated: 2026-12-12
 summary: Quality bar for generated XLSX workbooks, including the required first-tab Cover dashboard, traceability, and formula integrity.
 tags:
-  - trading
   - excel
   - workbook
   - quality
 ---
 # Workbook Artifact Standard
 
-Shared requirements for generated `.xlsx` artifacts such as models, comps, trackers, and cleaned data workbooks. Skill-specific specs add tabs and fields; they do not remove anything required here.
+Shared requirements for generated `.xlsx` artifacts such as models, trackers, analyses, and cleaned data workbooks. Skill-specific specs add tabs and fields; they do not remove anything required here.
 
 ## Cover Tab
 
 - Every polished workbook has a `Cover` tab as the first visible tab.
 - The cover is a PM or analyst dashboard, not a raw data table.
-- Include company or subject, workbook type, as-of or valuation date, currency and units, workbook mode, and status.
+- Include company or subject, workbook type, as-of date, units, workbook mode, and status.
 - Include source posture, hard failures, warnings, and QA posture.
-- Include the key outputs the reader needs first, such as valuation range, scenario outputs, or cleaned-table counts.
+- Include the key outputs the reader needs first, such as scenario outputs, key metrics, or cleaned-table counts.
 - Include a workbook map that lists each tab and its purpose.
 - Keep it readable on one screen at normal zoom. Use short labels and no merged-cell tricks that break filtering.
 
@@ -43,7 +42,7 @@ Shared requirements for generated `.xlsx` artifacts such as models, comps, track
 
 ## Traceability
 
-- Each load-bearing input traces to a source ID, period, unit, and timestamp. Keep tickers, periods, and identifiers intact.
+- Each load-bearing input traces to a source ID, period, unit, and timestamp. Keep source identifiers, periods, and record keys intact.
 - Keep conflicts and unresolved items in a visible log instead of silently choosing a value.
 - Cleaning and normalization steps are recorded so the transformation can be replayed.
 
@@ -52,10 +51,6 @@ Shared requirements for generated `.xlsx` artifacts such as models, comps, track
 - Freeze header rows, set sensible column widths, and apply number formats for units, percentages, multiples, and dates.
 - Use a restrained palette. Do not rely on color alone for status.
 - Set print areas and orientation for the cover and key output tabs.
-
-## Credit-Instrument Data
-
-If a workbook carries credit-instrument data, mark `route_to_credit_markets` on the cover and checks tab unless the data is only an equity-risk signal, such as refinancing stress or solvency pressure. See `credit-markets-handoff.md`.
 
 ## Delivery Checks
 

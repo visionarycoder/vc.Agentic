@@ -5,7 +5,7 @@ description: "Maintain consistent skill metadata, navigation, and package struct
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2026-12-12"
 ---
 
 # Skill maintenance
@@ -52,9 +52,12 @@ python -m unittest discover -s tests -p "test_*.py"
 
 The dedicated validator checks every skill entrypoint's extended header. The full
 check adds directory/name parity, nested entrypoints, Markdown formatting, local
-navigation, unwanted package artifacts, and inventory consistency. Both return a
-nonzero exit code on errors. Validation does not prove semantic usefulness or
-runtime compatibility.
+navigation, unwanted package artifacts, inventory consistency, and the stand-alone
+purity scan ([check_purity.py](check_purity.py), vc.Governance invariant I-38: no
+project-instance references, machine-specific paths, or denylisted names). Both
+return a nonzero exit code on errors. `python tools/check_purity.py` also runs the
+scan standalone. Validation does not prove semantic usefulness or runtime
+compatibility.
 
 ## Extended skill header
 

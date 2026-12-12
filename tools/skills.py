@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 from xml.sax.saxutils import quoteattr
@@ -475,6 +476,13 @@ def main(argv=None):
     try:
         if args.command == 'check':
             errors = library.validate()
+            # Purity (vc.Governance invariant I-38): the framework is stand-alone.
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import check_purity
+            try:
+                errors.extend(check_purity.scan(args.root))
+            except (OSError, subprocess.CalledProcessError) as error:
+                errors.append('Purity scan unavailable: ' + str(error))
             print(json.dumps({'skills': len(library.entrypoints()), 'errors': errors}, indent=2))
             return int(bool(errors))
         if args.command == 'refresh':
