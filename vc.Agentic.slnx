@@ -1402,6 +1402,13 @@
   <Folder Name="/.vscode/">
     <File Path=".vscode/settings.json" />
   </Folder>
+  <Folder Name="/lexicons/">
+    <File Path="lexicons/README.md" />
+    <File Path="lexicons/application-v1.json" />
+    <File Path="lexicons/architecture-v1.json" />
+    <File Path="lexicons/core-v1.json" />
+    <File Path="lexicons/verification-v1.json" />
+  </Folder>
   <Folder Name="/runtime/">
     <File Path="runtime/README.md" />
     <File Path="runtime/addressing.py" />
@@ -1431,6 +1438,7 @@
     <File Path="runtime/reuse_rollout.py" />
     <File Path="runtime/scan_duplicates.py" />
     <File Path="runtime/scribe_intake.py" />
+    <File Path="runtime/scribe_notifications.py" />
     <File Path="runtime/service.md" />
     <File Path="runtime/service.py" />
     <File Path="runtime/verify_candidate.py" />

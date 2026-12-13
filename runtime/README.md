@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-08"
+updated: "2026-12-13"
 ---
 
 # Local agent runtime
@@ -163,6 +163,7 @@ The host enforces the adopted auditor heartbeat window at protected work boundar
 | Auditor | audit, audit-progress, hold with reason, release | Verify the chained log, observe overdue PM operation checks, pause execution or lift a hold. CEO resume is still required. |
 | Document owner | propose with id, job, lease, path, content and expected | Stage a scoped Markdown revision during confirmed In Progress work. Supply the prior file digest or null for creation. |
 | Scribe | publish with id | Recheck the active execution and authorized document operation, replace the file and verify the digest. A completed publication can be read back with the same ID. |
+| Recipient, PM, or Scribe | agent-notification with exact transition requestId | Read a private work notification. See the [Agent Lexicon](../lexicons/README.md) for recipient rules and the legacy fallback. |
 | Scribe | delivery with command and any required identifiers | Call the [Ifx journal bridge](../samples/delivery/README.md#protected-runtime-bridge) using protected evidence. Start with command init, then activate under an authorized handoff while stopped. |
 
 For a manual checkpoint, send the exact `activation` from `receive` and an object in `context` with the acknowledgement. The host appends the checkpoint in the same transaction as the acknowledgement and returns `checkpointSha256`. The next authenticated claim for that address returns `checkpoint` with the prior context, activation, assignment and execution identifiers, and the digest chain. The checkpoint is a local continuity hint. The current grant, approved assignment and lease still control execution. Context is absent from provider dispatch, status, overview and mailbox reads.

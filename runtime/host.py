@@ -224,7 +224,7 @@ def _execute(command, home, suite, grant, actor, payload):
                            [(service, time.monotonic()) for service in ("agent/pm", "agent/auditor")])
         if failure is None and command in ("status", "overview", "audit", "read", "readiness", "clarifications",
                                            "notices", "verification-task", "ontology-changes", "read-ifx-capability",
-                                           "recovery-incidents", "requirements-status"):
+                                           "recovery-incidents", "requirements-status", "agent-notification"):
             return result
         snapshot = encode(state)
         if not item or snapshot != item[0]:
@@ -371,6 +371,9 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
         job = jobs[p["id"]]
         require(actor in (job["to"], "agent/pm"), "private mailbox")
         return {k: v for k, v in job.items() if k != "lease"}
+    if command == "agent-notification":
+        from scribe_notifications import read_notification
+        return read_notification(state, actor, p)
     if command == "recovery-incidents":
         require(not p, "recovery-incidents takes no input")
         return dict(workers=[v for v in state.get("workerRecovery", {}).values()
@@ -491,8 +494,13 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
         def journal():
             inputs = {k: v for k, v in p.items() if k != "command"}
             if intake is not None:
-                return deliver(home, suite, grant, action, inputs, intake=intake)
-            return deliver(home, suite, grant, action, inputs)
+                response = deliver(home, suite, grant, action, inputs, intake=intake)
+            else:
+                response = deliver(home, suite, grant, action, inputs)
+            if action == "advance":
+                from scribe_notifications import record_notification
+                record_notification(state, response["result"])
+            return response
         if action in ("read", "history", "next", "publication-revision", "generation", "recover-transition"):
             return journal()
         reconciled = None

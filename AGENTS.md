@@ -5,7 +5,7 @@ description: "Maintain reusable skills within repository ownership and task auth
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-08"
+updated: "2026-12-13"
 ---
 
 # Agent instructions
@@ -67,6 +67,8 @@ Route all status changes through the Scribe, including Azure DevOps work items a
 For governed suites, production Developers may read and run tests but must never create, generate, change, disable or delete tests for their own work. Apply this restriction to every skill, generator and subagent. Route test requirements to the TA. Only an independent Test Developer on a separate PM assignment with a TA-approved plan implements tests, test clients, fixtures and test infrastructure. See the [verification workflow](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/workflows/verification.md).
 
 Load the consuming project’s work item and the [Governance agent work procedure](https://github.com/visionarycoder/vc.Governance/blob/59431e868ee9967fd72adbeab0d11f8a65637525/docs/software-delivery-governance/work/agent-work-procedure.md). Use the Governance revision adopted by the project. Resolve the permitted operations and current plan before invoking implementation skills. Submit the candidate and findings to the designated reviewers through the PM harness. If authority, scope, or observation is missing, use the work item’s blocked state and escalation route.
+
+Read the [Agent Lexicon](lexicons/README.md) when writing or consuming Scribe notifications for other agents. Use the canonical transition for older records or unavailable dictionary versions. Write logs, audit entries, and human-facing records in plain language.
 
 ## Maintenance rules
 
