@@ -1,0 +1,14 @@
+{
+  "Assigned": {
+    "symbol": "VA",
+    "term": "Verification work assigned"
+  },
+  "Ready for Review": {
+    "symbol": "VR",
+    "term": "Verification work ready for review"
+  },
+  "Accepted": {
+    "symbol": "VX",
+    "term": "Verification work accepted"
+  }
+}

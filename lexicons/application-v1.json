@@ -1,0 +1,14 @@
+{
+  "Assigned": {
+    "symbol": "IA",
+    "term": "Application integration work assigned"
+  },
+  "Ready for Review": {
+    "symbol": "IR",
+    "term": "Application integration work ready for review"
+  },
+  "Completed": {
+    "symbol": "IC",
+    "term": "Application integration work completed"
+  }
+}

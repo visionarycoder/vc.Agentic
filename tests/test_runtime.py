@@ -1,4 +1,5 @@
 """Isolated host and provider exercises. Fixtures cannot qualify a live installation."""
+from contextlib import closing
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
@@ -590,10 +591,20 @@ class RuntimeTests(unittest.TestCase):
                           Worker=worker, PlanningPurpose=purpose, Assignment=self.journal["design"]["scope"],
                           Receipts={"plan": "plan/item@1"}, RequestHash=fixture.write(self.home / "request.json", request),
                           Digests=hashes))
-            self.call("delivery", "scribe", command="advance")
+            return self.call("delivery", "scribe", command="advance")
+
+        def receipt(*_, **__):
+            change = json.loads((self.home / "request.json").read_text(encoding="utf-8"))
+            control = json.loads((self.home / "control.json").read_text(encoding="utf-8"))
+            change["Actor"] = "agent/pm"
+            blocked = change["Target"] == "Blocked"
+            content = json.dumps(dict(Change=change, Control=control, Notify="Owners" if blocked else "Worker"))
+            return {"result": dict(Address="work/design", Revision=4 if blocked else 3,
+                                   RequestId="transition/" + change["Target"].lower(),
+                                   Content=content, Sha256=sha256(content.encode()).hexdigest())}
 
         self.assign("design", "sa", "Review interfaces")
-        with patch("delivery.execute") as bridge:
+        with patch("delivery.execute", side_effect=receipt) as bridge:
             with self.assertRaises(ValueError):
                 advance(worker="agent/po")
             with self.assertRaises(ValueError):
@@ -601,9 +612,19 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 advance(purpose="discovery")
             bridge.assert_not_called()
-            advance()
+            request = {"requestId": "transition/assigned"}
+            self.assertIsNone(self.call("agent-notification", "sa", **request))
+            committed = advance()
             bridge.assert_called_once()
             self.assertEqual(self.verify.call_args.args[3], "design")
+            notification = self.call("agent-notification", "sa", **request)
+            self.assertEqual(notification["message"], "architecture/1 DA")
+            self.assertEqual(notification["sha256"], committed["result"]["Sha256"])
+            self.assertIsNone(self.call("agent-notification", "po", **request))
+            self.assertNotIn("architecture/1 DA", committed["result"]["Content"])
+            with closing(sqlite3.connect(self.home / "runtime.db")) as db:
+                self.assertTrue(all("architecture/1 DA" not in row[0]
+                                    for row in db.execute("SELECT detail FROM events")))
             self.call("hold", "auditor", reason="review")
             with self.assertRaises(ValueError):
                 advance()

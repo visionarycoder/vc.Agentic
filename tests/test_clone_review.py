@@ -253,7 +253,8 @@ class DuplicateReviewTests(unittest.TestCase):
             (evidence / name).write_bytes(raw)
             file_digests[name] = digest(raw)
         for stage in ("Accepted", "Completed"):
-            raw = encode(dict(Item="increment", Kind="integration", Target=stage)).encode()
+            change = dict(Item="increment", Kind="integration", Target=stage)
+            raw = encode(change).encode()
             (self.home / "request.json").write_bytes(raw)
             control = dict(Suite="orders", Launch="launch@1", RequestHash=digest(raw), Digests=file_digests,
                            Receipts=dict(candidate=self.reference))
@@ -264,8 +265,15 @@ class DuplicateReviewTests(unittest.TestCase):
                 journal.assert_not_called()
                 control["Receipts"]["duplicateScan"] = scan["reference"]
                 (self.home / "control.json").write_text(encode(control), encoding="utf-8")
+                content = encode(dict(Change=change, Control=dict(control, Manager="agent/pm",
+                                      Worker="agent/integration"), Notify="PM" if stage == "Accepted" else "Dependents"))
+                request_id = "transition/increment-" + stage.lower()
+                journal.return_value = {"result": dict(Address="work/increment", Revision=1 if stage == "Accepted" else 2,
+                                                       RequestId=request_id, Content=content, Sha256=digest(content))}
                 apply("delivery", self.home, self.suite, grant, "agent/scribe", {"command": "advance"}, self.state)
                 journal.assert_called_once_with(self.home, self.suite, grant, "advance", {})
+                if stage == "Completed":
+                    self.assertEqual(self.state["agentNotifications"][request_id]["message"], "application/1 IC")
 
 
 if __name__ == "__main__":

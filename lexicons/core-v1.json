@@ -1,0 +1,34 @@
+{
+  "Requested": {
+    "symbol": "REQ",
+    "term": "Work requested"
+  },
+  "Defined": {
+    "symbol": "DEF",
+    "term": "Work defined"
+  },
+  "Assigned": {
+    "symbol": "ASN",
+    "term": "Work assigned"
+  },
+  "In Progress": {
+    "symbol": "RUN",
+    "term": "Work started"
+  },
+  "Ready for Review": {
+    "symbol": "REV",
+    "term": "Work ready for review"
+  },
+  "Accepted": {
+    "symbol": "ACC",
+    "term": "Work accepted"
+  },
+  "Completed": {
+    "symbol": "DONE",
+    "term": "Work completed"
+  },
+  "Blocked": {
+    "symbol": "BLK",
+    "term": "Work blocked"
+  }
+}

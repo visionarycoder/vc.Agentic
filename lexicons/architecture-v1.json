@@ -1,0 +1,14 @@
+{
+  "Assigned": {
+    "symbol": "DA",
+    "term": "Architecture design work assigned"
+  },
+  "Ready for Review": {
+    "symbol": "DR",
+    "term": "Architecture design work ready for review"
+  },
+  "Accepted": {
+    "symbol": "DX",
+    "term": "Architecture design work accepted"
+  }
+}
