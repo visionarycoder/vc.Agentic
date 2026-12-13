@@ -622,6 +622,16 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(notification["sha256"], committed["result"]["Sha256"])
             self.assertIsNone(self.call("agent-notification", "po", **request))
             self.assertNotIn("architecture/1 DA", committed["result"]["Content"])
+            self.assertEqual(advance(), committed)
+            self.assertEqual(self.call("agent-notification", "sa", **request), notification)
+
+            bridge.side_effect = None
+            bridge.return_value = {"result": dict(committed["result"], Sha256="0" * 64)}
+            with self.assertRaisesRegex(ValueError, "agent notification receipt changed"):
+                advance()
+            self.assertEqual(self.call("agent-notification", "sa", **request), notification)
+            bridge.side_effect = receipt
+
             with closing(sqlite3.connect(self.home / "runtime.db")) as db:
                 self.assertTrue(all("architecture/1 DA" not in row[0]
                                     for row in db.execute("SELECT detail FROM events")))
@@ -629,4 +639,4 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 advance()
             advance(target="Blocked")
-            self.assertEqual(bridge.call_count, 2)
+            self.assertEqual(bridge.call_count, 4)
