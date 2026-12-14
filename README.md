@@ -5,7 +5,7 @@ description: "Reusable agent skills, runtime adoption guidance, supporting resou
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-13"
+updated: "2026-12-14"
 ---
 
 # vc.Agentic
@@ -70,6 +70,7 @@ All skills live in [.agents/skills](.agents/README.md). Skills for volatility-ba
 | vc.Agentic | Reusable skills, supporting task templates, illustrative initialization examples |
 | vc.Governance | Method rules, roles, required constraints, approval routes, lifecycle and artifact contracts |
 | vc.Ifx | Production libraries, generators, analyzers, code fixes, proxies, and their executable tests |
+| vc.Lingua | The agent communication language: the Human and Wire profiles, the software ontology, and lexicons |
 | Consuming application | Its requirements, accepted design, implementation, tests, and operational evidence |
 
 Governance catalogs its own administrative and documentation skills. Governing specifications stay in their owning repository instead of being copied into skill instructions. Consuming projects select applicable skills and reusable Ifx capabilities under their approved designs; collection membership does not select an application architecture or technology baseline.
