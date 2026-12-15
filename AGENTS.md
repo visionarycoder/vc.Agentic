@@ -1,11 +1,11 @@
 ---
-metadata-version: "1.0.0"
+metadata-version: "1.0.1"
 title: "Agent instructions"
 description: "Maintain reusable skills within repository ownership and task authority."
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-13"
+updated: "2026-12-15"
 ---
 
 # Agent instructions
@@ -17,6 +17,7 @@ vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name
 - For governed suite work, read [the assignment rules](#working-on-a-governed-assignment). For Governance 2.10.0 and later, confirm current [harness qualification](.agents/skills/harness-qualification/SKILL.md) before normal delivery.
 - To do a task using the library: read `.agents/skills/skill-discovery-guide/SKILL.md` when the right skill is unclear, then `.agents/skills/skill-selection/SKILL.md` to pick the smallest relevant set. Browse `.agents/README.md` or `.agents/inventory.csv` for the full catalog. Read only the skills the task needs.
 - To change the library itself: follow the maintenance rules below and `tools/README.md`.
+- Writing standard: all human-readable content follows the ecosystem [Simplified Technical English writing standard](https://github.com/visionarycoder/vc.Lingua/blob/main/docs/writing-standard.md); ambiguous terms are locked in the [locked-term dictionary](https://github.com/visionarycoder/vc.Lingua/blob/main/docs/locked-terms.md).
 
 For the Governance 2.18 baseline and its 0.x successor, see [service roles](runtime/service.md) and [qualification](runtime/qualification.md). Dispatch planning only against the exact protected assignment and current readiness decision. Independent operator credentials are required. Treat answers in the CEO overview as recorded guidance. Only a protected gate decision can expand authority.
 
