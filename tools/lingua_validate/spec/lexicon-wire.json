@@ -1,0 +1,1083 @@
+{
+  "id": "Lex.Wire.v1",
+  "language": "Lingua.v1",
+  "mappings": [
+    {
+      "concept": "action.generate",
+      "token": "ge"
+    },
+    {
+      "concept": "action.create",
+      "token": "cr"
+    },
+    {
+      "concept": "action.draft",
+      "token": "dr"
+    },
+    {
+      "concept": "action.expand",
+      "token": "ex"
+    },
+    {
+      "concept": "action.modify",
+      "token": "mo"
+    },
+    {
+      "concept": "action.refine",
+      "token": "re"
+    },
+    {
+      "concept": "action.transform",
+      "token": "tr"
+    },
+    {
+      "concept": "action.refactor",
+      "token": "are"
+    },
+    {
+      "concept": "action.optimize",
+      "token": "op"
+    },
+    {
+      "concept": "action.simplify",
+      "token": "si"
+    },
+    {
+      "concept": "action.rename",
+      "token": "ren"
+    },
+    {
+      "concept": "action.move",
+      "token": "amo"
+    },
+    {
+      "concept": "action.delete",
+      "token": "de"
+    },
+    {
+      "concept": "action.migrate",
+      "token": "mi"
+    },
+    {
+      "concept": "action.validate",
+      "token": "va"
+    },
+    {
+      "concept": "action.verify",
+      "token": "ve"
+    },
+    {
+      "concept": "action.inspect",
+      "token": "in"
+    },
+    {
+      "concept": "action.analyze",
+      "token": "an"
+    },
+    {
+      "concept": "action.compare",
+      "token": "co"
+    },
+    {
+      "concept": "action.detect-error",
+      "token": "ade"
+    },
+    {
+      "concept": "action.assess",
+      "token": "as"
+    },
+    {
+      "concept": "action.measure",
+      "token": "me"
+    },
+    {
+      "concept": "action.summarize",
+      "token": "su"
+    },
+    {
+      "concept": "action.explain",
+      "token": "aex"
+    },
+    {
+      "concept": "action.link",
+      "token": "li"
+    },
+    {
+      "concept": "action.fix",
+      "token": "fi"
+    },
+    {
+      "concept": "action.rollback",
+      "token": "ro"
+    },
+    {
+      "concept": "action.build",
+      "token": "bu"
+    },
+    {
+      "concept": "action.test",
+      "token": "te"
+    },
+    {
+      "concept": "action.publish",
+      "token": "pu"
+    },
+    {
+      "concept": "action.merge",
+      "token": "ame"
+    },
+    {
+      "concept": "action.deploy",
+      "token": "dep"
+    },
+    {
+      "concept": "action.release",
+      "token": "rel"
+    },
+    {
+      "concept": "action.configure",
+      "token": "aco"
+    },
+    {
+      "concept": "action.monitor",
+      "token": "mon"
+    },
+    {
+      "concept": "action.diagnose",
+      "token": "di"
+    },
+    {
+      "concept": "action.restore",
+      "token": "res"
+    },
+    {
+      "concept": "architecture.architecture",
+      "token": "ar"
+    },
+    {
+      "concept": "architecture.solution",
+      "token": "so"
+    },
+    {
+      "concept": "architecture.system",
+      "token": "sy"
+    },
+    {
+      "concept": "architecture.application",
+      "token": "ap"
+    },
+    {
+      "concept": "architecture.service",
+      "token": "se"
+    },
+    {
+      "concept": "architecture.subsystem",
+      "token": "asu"
+    },
+    {
+      "concept": "architecture.module",
+      "token": "mod"
+    },
+    {
+      "concept": "architecture.component",
+      "token": "com"
+    },
+    {
+      "concept": "architecture.interface",
+      "token": "ain"
+    },
+    {
+      "concept": "architecture.contract",
+      "token": "con"
+    },
+    {
+      "concept": "architecture.pattern",
+      "token": "pa"
+    },
+    {
+      "concept": "architecture.boundary",
+      "token": "bo"
+    },
+    {
+      "concept": "architecture.layer",
+      "token": "la"
+    },
+    {
+      "concept": "architecture.dependency",
+      "token": "depe"
+    },
+    {
+      "concept": "architecture.architecture-decision",
+      "token": "aar"
+    },
+    {
+      "concept": "architecture.quality-attribute",
+      "token": "qu"
+    },
+    {
+      "concept": "code.project",
+      "token": "pr"
+    },
+    {
+      "concept": "code.package",
+      "token": "cpa"
+    },
+    {
+      "concept": "code.library",
+      "token": "cli"
+    },
+    {
+      "concept": "code.executable",
+      "token": "cex"
+    },
+    {
+      "concept": "code.source-file",
+      "token": "cso"
+    },
+    {
+      "concept": "code.configuration",
+      "token": "cco"
+    },
+    {
+      "concept": "code.feature",
+      "token": "fe"
+    },
+    {
+      "concept": "code.feature-flag",
+      "token": "cfe"
+    },
+    {
+      "concept": "code.namespace",
+      "token": "na"
+    },
+    {
+      "concept": "code.class",
+      "token": "cl"
+    },
+    {
+      "concept": "code.interface-type",
+      "token": "cin"
+    },
+    {
+      "concept": "code.function",
+      "token": "fu"
+    },
+    {
+      "concept": "code.method",
+      "token": "cme"
+    },
+    {
+      "concept": "code.property",
+      "token": "cpr"
+    },
+    {
+      "concept": "code.field",
+      "token": "cfi"
+    },
+    {
+      "concept": "code.parameter",
+      "token": "par"
+    },
+    {
+      "concept": "code.variable",
+      "token": "cva"
+    },
+    {
+      "concept": "code.enum",
+      "token": "en"
+    },
+    {
+      "concept": "code.struct",
+      "token": "st"
+    },
+    {
+      "concept": "code.type-alias",
+      "token": "ty"
+    },
+    {
+      "concept": "code.constant",
+      "token": "cons"
+    },
+    {
+      "concept": "common.document",
+      "token": "do"
+    },
+    {
+      "concept": "common.doc-page",
+      "token": "cdo"
+    },
+    {
+      "concept": "common.comment",
+      "token": "comm"
+    },
+    {
+      "concept": "common.diagram",
+      "token": "cdi"
+    },
+    {
+      "concept": "common.architecture-document",
+      "token": "car"
+    },
+    {
+      "concept": "common.decision-record",
+      "token": "cde"
+    },
+    {
+      "concept": "common.reference",
+      "token": "cre"
+    },
+    {
+      "concept": "common.guide",
+      "token": "gu"
+    },
+    {
+      "concept": "common.repository",
+      "token": "rep"
+    },
+    {
+      "concept": "common.branch",
+      "token": "br"
+    },
+    {
+      "concept": "common.commit",
+      "token": "ct"
+    },
+    {
+      "concept": "common.change-set",
+      "token": "ch"
+    },
+    {
+      "concept": "common.diff",
+      "token": "dif"
+    },
+    {
+      "concept": "common.version",
+      "token": "cve"
+    },
+    {
+      "concept": "common.tag",
+      "token": "ta"
+    },
+    {
+      "concept": "common.pull-request",
+      "token": "cpu"
+    },
+    {
+      "concept": "governance.standard",
+      "token": "gst"
+    },
+    {
+      "concept": "governance.policy",
+      "token": "po"
+    },
+    {
+      "concept": "governance.rule",
+      "token": "ru"
+    },
+    {
+      "concept": "governance.control",
+      "token": "gco"
+    },
+    {
+      "concept": "governance.exception",
+      "token": "gex"
+    },
+    {
+      "concept": "governance.approval",
+      "token": "gap"
+    },
+    {
+      "concept": "governance.evidence",
+      "token": "ev"
+    },
+    {
+      "concept": "governance.compliance-requirement",
+      "token": "comp"
+    },
+    {
+      "concept": "governance.review",
+      "token": "gre"
+    },
+    {
+      "concept": "governance.finding",
+      "token": "gfi"
+    },
+    {
+      "concept": "constraint.token-limit",
+      "token": "to"
+    },
+    {
+      "concept": "constraint.style-guide",
+      "token": "cst"
+    },
+    {
+      "concept": "constraint.language",
+      "token": "cla"
+    },
+    {
+      "concept": "constraint.framework",
+      "token": "fr"
+    },
+    {
+      "concept": "constraint.pattern",
+      "token": "pat"
+    },
+    {
+      "concept": "constraint.performance",
+      "token": "pe"
+    },
+    {
+      "concept": "constraint.security",
+      "token": "cse"
+    },
+    {
+      "concept": "constraint.dependency",
+      "token": "dy"
+    },
+    {
+      "concept": "constraint.architecture",
+      "token": "arc"
+    },
+    {
+      "concept": "constraint.naming",
+      "token": "cna"
+    },
+    {
+      "concept": "constraint.compatibility",
+      "token": "cy"
+    },
+    {
+      "concept": "constraint.version",
+      "token": "ver"
+    },
+    {
+      "concept": "constraint.scope",
+      "token": "sc"
+    },
+    {
+      "concept": "constraint.quality",
+      "token": "cqu"
+    },
+    {
+      "concept": "constraint.availability",
+      "token": "av"
+    },
+    {
+      "concept": "constraint.reliability",
+      "token": "reli"
+    },
+    {
+      "concept": "constraint.resilience",
+      "token": "resi"
+    },
+    {
+      "concept": "constraint.privacy",
+      "token": "pri"
+    },
+    {
+      "concept": "constraint.compliance",
+      "token": "ce"
+    },
+    {
+      "concept": "constraint.data",
+      "token": "da"
+    },
+    {
+      "concept": "constraint.integration",
+      "token": "int"
+    },
+    {
+      "concept": "constraint.deployment",
+      "token": "depl"
+    },
+    {
+      "concept": "data.data-store",
+      "token": "dda"
+    },
+    {
+      "concept": "data.database",
+      "token": "dat"
+    },
+    {
+      "concept": "data.table",
+      "token": "dta"
+    },
+    {
+      "concept": "data.view",
+      "token": "vi"
+    },
+    {
+      "concept": "data.entity",
+      "token": "den"
+    },
+    {
+      "concept": "data.record",
+      "token": "dre"
+    },
+    {
+      "concept": "data.field-definition",
+      "token": "dfi"
+    },
+    {
+      "concept": "data.data-model",
+      "token": "data"
+    },
+    {
+      "concept": "data.data-contract",
+      "token": "dt"
+    },
+    {
+      "concept": "data.dataset",
+      "token": "ddat"
+    },
+    {
+      "concept": "data.migration",
+      "token": "dmi"
+    },
+    {
+      "concept": "data.query-definition",
+      "token": "dqu"
+    },
+    {
+      "concept": "data.transaction",
+      "token": "dtr"
+    },
+    {
+      "concept": "delivery.pipeline",
+      "token": "pi"
+    },
+    {
+      "concept": "delivery.pipeline-stage",
+      "token": "dpi"
+    },
+    {
+      "concept": "delivery.build",
+      "token": "dbu"
+    },
+    {
+      "concept": "delivery.build-artifact",
+      "token": "bui"
+    },
+    {
+      "concept": "delivery.package-artifact",
+      "token": "dpa"
+    },
+    {
+      "concept": "delivery.release",
+      "token": "rele"
+    },
+    {
+      "concept": "delivery.deployment",
+      "token": "dde"
+    },
+    {
+      "concept": "delivery.environment",
+      "token": "env"
+    },
+    {
+      "concept": "delivery.configuration-set",
+      "token": "dco"
+    },
+    {
+      "concept": "delivery.deployment-manifest",
+      "token": "ddep"
+    },
+    {
+      "concept": "integration.api",
+      "token": "iap"
+    },
+    {
+      "concept": "integration.endpoint",
+      "token": "ien"
+    },
+    {
+      "concept": "integration.operation",
+      "token": "iop"
+    },
+    {
+      "concept": "integration.message",
+      "token": "ime"
+    },
+    {
+      "concept": "integration.event",
+      "token": "iev"
+    },
+    {
+      "concept": "integration.command",
+      "token": "ico"
+    },
+    {
+      "concept": "integration.query",
+      "token": "iqu"
+    },
+    {
+      "concept": "integration.topic",
+      "token": "ito"
+    },
+    {
+      "concept": "integration.queue",
+      "token": "que"
+    },
+    {
+      "concept": "integration.schema",
+      "token": "isc"
+    },
+    {
+      "concept": "integration.payload",
+      "token": "ipa"
+    },
+    {
+      "concept": "integration.integration",
+      "token": "iin"
+    },
+    {
+      "concept": "integration.adapter",
+      "token": "ad"
+    },
+    {
+      "concept": "integration.gateway",
+      "token": "ga"
+    },
+    {
+      "concept": "integration.connector",
+      "token": "conn"
+    },
+    {
+      "concept": "integration.mapping",
+      "token": "ma"
+    },
+    {
+      "concept": "meta.agent",
+      "token": "ag"
+    },
+    {
+      "concept": "meta.capability",
+      "token": "ca"
+    },
+    {
+      "concept": "meta.role",
+      "token": "mro"
+    },
+    {
+      "concept": "meta.message",
+      "token": "mme"
+    },
+    {
+      "concept": "meta.resource",
+      "token": "mre"
+    },
+    {
+      "concept": "meta.inbox",
+      "token": "min"
+    },
+    {
+      "concept": "meta.outbox",
+      "token": "ou"
+    },
+    {
+      "concept": "operations.service-instance",
+      "token": "ose"
+    },
+    {
+      "concept": "operations.health-check",
+      "token": "he"
+    },
+    {
+      "concept": "operations.metric",
+      "token": "ome"
+    },
+    {
+      "concept": "operations.log",
+      "token": "lo"
+    },
+    {
+      "concept": "operations.trace",
+      "token": "otr"
+    },
+    {
+      "concept": "operations.alert",
+      "token": "al"
+    },
+    {
+      "concept": "operations.incident",
+      "token": "oin"
+    },
+    {
+      "concept": "operations.runbook",
+      "token": "oru"
+    },
+    {
+      "concept": "operations.service-level-objective",
+      "token": "ser"
+    },
+    {
+      "concept": "operations.service-level-indicator",
+      "token": "serv"
+    },
+    {
+      "concept": "relation.contains",
+      "token": "rco"
+    },
+    {
+      "concept": "relation.located-in",
+      "token": "rlo"
+    },
+    {
+      "concept": "relation.depends-on",
+      "token": "rde"
+    },
+    {
+      "concept": "relation.implements",
+      "token": "im"
+    },
+    {
+      "concept": "relation.satisfies",
+      "token": "sa"
+    },
+    {
+      "concept": "relation.verifies",
+      "token": "rve"
+    },
+    {
+      "concept": "relation.tests",
+      "token": "rte"
+    },
+    {
+      "concept": "relation.documents",
+      "token": "rdo"
+    },
+    {
+      "concept": "relation.produces",
+      "token": "rpr"
+    },
+    {
+      "concept": "relation.consumes",
+      "token": "cs"
+    },
+    {
+      "concept": "relation.references",
+      "token": "rre"
+    },
+    {
+      "concept": "relation.derived-from",
+      "token": "der"
+    },
+    {
+      "concept": "relation.replaces",
+      "token": "repl"
+    },
+    {
+      "concept": "relation.conflicts-with",
+      "token": "conf"
+    },
+    {
+      "concept": "relation.assigned-to",
+      "token": "ras"
+    },
+    {
+      "concept": "relation.changes",
+      "token": "rch"
+    },
+    {
+      "concept": "relation.addresses",
+      "token": "rad"
+    },
+    {
+      "concept": "relation.owns",
+      "token": "ow"
+    },
+    {
+      "concept": "relation.executes",
+      "token": "rex"
+    },
+    {
+      "concept": "relation.blocked-by",
+      "token": "bl"
+    },
+    {
+      "concept": "relation.exposes",
+      "token": "exp"
+    },
+    {
+      "concept": "relation.calls",
+      "token": "rca"
+    },
+    {
+      "concept": "relation.publishes-to",
+      "token": "rpu"
+    },
+    {
+      "concept": "relation.subscribes-to",
+      "token": "rsu"
+    },
+    {
+      "concept": "relation.reads",
+      "token": "rea"
+    },
+    {
+      "concept": "relation.writes",
+      "token": "wr"
+    },
+    {
+      "concept": "relation.uses",
+      "token": "us"
+    },
+    {
+      "concept": "relation.secured-by",
+      "token": "rse"
+    },
+    {
+      "concept": "relation.governed-by",
+      "token": "go"
+    },
+    {
+      "concept": "relation.deployed-to",
+      "token": "rdep"
+    },
+    {
+      "concept": "relation.observes",
+      "token": "ob"
+    },
+    {
+      "concept": "relation.triggers",
+      "token": "rtr"
+    },
+    {
+      "concept": "security.identity",
+      "token": "id"
+    },
+    {
+      "concept": "security.principal",
+      "token": "spr"
+    },
+    {
+      "concept": "security.credential",
+      "token": "scr"
+    },
+    {
+      "concept": "security.claim",
+      "token": "scl"
+    },
+    {
+      "concept": "security.role",
+      "token": "sro"
+    },
+    {
+      "concept": "security.permission",
+      "token": "spe"
+    },
+    {
+      "concept": "security.secret",
+      "token": "sse"
+    },
+    {
+      "concept": "security.certificate",
+      "token": "sce"
+    },
+    {
+      "concept": "security.authentication",
+      "token": "au"
+    },
+    {
+      "concept": "security.authorization",
+      "token": "sau"
+    },
+    {
+      "concept": "security.security-control",
+      "token": "sec"
+    },
+    {
+      "concept": "security.threat",
+      "token": "th"
+    },
+    {
+      "concept": "security.vulnerability",
+      "token": "vu"
+    },
+    {
+      "concept": "security.security-finding",
+      "token": "secu"
+    },
+    {
+      "concept": "state.draft",
+      "token": "sdr"
+    },
+    {
+      "concept": "state.pending",
+      "token": "pen"
+    },
+    {
+      "concept": "state.ready",
+      "token": "sre"
+    },
+    {
+      "concept": "state.active",
+      "token": "ac"
+    },
+    {
+      "concept": "state.complete",
+      "token": "sco"
+    },
+    {
+      "concept": "state.final",
+      "token": "sfi"
+    },
+    {
+      "concept": "state.warning",
+      "token": "wa"
+    },
+    {
+      "concept": "state.error",
+      "token": "er"
+    },
+    {
+      "concept": "state.blocked",
+      "token": "sbl"
+    },
+    {
+      "concept": "state.canceled",
+      "token": "sca"
+    },
+    {
+      "concept": "state.deprecated",
+      "token": "sde"
+    },
+    {
+      "concept": "state.delta",
+      "token": "del"
+    },
+    {
+      "concept": "state.approved",
+      "token": "sap"
+    },
+    {
+      "concept": "state.rejected",
+      "token": "rej"
+    },
+    {
+      "concept": "testing.test-case",
+      "token": "tte"
+    },
+    {
+      "concept": "testing.test-suite",
+      "token": "tes"
+    },
+    {
+      "concept": "testing.test-project",
+      "token": "test"
+    },
+    {
+      "concept": "testing.test-plan",
+      "token": "tn"
+    },
+    {
+      "concept": "testing.test-result",
+      "token": "tt"
+    },
+    {
+      "concept": "testing.mock",
+      "token": "tmo"
+    },
+    {
+      "concept": "testing.stub",
+      "token": "tst"
+    },
+    {
+      "concept": "testing.fixture",
+      "token": "tfi"
+    },
+    {
+      "concept": "testing.coverage-report",
+      "token": "tco"
+    },
+    {
+      "concept": "testing.quality-gate",
+      "token": "tqu"
+    },
+    {
+      "concept": "work.goal",
+      "token": "wgo"
+    },
+    {
+      "concept": "work.requirement",
+      "token": "wre"
+    },
+    {
+      "concept": "work.business-requirement",
+      "token": "wbu"
+    },
+    {
+      "concept": "work.functional-requirement",
+      "token": "wfu"
+    },
+    {
+      "concept": "work.nonfunctional-requirement",
+      "token": "wno"
+    },
+    {
+      "concept": "work.user-story",
+      "token": "wus"
+    },
+    {
+      "concept": "work.use-case",
+      "token": "use"
+    },
+    {
+      "concept": "work.acceptance-criteria",
+      "token": "wac"
+    },
+    {
+      "concept": "work.specification",
+      "token": "sp"
+    },
+    {
+      "concept": "work.task",
+      "token": "wta"
+    },
+    {
+      "concept": "work.workflow",
+      "token": "wo"
+    },
+    {
+      "concept": "work.attempt",
+      "token": "at"
+    },
+    {
+      "concept": "work.outcome",
+      "token": "wou"
+    },
+    {
+      "concept": "work.issue",
+      "token": "is"
+    },
+    {
+      "concept": "work.defect",
+      "token": "wde"
+    },
+    {
+      "concept": "work.decision",
+      "token": "dec"
+    },
+    {
+      "concept": "work.risk",
+      "token": "ri"
+    },
+    {
+      "concept": "work.assumption",
+      "token": "was"
+    },
+    {
+      "concept": "work.constraint",
+      "token": "wco"
+    }
+  ],
+  "ontology": "Ont.Software.v1",
+  "profile": "wire",
+  "rules": [
+    "Wire changes lexical representation only.",
+    "Wire uses Gram.v1.",
+    "Wire tokens are lowercase codes of two to four characters.",
+    "Token allocation passed a global collision analysis before freeze."
+  ],
+  "status": "draft"
+}

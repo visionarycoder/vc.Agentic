@@ -1493,6 +1493,7 @@
     <File Path="tests/test_harness_recovery.py" />
     <File Path="tests/test_inspection.py" />
     <File Path="tests/test_instruction_consistency.py" />
+    <File Path="tests/test_lingua_validate.py" />
     <File Path="tests/test_portable_records.py" />
     <File Path="tests/test_reuse_rollout.py" />
     <File Path="tests/test_runtime.py" />
@@ -1514,5 +1515,21 @@
     <File Path="tools/purity-denylist.json" />
     <File Path="tools/skills.py" />
     <File Path="tools/validate_frontmatter.py" />
+  </Folder>
+  <Folder Name="/tools/lingua_validate/">
+    <File Path="tools/lingua_validate/README.md" />
+    <File Path="tools/lingua_validate/__main__.py" />
+    <File Path="tools/lingua_validate/corpus.json" />
+    <File Path="tools/lingua_validate/gram.py" />
+    <File Path="tools/lingua_validate/validate.py" />
+  </Folder>
+  <Folder Name="/tools/lingua_validate/spec/">
+    <File Path="tools/lingua_validate/spec/GRAMMAR.ebnf" />
+    <File Path="tools/lingua_validate/spec/PIN.json" />
+    <File Path="tools/lingua_validate/spec/errors.json" />
+    <File Path="tools/lingua_validate/spec/language.json" />
+    <File Path="tools/lingua_validate/spec/lexicon-human.json" />
+    <File Path="tools/lingua_validate/spec/lexicon-wire.json" />
+    <File Path="tools/lingua_validate/spec/ontology.json" />
   </Folder>
 </Solution>

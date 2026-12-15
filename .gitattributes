@@ -3,3 +3,5 @@
 *.markdown text eol=lf
 *.csv text eol=lf
 *.slnx text eol=lf
+# Hash-pinned spec packages must be byte-identical on every platform.
+tools/lingua_validate/spec/* text eol=lf

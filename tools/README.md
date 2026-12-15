@@ -5,7 +5,7 @@ description: "Maintain consistent skill metadata, navigation, and package struct
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-12"
+updated: "2026-12-15"
 ---
 
 # Skill maintenance
@@ -41,6 +41,12 @@ For the reference format, commit only these paths. JSON objects use UTF-8 withou
 Identifiers are canonical nonzero lowercase UUIDs. Addresses use the Governance portable slug convention; the `agent/sa` manifest maps to `agents/sa/manifest.json`. Registration requires an authorized grant independently of this file. A complete portable payload is a record snapshot, not a command. The reference stream starts at expected revision 0 and advances sequence and revision together. Its first previousDigest is null; subsequent values are the exact predecessor blob's lowercase hexadecimal SHA-256. Each causalEventIds entry is an accepted event identifier. correlationId is null or a nonempty reference. A proposalType is proposal or disposition; a disposition payload refers to the original proposalId, decision, authorizerRef and authorityRef. Stale and competing proposals remain separate and do not become accepted events by merging Git branches. Each checkpoint head has address, eventId, sequence and sha256; artifactRefs entries have address, revision and sha256. All referenced artifacts and approvals still require independent verification.
 
 The checker validates suite identity, canonical paths, immutable accepted history against the previous protected commit, unique identifiers, per-stream continuity, cross-stream causal order and checkpoint heads. It outputs a deterministic replay plan bound to the resolved candidate and base, including exact event bytes and hashes in causal order. On reconstruction, use the plan only after validating the current approved suite baseline and every external artifact and authority reference. Reconcile unpublished state and uncertain effects; never restore an activation from the plan. The [delivery sample](../samples/delivery/README.md) demonstrates reconstruction of an isolated Ifx SQLite projection.
+
+## Lingua validator
+
+`tools/lingua_validate` is the deterministic reference validator for Lingua v1 messages (MSG-08). It validates one message, a file of messages, or the bundled corpus against the vendored, pinned Lingua v1 specification package. See [tools/lingua_validate/README.md](lingua_validate/README.md) for usage, the spec pin, and the corpus cross-check.
+
+Run the unit tests with `python -m unittest tests.test_lingua_validate`.
 
 ## Validate
 

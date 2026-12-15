@@ -1,0 +1,1663 @@
+{
+  "attemptLifecycle": {
+    "Active": [
+      "Complete",
+      "Blocked",
+      "Error",
+      "Canceled"
+    ],
+    "Blocked": [
+      "Active",
+      "Canceled"
+    ],
+    "Canceled": [],
+    "Complete": [],
+    "Error": [],
+    "Pending": [
+      "Active",
+      "Canceled"
+    ]
+  },
+  "concepts": [
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.generate",
+      "name": "Generate"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.create",
+      "name": "Create"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.draft",
+      "name": "Draft"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.expand",
+      "name": "Expand"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.modify",
+      "name": "Modify"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.refine",
+      "name": "Refine"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.transform",
+      "name": "Transform"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.refactor",
+      "name": "Refactor"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.optimize",
+      "name": "Optimize"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.simplify",
+      "name": "Simplify"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.rename",
+      "name": "Rename"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.move",
+      "name": "Move"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.delete",
+      "name": "Delete"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.migrate",
+      "name": "Migrate"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.validate",
+      "name": "Validate"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.verify",
+      "name": "Verify"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.inspect",
+      "name": "Inspect"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.analyze",
+      "name": "Analyze"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.compare",
+      "name": "Compare"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.detect-error",
+      "name": "DetectError"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.assess",
+      "name": "Assess"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.measure",
+      "name": "Measure"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.summarize",
+      "name": "Summarize"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.explain",
+      "name": "Explain"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.link",
+      "name": "Link"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.fix",
+      "name": "Fix"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.rollback",
+      "name": "Rollback"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.build",
+      "name": "Build"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.test",
+      "name": "Test"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.publish",
+      "name": "Publish"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.merge",
+      "name": "Merge"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.deploy",
+      "name": "Deploy"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.release",
+      "name": "Release"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.configure",
+      "name": "Configure"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.monitor",
+      "name": "Monitor"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.diagnose",
+      "name": "Diagnose"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "action.restore",
+      "name": "Restore"
+    },
+    {
+      "description": "Architecture defines the structure and governing design of a system.",
+      "direction": "",
+      "id": "architecture.architecture",
+      "name": "Architecture"
+    },
+    {
+      "description": "A Solution coordinates applications, services, data, integrations, and supporting artifacts.",
+      "direction": "",
+      "id": "architecture.solution",
+      "name": "Solution"
+    },
+    {
+      "description": "A System is an independently identifiable software system.",
+      "direction": "",
+      "id": "architecture.system",
+      "name": "System"
+    },
+    {
+      "description": "An Application is deployable software that provides business capability.",
+      "direction": "",
+      "id": "architecture.application",
+      "name": "Application"
+    },
+    {
+      "description": "A Service provides an independently addressable software capability.",
+      "direction": "",
+      "id": "architecture.service",
+      "name": "Service"
+    },
+    {
+      "description": "A Subsystem is a major part of a System.",
+      "direction": "",
+      "id": "architecture.subsystem",
+      "name": "Subsystem"
+    },
+    {
+      "description": "A Module groups related implementation.",
+      "direction": "",
+      "id": "architecture.module",
+      "name": "Module"
+    },
+    {
+      "description": "A Component has an explicit responsibility and boundary.",
+      "direction": "",
+      "id": "architecture.component",
+      "name": "Component"
+    },
+    {
+      "description": "An Interface defines an architectural interaction boundary.",
+      "direction": "",
+      "id": "architecture.interface",
+      "name": "Interface"
+    },
+    {
+      "description": "A Contract defines obligations across a boundary.",
+      "direction": "",
+      "id": "architecture.contract",
+      "name": "Contract"
+    },
+    {
+      "description": "A Pattern is a named reusable design approach.",
+      "direction": "",
+      "id": "architecture.pattern",
+      "name": "Pattern"
+    },
+    {
+      "description": "A Boundary separates responsibilities or interactions.",
+      "direction": "",
+      "id": "architecture.boundary",
+      "name": "Boundary"
+    },
+    {
+      "description": "A Layer is a logical architectural grouping.",
+      "direction": "",
+      "id": "architecture.layer",
+      "name": "Layer"
+    },
+    {
+      "description": "A Dependency identifies a required internal or external capability.",
+      "direction": "",
+      "id": "architecture.dependency",
+      "name": "Dependency"
+    },
+    {
+      "description": "An ArchitectureDecision records an architecture choice.",
+      "direction": "",
+      "id": "architecture.architecture-decision",
+      "name": "ArchitectureDecision"
+    },
+    {
+      "description": "A QualityAttribute identifies a measurable characteristic of a solution.",
+      "direction": "",
+      "id": "architecture.quality-attribute",
+      "name": "QualityAttribute"
+    },
+    {
+      "description": "A Project is an independently managed software project.",
+      "direction": "",
+      "id": "code.project",
+      "name": "Project"
+    },
+    {
+      "description": "A Package is a distributable collection of software artifacts.",
+      "direction": "",
+      "id": "code.package",
+      "name": "Package"
+    },
+    {
+      "description": "A Library provides reusable software.",
+      "direction": "",
+      "id": "code.library",
+      "name": "Library"
+    },
+    {
+      "description": "An Executable is a runnable software artifact.",
+      "direction": "",
+      "id": "code.executable",
+      "name": "Executable"
+    },
+    {
+      "description": "A SourceFile contains program source.",
+      "direction": "",
+      "id": "code.source-file",
+      "name": "SourceFile"
+    },
+    {
+      "description": "Configuration defines values that control software behavior.",
+      "direction": "",
+      "id": "code.configuration",
+      "name": "Configuration"
+    },
+    {
+      "description": "A Feature is a defined software capability.",
+      "direction": "",
+      "id": "code.feature",
+      "name": "Feature"
+    },
+    {
+      "description": "A FeatureFlag controls whether a Feature is active.",
+      "direction": "",
+      "id": "code.feature-flag",
+      "name": "FeatureFlag"
+    },
+    {
+      "description": "A Namespace is a named logical scope for software types.",
+      "direction": "",
+      "id": "code.namespace",
+      "name": "Namespace"
+    },
+    {
+      "description": "A Class is a class type in a programming language.",
+      "direction": "",
+      "id": "code.class",
+      "name": "Class"
+    },
+    {
+      "description": "An InterfaceType is a programming-language interface type.",
+      "direction": "",
+      "id": "code.interface-type",
+      "name": "InterfaceType"
+    },
+    {
+      "description": "A Function is an independently invocable software operation.",
+      "direction": "",
+      "id": "code.function",
+      "name": "Function"
+    },
+    {
+      "description": "A Method is an operation that belongs to a type.",
+      "direction": "",
+      "id": "code.method",
+      "name": "Method"
+    },
+    {
+      "description": "A Property is a named member that exposes state through accessor semantics.",
+      "direction": "",
+      "id": "code.property",
+      "name": "Property"
+    },
+    {
+      "description": "A Field is a named storage member.",
+      "direction": "",
+      "id": "code.field",
+      "name": "Field"
+    },
+    {
+      "description": "A Parameter is a declared input or output of an operation.",
+      "direction": "",
+      "id": "code.parameter",
+      "name": "Parameter"
+    },
+    {
+      "description": "A Variable is a named value in program scope.",
+      "direction": "",
+      "id": "code.variable",
+      "name": "Variable"
+    },
+    {
+      "description": "An Enum defines a fixed collection of named values.",
+      "direction": "",
+      "id": "code.enum",
+      "name": "Enum"
+    },
+    {
+      "description": "A Struct is a structured value type.",
+      "direction": "",
+      "id": "code.struct",
+      "name": "Struct"
+    },
+    {
+      "description": "A TypeAlias is an alternate name for another type.",
+      "direction": "",
+      "id": "code.type-alias",
+      "name": "TypeAlias"
+    },
+    {
+      "description": "A Constant is a named value that does not change during its defined scope.",
+      "direction": "",
+      "id": "code.constant",
+      "name": "Constant"
+    },
+    {
+      "description": "A Document is a human-readable documentation artifact.",
+      "direction": "",
+      "id": "common.document",
+      "name": "Document"
+    },
+    {
+      "description": "A DocPage is one documentation page.",
+      "direction": "",
+      "id": "common.doc-page",
+      "name": "DocPage"
+    },
+    {
+      "description": "A Comment is an annotation for another artifact.",
+      "direction": "",
+      "id": "common.comment",
+      "name": "Comment"
+    },
+    {
+      "description": "A Diagram is a visual representation of structure or relationships.",
+      "direction": "",
+      "id": "common.diagram",
+      "name": "Diagram"
+    },
+    {
+      "description": "An ArchitectureDocument describes architecture.",
+      "direction": "",
+      "id": "common.architecture-document",
+      "name": "ArchitectureDocument"
+    },
+    {
+      "description": "A DecisionRecord documents a Decision and its context.",
+      "direction": "",
+      "id": "common.decision-record",
+      "name": "DecisionRecord"
+    },
+    {
+      "description": "A Reference identifies supporting information.",
+      "direction": "",
+      "id": "common.reference",
+      "name": "Reference"
+    },
+    {
+      "description": "A Guide explains how to perform defined work.",
+      "direction": "",
+      "id": "common.guide",
+      "name": "Guide"
+    },
+    {
+      "description": "A Repository is a source-controlled collection of related artifacts.",
+      "direction": "",
+      "id": "common.repository",
+      "name": "Repository"
+    },
+    {
+      "description": "A Branch is a named source-control development line.",
+      "direction": "",
+      "id": "common.branch",
+      "name": "Branch"
+    },
+    {
+      "description": "A Commit is a recorded source-control revision.",
+      "direction": "",
+      "id": "common.commit",
+      "name": "Commit"
+    },
+    {
+      "description": "A ChangeSet groups related artifact changes.",
+      "direction": "",
+      "id": "common.change-set",
+      "name": "ChangeSet"
+    },
+    {
+      "description": "A Diff represents differences between artifact states.",
+      "direction": "",
+      "id": "common.diff",
+      "name": "Diff"
+    },
+    {
+      "description": "A Version identifies a revision of an artifact.",
+      "direction": "",
+      "id": "common.version",
+      "name": "Version"
+    },
+    {
+      "description": "A Tag gives a name to a source-control revision.",
+      "direction": "",
+      "id": "common.tag",
+      "name": "Tag"
+    },
+    {
+      "description": "A PullRequest proposes a reviewable integration of changes into another development line.",
+      "direction": "",
+      "id": "common.pull-request",
+      "name": "PullRequest"
+    },
+    {
+      "description": "A Standard defines an agreed requirement or practice.",
+      "direction": "",
+      "id": "governance.standard",
+      "name": "Standard"
+    },
+    {
+      "description": "A Policy defines rules that govern work or software.",
+      "direction": "",
+      "id": "governance.policy",
+      "name": "Policy"
+    },
+    {
+      "description": "A Rule defines one required condition.",
+      "direction": "",
+      "id": "governance.rule",
+      "name": "Rule"
+    },
+    {
+      "description": "A Control enforces or provides evidence for a governed condition.",
+      "direction": "",
+      "id": "governance.control",
+      "name": "Control"
+    },
+    {
+      "description": "An Exception records an approved departure from a rule.",
+      "direction": "",
+      "id": "governance.exception",
+      "name": "Exception"
+    },
+    {
+      "description": "An Approval records an approval decision.",
+      "direction": "",
+      "id": "governance.approval",
+      "name": "Approval"
+    },
+    {
+      "description": "Evidence supports verification, review, or compliance.",
+      "direction": "",
+      "id": "governance.evidence",
+      "name": "Evidence"
+    },
+    {
+      "description": "A ComplianceRequirement states a required compliance condition.",
+      "direction": "",
+      "id": "governance.compliance-requirement",
+      "name": "ComplianceRequirement"
+    },
+    {
+      "description": "A Review evaluates work or an artifact.",
+      "direction": "",
+      "id": "governance.review",
+      "name": "Review"
+    },
+    {
+      "description": "A Finding records a result of an assessment or Review.",
+      "direction": "",
+      "id": "governance.finding",
+      "name": "Finding"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.token-limit",
+      "name": "TokenLimit"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.style-guide",
+      "name": "StyleGuide"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.language",
+      "name": "Language"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.framework",
+      "name": "Framework"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.pattern",
+      "name": "PatternConstraint"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.performance",
+      "name": "PerformanceBudget"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.security",
+      "name": "SecurityRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.dependency",
+      "name": "DependencyRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.architecture",
+      "name": "ArchitectureRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.naming",
+      "name": "NamingRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.compatibility",
+      "name": "CompatibilityRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.version",
+      "name": "VersionRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.scope",
+      "name": "ScopeRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.quality",
+      "name": "QualityRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.availability",
+      "name": "AvailabilityRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.reliability",
+      "name": "ReliabilityRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.resilience",
+      "name": "ResilienceRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.privacy",
+      "name": "PrivacyRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.compliance",
+      "name": "ComplianceRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.data",
+      "name": "DataRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.integration",
+      "name": "IntegrationRule"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "constraint.deployment",
+      "name": "DeploymentRule"
+    },
+    {
+      "description": "A DataStore provides persistent data storage.",
+      "direction": "",
+      "id": "data.data-store",
+      "name": "DataStore"
+    },
+    {
+      "description": "A Database is a managed collection of persistent data.",
+      "direction": "",
+      "id": "data.database",
+      "name": "Database"
+    },
+    {
+      "description": "A Table is a tabular data structure.",
+      "direction": "",
+      "id": "data.table",
+      "name": "Table"
+    },
+    {
+      "description": "A View is a derived queryable data structure.",
+      "direction": "",
+      "id": "data.view",
+      "name": "View"
+    },
+    {
+      "description": "An Entity represents a business or data concept.",
+      "direction": "",
+      "id": "data.entity",
+      "name": "Entity"
+    },
+    {
+      "description": "A Record is one data instance.",
+      "direction": "",
+      "id": "data.record",
+      "name": "Record"
+    },
+    {
+      "description": "A FieldDefinition defines one data field.",
+      "direction": "",
+      "id": "data.field-definition",
+      "name": "FieldDefinition"
+    },
+    {
+      "description": "A DataModel defines data structure and relationships.",
+      "direction": "",
+      "id": "data.data-model",
+      "name": "DataModel"
+    },
+    {
+      "description": "A DataContract defines data exchanged across a boundary.",
+      "direction": "",
+      "id": "data.data-contract",
+      "name": "DataContract"
+    },
+    {
+      "description": "A Dataset is an identified collection of data.",
+      "direction": "",
+      "id": "data.dataset",
+      "name": "Dataset"
+    },
+    {
+      "description": "A Migration changes data or data structure in a controlled way.",
+      "direction": "",
+      "id": "data.migration",
+      "name": "Migration"
+    },
+    {
+      "description": "A QueryDefinition defines data retrieval.",
+      "direction": "",
+      "id": "data.query-definition",
+      "name": "QueryDefinition"
+    },
+    {
+      "description": "A Transaction is an atomic business or data operation.",
+      "direction": "",
+      "id": "data.transaction",
+      "name": "Transaction"
+    },
+    {
+      "description": "A Pipeline coordinates automated delivery work.",
+      "direction": "",
+      "id": "delivery.pipeline",
+      "name": "Pipeline"
+    },
+    {
+      "description": "A PipelineStage is one stage of a Pipeline.",
+      "direction": "",
+      "id": "delivery.pipeline-stage",
+      "name": "PipelineStage"
+    },
+    {
+      "description": "A DeliveryBuild is the result or execution of software build work.",
+      "direction": "",
+      "id": "delivery.build",
+      "name": "DeliveryBuild"
+    },
+    {
+      "description": "A BuildArtifact is an output of a DeliveryBuild.",
+      "direction": "",
+      "id": "delivery.build-artifact",
+      "name": "BuildArtifact"
+    },
+    {
+      "description": "A PackageArtifact is a packaged delivery artifact.",
+      "direction": "",
+      "id": "delivery.package-artifact",
+      "name": "PackageArtifact"
+    },
+    {
+      "description": "A DeliveryRelease is an identified set of software prepared for delivery.",
+      "direction": "",
+      "id": "delivery.release",
+      "name": "DeliveryRelease"
+    },
+    {
+      "description": "A Deployment places software into an Environment.",
+      "direction": "",
+      "id": "delivery.deployment",
+      "name": "Deployment"
+    },
+    {
+      "description": "An Environment is a defined software execution context.",
+      "direction": "",
+      "id": "delivery.environment",
+      "name": "Environment"
+    },
+    {
+      "description": "A ConfigurationSet groups configuration for a defined context.",
+      "direction": "",
+      "id": "delivery.configuration-set",
+      "name": "ConfigurationSet"
+    },
+    {
+      "description": "A DeploymentManifest defines software that a Deployment must place in an Environment.",
+      "direction": "",
+      "id": "delivery.deployment-manifest",
+      "name": "DeploymentManifest"
+    },
+    {
+      "description": "An Api is a programmatic interface that software exposes.",
+      "direction": "",
+      "id": "integration.api",
+      "name": "Api"
+    },
+    {
+      "description": "An Endpoint is an addressable Api operation.",
+      "direction": "",
+      "id": "integration.endpoint",
+      "name": "Endpoint"
+    },
+    {
+      "description": "An Operation is a callable integration operation.",
+      "direction": "",
+      "id": "integration.operation",
+      "name": "Operation"
+    },
+    {
+      "description": "A Message carries information between systems or components.",
+      "direction": "",
+      "id": "integration.message",
+      "name": "Message"
+    },
+    {
+      "description": "An Event states that something occurred.",
+      "direction": "",
+      "id": "integration.event",
+      "name": "Event"
+    },
+    {
+      "description": "A Command requests that a receiver perform an action.",
+      "direction": "",
+      "id": "integration.command",
+      "name": "Command"
+    },
+    {
+      "description": "A Query requests information.",
+      "direction": "",
+      "id": "integration.query",
+      "name": "Query"
+    },
+    {
+      "description": "A Topic is a named publish and subscribe channel.",
+      "direction": "",
+      "id": "integration.topic",
+      "name": "Topic"
+    },
+    {
+      "description": "A Queue buffers Messages for receivers.",
+      "direction": "",
+      "id": "integration.queue",
+      "name": "Queue"
+    },
+    {
+      "description": "A Schema defines a formal data or Message structure.",
+      "direction": "",
+      "id": "integration.schema",
+      "name": "Schema"
+    },
+    {
+      "description": "A Payload is data carried by a Message.",
+      "direction": "",
+      "id": "integration.payload",
+      "name": "Payload"
+    },
+    {
+      "description": "An Integration connects systems or applications.",
+      "direction": "",
+      "id": "integration.integration",
+      "name": "Integration"
+    },
+    {
+      "description": "An Adapter translates between interfaces or representations.",
+      "direction": "",
+      "id": "integration.adapter",
+      "name": "Adapter"
+    },
+    {
+      "description": "A Gateway provides a controlled integration entry point.",
+      "direction": "",
+      "id": "integration.gateway",
+      "name": "Gateway"
+    },
+    {
+      "description": "A Connector connects software to an external system or service.",
+      "direction": "",
+      "id": "integration.connector",
+      "name": "Connector"
+    },
+    {
+      "description": "A Mapping defines a transformation between representations.",
+      "direction": "",
+      "id": "integration.mapping",
+      "name": "Mapping"
+    },
+    {
+      "description": "An Agent sends and receives Lingua messages.",
+      "direction": "",
+      "id": "meta.agent",
+      "name": "Agent"
+    },
+    {
+      "description": "A Capability identifies work that an Agent can perform.",
+      "direction": "",
+      "id": "meta.capability",
+      "name": "Capability"
+    },
+    {
+      "description": "A Role is a dynamic responsibility assigned to an Agent.",
+      "direction": "",
+      "id": "meta.role",
+      "name": "Role"
+    },
+    {
+      "description": "A LinguaMessage is one Lingua communication unit.",
+      "direction": "",
+      "id": "meta.message",
+      "name": "LinguaMessage"
+    },
+    {
+      "description": "A Resource is available to software-development work.",
+      "direction": "",
+      "id": "meta.resource",
+      "name": "Resource"
+    },
+    {
+      "description": "An Inbox contains Messages received by an Agent.",
+      "direction": "",
+      "id": "meta.inbox",
+      "name": "Inbox"
+    },
+    {
+      "description": "An Outbox contains Messages emitted by an Agent.",
+      "direction": "",
+      "id": "meta.outbox",
+      "name": "Outbox"
+    },
+    {
+      "description": "A ServiceInstance is a running instance of a Service.",
+      "direction": "",
+      "id": "operations.service-instance",
+      "name": "ServiceInstance"
+    },
+    {
+      "description": "A HealthCheck measures whether a running service can perform required work.",
+      "direction": "",
+      "id": "operations.health-check",
+      "name": "HealthCheck"
+    },
+    {
+      "description": "A Metric is a measured numeric value.",
+      "direction": "",
+      "id": "operations.metric",
+      "name": "Metric"
+    },
+    {
+      "description": "A Log records events or diagnostic information.",
+      "direction": "",
+      "id": "operations.log",
+      "name": "Log"
+    },
+    {
+      "description": "A Trace records the path of work through software components.",
+      "direction": "",
+      "id": "operations.trace",
+      "name": "Trace"
+    },
+    {
+      "description": "An Alert reports a condition that requires attention.",
+      "direction": "",
+      "id": "operations.alert",
+      "name": "Alert"
+    },
+    {
+      "description": "An Incident records a service-impacting condition.",
+      "direction": "",
+      "id": "operations.incident",
+      "name": "Incident"
+    },
+    {
+      "description": "A Runbook defines operational procedures.",
+      "direction": "",
+      "id": "operations.runbook",
+      "name": "Runbook"
+    },
+    {
+      "description": "A ServiceLevelObjective defines a target level of service.",
+      "direction": "",
+      "id": "operations.service-level-objective",
+      "name": "ServiceLevelObjective"
+    },
+    {
+      "description": "A ServiceLevelIndicator measures a level of service.",
+      "direction": "",
+      "id": "operations.service-level-indicator",
+      "name": "ServiceLevelIndicator"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.contains",
+      "name": "Contains"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.located-in",
+      "name": "LocatedIn"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.depends-on",
+      "name": "DependsOn"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.implements",
+      "name": "Implements"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.satisfies",
+      "name": "Satisfies"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.verifies",
+      "name": "Verifies"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.tests",
+      "name": "Tests"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.documents",
+      "name": "Documents"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.produces",
+      "name": "Produces"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.consumes",
+      "name": "Consumes"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.references",
+      "name": "References"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.derived-from",
+      "name": "DerivedFrom"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.replaces",
+      "name": "Replaces"
+    },
+    {
+      "description": "",
+      "direction": "symmetric",
+      "id": "relation.conflicts-with",
+      "name": "ConflictsWith"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.assigned-to",
+      "name": "AssignedTo"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.changes",
+      "name": "Changes"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.addresses",
+      "name": "Addresses"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.owns",
+      "name": "Owns"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.executes",
+      "name": "Executes"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.blocked-by",
+      "name": "BlockedBy"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.exposes",
+      "name": "Exposes"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.calls",
+      "name": "Calls"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.publishes-to",
+      "name": "PublishesTo"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.subscribes-to",
+      "name": "SubscribesTo"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.reads",
+      "name": "Reads"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.writes",
+      "name": "Writes"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.uses",
+      "name": "Uses"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.secured-by",
+      "name": "SecuredBy"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.governed-by",
+      "name": "GovernedBy"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.deployed-to",
+      "name": "DeployedTo"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.observes",
+      "name": "Observes"
+    },
+    {
+      "description": "",
+      "direction": "directed",
+      "id": "relation.triggers",
+      "name": "Triggers"
+    },
+    {
+      "description": "An Identity represents a known subject.",
+      "direction": "",
+      "id": "security.identity",
+      "name": "Identity"
+    },
+    {
+      "description": "A Principal is an Identity that can request access.",
+      "direction": "",
+      "id": "security.principal",
+      "name": "Principal"
+    },
+    {
+      "description": "A Credential provides evidence for an Identity.",
+      "direction": "",
+      "id": "security.credential",
+      "name": "Credential"
+    },
+    {
+      "description": "A Claim states information about an Identity.",
+      "direction": "",
+      "id": "security.claim",
+      "name": "Claim"
+    },
+    {
+      "description": "A SecurityRole groups permissions or responsibilities for access control.",
+      "direction": "",
+      "id": "security.role",
+      "name": "SecurityRole"
+    },
+    {
+      "description": "A Permission allows a defined action on a defined resource.",
+      "direction": "",
+      "id": "security.permission",
+      "name": "Permission"
+    },
+    {
+      "description": "A Secret is sensitive information that must be protected.",
+      "direction": "",
+      "id": "security.secret",
+      "name": "Secret"
+    },
+    {
+      "description": "A Certificate binds identity information to cryptographic material.",
+      "direction": "",
+      "id": "security.certificate",
+      "name": "Certificate"
+    },
+    {
+      "description": "Authentication verifies a claimed Identity.",
+      "direction": "",
+      "id": "security.authentication",
+      "name": "Authentication"
+    },
+    {
+      "description": "Authorization determines whether a Principal can perform an action.",
+      "direction": "",
+      "id": "security.authorization",
+      "name": "Authorization"
+    },
+    {
+      "description": "A SecurityControl reduces or manages security risk.",
+      "direction": "",
+      "id": "security.security-control",
+      "name": "SecurityControl"
+    },
+    {
+      "description": "A Threat can cause security harm.",
+      "direction": "",
+      "id": "security.threat",
+      "name": "Threat"
+    },
+    {
+      "description": "A Vulnerability is a weakness that a Threat can exploit.",
+      "direction": "",
+      "id": "security.vulnerability",
+      "name": "Vulnerability"
+    },
+    {
+      "description": "A SecurityFinding records a security assessment result.",
+      "direction": "",
+      "id": "security.security-finding",
+      "name": "SecurityFinding"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.draft",
+      "name": "Drafted"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.pending",
+      "name": "Pending"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.ready",
+      "name": "Ready"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.active",
+      "name": "Active"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.complete",
+      "name": "Complete"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.final",
+      "name": "Final"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.warning",
+      "name": "Warning"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.error",
+      "name": "Error"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.blocked",
+      "name": "Blocked"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.canceled",
+      "name": "Canceled"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.deprecated",
+      "name": "Deprecated"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.delta",
+      "name": "Delta"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.approved",
+      "name": "Approved"
+    },
+    {
+      "description": "",
+      "direction": "",
+      "id": "state.rejected",
+      "name": "Rejected"
+    },
+    {
+      "description": "A TestCase tests one defined behavior or condition.",
+      "direction": "",
+      "id": "testing.test-case",
+      "name": "TestCase"
+    },
+    {
+      "description": "A TestSuite groups related TestCases.",
+      "direction": "",
+      "id": "testing.test-suite",
+      "name": "TestSuite"
+    },
+    {
+      "description": "A TestProject contains test implementation.",
+      "direction": "",
+      "id": "testing.test-project",
+      "name": "TestProject"
+    },
+    {
+      "description": "A TestPlan defines planned testing.",
+      "direction": "",
+      "id": "testing.test-plan",
+      "name": "TestPlan"
+    },
+    {
+      "description": "A TestResult records the result of test execution.",
+      "direction": "",
+      "id": "testing.test-result",
+      "name": "TestResult"
+    },
+    {
+      "description": "A Mock is a controlled test substitute that can observe interaction.",
+      "direction": "",
+      "id": "testing.mock",
+      "name": "Mock"
+    },
+    {
+      "description": "A Stub is a controlled test substitute that supplies predefined behavior.",
+      "direction": "",
+      "id": "testing.stub",
+      "name": "Stub"
+    },
+    {
+      "description": "A Fixture provides data or setup for tests.",
+      "direction": "",
+      "id": "testing.fixture",
+      "name": "Fixture"
+    },
+    {
+      "description": "A CoverageReport records test coverage.",
+      "direction": "",
+      "id": "testing.coverage-report",
+      "name": "CoverageReport"
+    },
+    {
+      "description": "A QualityGate defines conditions that must be satisfied before work can continue.",
+      "direction": "",
+      "id": "testing.quality-gate",
+      "name": "QualityGate"
+    },
+    {
+      "description": "A Goal is an intended outcome.",
+      "direction": "",
+      "id": "work.goal",
+      "name": "Goal"
+    },
+    {
+      "description": "A Requirement states a capability, behavior, quality, or constraint that the solution must satisfy.",
+      "direction": "",
+      "id": "work.requirement",
+      "name": "Requirement"
+    },
+    {
+      "description": "A BusinessRequirement states a business need.",
+      "direction": "",
+      "id": "work.business-requirement",
+      "name": "BusinessRequirement"
+    },
+    {
+      "description": "A FunctionalRequirement states behavior that the system must provide.",
+      "direction": "",
+      "id": "work.functional-requirement",
+      "name": "FunctionalRequirement"
+    },
+    {
+      "description": "A NonFunctionalRequirement states a required quality or operating characteristic.",
+      "direction": "",
+      "id": "work.nonfunctional-requirement",
+      "name": "NonFunctionalRequirement"
+    },
+    {
+      "description": "A UserStory states a user need and expected value.",
+      "direction": "",
+      "id": "work.user-story",
+      "name": "UserStory"
+    },
+    {
+      "description": "A UseCase describes an interaction that produces a defined outcome.",
+      "direction": "",
+      "id": "work.use-case",
+      "name": "UseCase"
+    },
+    {
+      "description": "AcceptanceCriteria state the conditions that must be true for acceptance.",
+      "direction": "",
+      "id": "work.acceptance-criteria",
+      "name": "AcceptanceCriteria"
+    },
+    {
+      "description": "A Specification defines required behavior, structure, interfaces, or constraints.",
+      "direction": "",
+      "id": "work.specification",
+      "name": "Specification"
+    },
+    {
+      "description": "A Task is a durable unit of work.",
+      "direction": "",
+      "id": "work.task",
+      "name": "Task"
+    },
+    {
+      "description": "A Workflow contains Tasks. The Tasks work toward one Goal.",
+      "direction": "",
+      "id": "work.workflow",
+      "name": "Workflow"
+    },
+    {
+      "description": "An Attempt is one execution of a Task.",
+      "direction": "",
+      "id": "work.attempt",
+      "name": "Attempt"
+    },
+    {
+      "description": "An Outcome is an observed result.",
+      "direction": "",
+      "id": "work.outcome",
+      "name": "Outcome"
+    },
+    {
+      "description": "An Issue identifies work that requires investigation or action.",
+      "direction": "",
+      "id": "work.issue",
+      "name": "Issue"
+    },
+    {
+      "description": "A Defect identifies incorrect behavior or implementation.",
+      "direction": "",
+      "id": "work.defect",
+      "name": "Defect"
+    },
+    {
+      "description": "A Decision records an engineering choice.",
+      "direction": "",
+      "id": "work.decision",
+      "name": "Decision"
+    },
+    {
+      "description": "A Risk identifies uncertainty that can affect an outcome.",
+      "direction": "",
+      "id": "work.risk",
+      "name": "Risk"
+    },
+    {
+      "description": "An Assumption is a condition accepted as true for current work.",
+      "direction": "",
+      "id": "work.assumption",
+      "name": "Assumption"
+    },
+    {
+      "description": "A Constraint restricts a solution or Task.",
+      "direction": "",
+      "id": "work.constraint",
+      "name": "Constraint"
+    }
+  ],
+  "id": "Ont.Software.v1",
+  "invariants": [
+    "Task dependencies form a directed acyclic graph.",
+    "A Task has one durable identity.",
+    "A Task has at most one active Attempt.",
+    "An Attempt belongs to exactly one Task.",
+    "A terminal Attempt does not change state.",
+    "Assignment does not transfer ownership.",
+    "Retry creates a new Attempt.",
+    "Blocked is recoverable.",
+    "Error terminates the current Attempt.",
+    "Artifact mutation should produce a ChangeSet.",
+    "Lingua records workflow facts. Lingua does not grant authorization."
+  ],
+  "status": "draft",
+  "taskLifecycle": {
+    "Active": [
+      "Complete",
+      "Blocked",
+      "Error",
+      "Canceled"
+    ],
+    "Blocked": [
+      "Ready",
+      "Canceled"
+    ],
+    "Canceled": [],
+    "Complete": [],
+    "Error": [],
+    "Pending": [
+      "Ready",
+      "Canceled"
+    ],
+    "Ready": [
+      "Active",
+      "Canceled"
+    ]
+  }
+}
