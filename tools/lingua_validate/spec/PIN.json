@@ -1,0 +1,38 @@
+{
+  "commit": "0f3ea54527a14dd28450c96b92856ea57945f733",
+  "generated": {
+    "GRAMMAR.ebnf": "19ea874238b1ffdcbd94a8d45b7ff40160c78e88375b74252a1b98a1099aa41a",
+    "errors.json": "5b7999f61bfaee5b0db2d8e3f97d05e750db49b22888c477bcc70abd157480d9",
+    "language.json": "f66dc81e18af26439b2785f06271c23567c5dd7307841c61a4b74c89d30ee990",
+    "lexicon-human.json": "a6a796bac1a41ad667af815cb05eea133074c052bde99e62e8f683a49c2bbc08",
+    "lexicon-wire.json": "842d44934c8611dd74011ca2f1f15e6470f1b22d43777990587405ee5cb11514",
+    "ontology.json": "d3ec1a48bb61872feee0646aa393d4ec4a933cf2bbbcfa6070ace3d6581b3994"
+  },
+  "note": "Vendored pinned copy of the Lingua v1 specification package. The validator reads these files; it does not read a vc.Lingua checkout. MSG-02 (review/acceptance states) remains open.",
+  "pinnedDate": "2026-12-15",
+  "repository": "vc.Lingua",
+  "sources": {
+    "errors/versions/v1.yaml": "64bbf9984770d23fd7e9a30e493e6930c7f6afd0b9b9a1c2f575ed4c1fcd9fb7",
+    "grammar/versions/v1.ebnf": "19ea874238b1ffdcbd94a8d45b7ff40160c78e88375b74252a1b98a1099aa41a",
+    "language/versions/v1.yaml": "d4a82ac38a4fa8762c9f746485eb5d4f5965d027833f737700f1e08f67f861f3",
+    "lexicons/human/v1.yaml": "333dffb55c6f0506018111fea2024bded795699d816b8862540521ef0fe116cf",
+    "lexicons/wire/v1.yaml": "849b0f8184a957c4208c540db787c348307a4334bc0e5cbf685bbfb8b2f702cb",
+    "ontology/software/concepts/actions.yaml": "967b04c74d02ef877ce74fb19e7916f0677ba951f1b786b7789893981e38ba0a",
+    "ontology/software/concepts/architecture.yaml": "00dae2b36bc638a7ae06bf4b3e7dfc8fc464cd90a93380691a244a76dd9cbaad",
+    "ontology/software/concepts/code.yaml": "cbdc94959a20c96beaf8562022d89cfa4887fe463f52d39dcfa73ac2522e5713",
+    "ontology/software/concepts/common.yaml": "79cba2c57ec77ece39213bb657122a5e84470b3311f96cddbad9387bb9ef6602",
+    "ontology/software/concepts/constraints.yaml": "866d2e960a5e77dfa8cf8b54f7e3d812371b1fe1520b29a9ef604d33eaaa68f8",
+    "ontology/software/concepts/data.yaml": "57c4c410ad8fddbee042046d2fac1456c5c9a3639efbe828b3d8d36cf2fffd8d",
+    "ontology/software/concepts/delivery.yaml": "ab4e5027026025f862300164235527320c10a03b511d3e6fc26cedaf596da81d",
+    "ontology/software/concepts/integration.yaml": "15e84f73e679d8a6fc6733975a102a8eb541a0542ff944ac7e9e8694cb71fee8",
+    "ontology/software/concepts/meta.yaml": "a3e09f39eb3efb593325e0d34b4e54c5d8e741b64df423eb63be602e370b48d9",
+    "ontology/software/concepts/operations.yaml": "5a6bbca9a3b06637cac70603b93e3384dae92a77390825d3542d03104a9778fc",
+    "ontology/software/concepts/relations.yaml": "35ff443063f89523415141b0678b4ea7b94511457631af4bc2671291ca641648",
+    "ontology/software/concepts/security.yaml": "3ce0eab1cc1aaff6b0d63d59eb6fc84006213cc3dcc5c9e6fc60361c547d9b13",
+    "ontology/software/concepts/states.yaml": "d51cf801c0de6503066a1aa523e47aa8eb54ab1fad8aacde3a18f178319635e0",
+    "ontology/software/concepts/testing.yaml": "64e61329c7c4e1fe8430164c5105ca4ba387baab30e91a1dad07e9460595d66c",
+    "ontology/software/concepts/work.yaml": "ab87e613b97721a7ff2583bf2831e9037b8b5c9353a9945f4d2abcc86bbc3a89",
+    "ontology/software/versions/v1.yaml": "423a276bed60e8eaa1b6bb919adc0a308178dd115677673f9c0a34e130c09b1b",
+    "ontology/software/workflow/v1.yaml": "f6bb19f30346b5e558605486a72dd376bc987976aefd75f6828c84a734539aa7"
+  }
+}

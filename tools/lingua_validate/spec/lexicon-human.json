@@ -1,0 +1,1077 @@
+{
+  "id": "Lex.Human.v1",
+  "language": "Lingua.v1",
+  "mappings": [
+    {
+      "concept": "action.generate",
+      "token": "Generate"
+    },
+    {
+      "concept": "action.create",
+      "token": "Create"
+    },
+    {
+      "concept": "action.draft",
+      "token": "Draft"
+    },
+    {
+      "concept": "action.expand",
+      "token": "Expand"
+    },
+    {
+      "concept": "action.modify",
+      "token": "Modify"
+    },
+    {
+      "concept": "action.refine",
+      "token": "Refine"
+    },
+    {
+      "concept": "action.transform",
+      "token": "Transform"
+    },
+    {
+      "concept": "action.refactor",
+      "token": "Refactor"
+    },
+    {
+      "concept": "action.optimize",
+      "token": "Optimize"
+    },
+    {
+      "concept": "action.simplify",
+      "token": "Simplify"
+    },
+    {
+      "concept": "action.rename",
+      "token": "Rename"
+    },
+    {
+      "concept": "action.move",
+      "token": "Move"
+    },
+    {
+      "concept": "action.delete",
+      "token": "Delete"
+    },
+    {
+      "concept": "action.migrate",
+      "token": "Migrate"
+    },
+    {
+      "concept": "action.validate",
+      "token": "Validate"
+    },
+    {
+      "concept": "action.verify",
+      "token": "Verify"
+    },
+    {
+      "concept": "action.inspect",
+      "token": "Inspect"
+    },
+    {
+      "concept": "action.analyze",
+      "token": "Analyze"
+    },
+    {
+      "concept": "action.compare",
+      "token": "Compare"
+    },
+    {
+      "concept": "action.detect-error",
+      "token": "DetectError"
+    },
+    {
+      "concept": "action.assess",
+      "token": "Assess"
+    },
+    {
+      "concept": "action.measure",
+      "token": "Measure"
+    },
+    {
+      "concept": "action.summarize",
+      "token": "Summarize"
+    },
+    {
+      "concept": "action.explain",
+      "token": "Explain"
+    },
+    {
+      "concept": "action.link",
+      "token": "Link"
+    },
+    {
+      "concept": "action.fix",
+      "token": "Fix"
+    },
+    {
+      "concept": "action.rollback",
+      "token": "Rollback"
+    },
+    {
+      "concept": "action.build",
+      "token": "Build"
+    },
+    {
+      "concept": "action.test",
+      "token": "Test"
+    },
+    {
+      "concept": "action.publish",
+      "token": "Publish"
+    },
+    {
+      "concept": "action.merge",
+      "token": "Merge"
+    },
+    {
+      "concept": "action.deploy",
+      "token": "Deploy"
+    },
+    {
+      "concept": "action.release",
+      "token": "Release"
+    },
+    {
+      "concept": "action.configure",
+      "token": "Configure"
+    },
+    {
+      "concept": "action.monitor",
+      "token": "Monitor"
+    },
+    {
+      "concept": "action.diagnose",
+      "token": "Diagnose"
+    },
+    {
+      "concept": "action.restore",
+      "token": "Restore"
+    },
+    {
+      "concept": "architecture.architecture",
+      "token": "Architecture"
+    },
+    {
+      "concept": "architecture.solution",
+      "token": "Solution"
+    },
+    {
+      "concept": "architecture.system",
+      "token": "System"
+    },
+    {
+      "concept": "architecture.application",
+      "token": "Application"
+    },
+    {
+      "concept": "architecture.service",
+      "token": "Service"
+    },
+    {
+      "concept": "architecture.subsystem",
+      "token": "Subsystem"
+    },
+    {
+      "concept": "architecture.module",
+      "token": "Module"
+    },
+    {
+      "concept": "architecture.component",
+      "token": "Component"
+    },
+    {
+      "concept": "architecture.interface",
+      "token": "Interface"
+    },
+    {
+      "concept": "architecture.contract",
+      "token": "Contract"
+    },
+    {
+      "concept": "architecture.pattern",
+      "token": "Pattern"
+    },
+    {
+      "concept": "architecture.boundary",
+      "token": "Boundary"
+    },
+    {
+      "concept": "architecture.layer",
+      "token": "Layer"
+    },
+    {
+      "concept": "architecture.dependency",
+      "token": "Dependency"
+    },
+    {
+      "concept": "architecture.architecture-decision",
+      "token": "ArchitectureDecision"
+    },
+    {
+      "concept": "architecture.quality-attribute",
+      "token": "QualityAttribute"
+    },
+    {
+      "concept": "code.project",
+      "token": "Project"
+    },
+    {
+      "concept": "code.package",
+      "token": "Package"
+    },
+    {
+      "concept": "code.library",
+      "token": "Library"
+    },
+    {
+      "concept": "code.executable",
+      "token": "Executable"
+    },
+    {
+      "concept": "code.source-file",
+      "token": "SourceFile"
+    },
+    {
+      "concept": "code.configuration",
+      "token": "Configuration"
+    },
+    {
+      "concept": "code.feature",
+      "token": "Feature"
+    },
+    {
+      "concept": "code.feature-flag",
+      "token": "FeatureFlag"
+    },
+    {
+      "concept": "code.namespace",
+      "token": "Namespace"
+    },
+    {
+      "concept": "code.class",
+      "token": "Class"
+    },
+    {
+      "concept": "code.interface-type",
+      "token": "InterfaceType"
+    },
+    {
+      "concept": "code.function",
+      "token": "Function"
+    },
+    {
+      "concept": "code.method",
+      "token": "Method"
+    },
+    {
+      "concept": "code.property",
+      "token": "Property"
+    },
+    {
+      "concept": "code.field",
+      "token": "Field"
+    },
+    {
+      "concept": "code.parameter",
+      "token": "Parameter"
+    },
+    {
+      "concept": "code.variable",
+      "token": "Variable"
+    },
+    {
+      "concept": "code.enum",
+      "token": "Enum"
+    },
+    {
+      "concept": "code.struct",
+      "token": "Struct"
+    },
+    {
+      "concept": "code.type-alias",
+      "token": "TypeAlias"
+    },
+    {
+      "concept": "code.constant",
+      "token": "Constant"
+    },
+    {
+      "concept": "common.document",
+      "token": "Document"
+    },
+    {
+      "concept": "common.doc-page",
+      "token": "DocPage"
+    },
+    {
+      "concept": "common.comment",
+      "token": "Comment"
+    },
+    {
+      "concept": "common.diagram",
+      "token": "Diagram"
+    },
+    {
+      "concept": "common.architecture-document",
+      "token": "ArchitectureDocument"
+    },
+    {
+      "concept": "common.decision-record",
+      "token": "DecisionRecord"
+    },
+    {
+      "concept": "common.reference",
+      "token": "Reference"
+    },
+    {
+      "concept": "common.guide",
+      "token": "Guide"
+    },
+    {
+      "concept": "common.repository",
+      "token": "Repository"
+    },
+    {
+      "concept": "common.branch",
+      "token": "Branch"
+    },
+    {
+      "concept": "common.commit",
+      "token": "Commit"
+    },
+    {
+      "concept": "common.change-set",
+      "token": "ChangeSet"
+    },
+    {
+      "concept": "common.diff",
+      "token": "Diff"
+    },
+    {
+      "concept": "common.version",
+      "token": "Version"
+    },
+    {
+      "concept": "common.tag",
+      "token": "Tag"
+    },
+    {
+      "concept": "common.pull-request",
+      "token": "PullRequest"
+    },
+    {
+      "concept": "governance.standard",
+      "token": "Standard"
+    },
+    {
+      "concept": "governance.policy",
+      "token": "Policy"
+    },
+    {
+      "concept": "governance.rule",
+      "token": "Rule"
+    },
+    {
+      "concept": "governance.control",
+      "token": "Control"
+    },
+    {
+      "concept": "governance.exception",
+      "token": "Exception"
+    },
+    {
+      "concept": "governance.approval",
+      "token": "Approval"
+    },
+    {
+      "concept": "governance.evidence",
+      "token": "Evidence"
+    },
+    {
+      "concept": "governance.compliance-requirement",
+      "token": "ComplianceRequirement"
+    },
+    {
+      "concept": "governance.review",
+      "token": "Review"
+    },
+    {
+      "concept": "governance.finding",
+      "token": "Finding"
+    },
+    {
+      "concept": "constraint.token-limit",
+      "token": "TokenLimit"
+    },
+    {
+      "concept": "constraint.style-guide",
+      "token": "StyleGuide"
+    },
+    {
+      "concept": "constraint.language",
+      "token": "Language"
+    },
+    {
+      "concept": "constraint.framework",
+      "token": "Framework"
+    },
+    {
+      "concept": "constraint.pattern",
+      "token": "PatternConstraint"
+    },
+    {
+      "concept": "constraint.performance",
+      "token": "PerformanceBudget"
+    },
+    {
+      "concept": "constraint.security",
+      "token": "SecurityRule"
+    },
+    {
+      "concept": "constraint.dependency",
+      "token": "DependencyRule"
+    },
+    {
+      "concept": "constraint.architecture",
+      "token": "ArchitectureRule"
+    },
+    {
+      "concept": "constraint.naming",
+      "token": "NamingRule"
+    },
+    {
+      "concept": "constraint.compatibility",
+      "token": "CompatibilityRule"
+    },
+    {
+      "concept": "constraint.version",
+      "token": "VersionRule"
+    },
+    {
+      "concept": "constraint.scope",
+      "token": "ScopeRule"
+    },
+    {
+      "concept": "constraint.quality",
+      "token": "QualityRule"
+    },
+    {
+      "concept": "constraint.availability",
+      "token": "AvailabilityRule"
+    },
+    {
+      "concept": "constraint.reliability",
+      "token": "ReliabilityRule"
+    },
+    {
+      "concept": "constraint.resilience",
+      "token": "ResilienceRule"
+    },
+    {
+      "concept": "constraint.privacy",
+      "token": "PrivacyRule"
+    },
+    {
+      "concept": "constraint.compliance",
+      "token": "ComplianceRule"
+    },
+    {
+      "concept": "constraint.data",
+      "token": "DataRule"
+    },
+    {
+      "concept": "constraint.integration",
+      "token": "IntegrationRule"
+    },
+    {
+      "concept": "constraint.deployment",
+      "token": "DeploymentRule"
+    },
+    {
+      "concept": "data.data-store",
+      "token": "DataStore"
+    },
+    {
+      "concept": "data.database",
+      "token": "Database"
+    },
+    {
+      "concept": "data.table",
+      "token": "Table"
+    },
+    {
+      "concept": "data.view",
+      "token": "View"
+    },
+    {
+      "concept": "data.entity",
+      "token": "Entity"
+    },
+    {
+      "concept": "data.record",
+      "token": "Record"
+    },
+    {
+      "concept": "data.field-definition",
+      "token": "FieldDefinition"
+    },
+    {
+      "concept": "data.data-model",
+      "token": "DataModel"
+    },
+    {
+      "concept": "data.data-contract",
+      "token": "DataContract"
+    },
+    {
+      "concept": "data.dataset",
+      "token": "Dataset"
+    },
+    {
+      "concept": "data.migration",
+      "token": "Migration"
+    },
+    {
+      "concept": "data.query-definition",
+      "token": "QueryDefinition"
+    },
+    {
+      "concept": "data.transaction",
+      "token": "Transaction"
+    },
+    {
+      "concept": "delivery.pipeline",
+      "token": "Pipeline"
+    },
+    {
+      "concept": "delivery.pipeline-stage",
+      "token": "PipelineStage"
+    },
+    {
+      "concept": "delivery.build",
+      "token": "DeliveryBuild"
+    },
+    {
+      "concept": "delivery.build-artifact",
+      "token": "BuildArtifact"
+    },
+    {
+      "concept": "delivery.package-artifact",
+      "token": "PackageArtifact"
+    },
+    {
+      "concept": "delivery.release",
+      "token": "DeliveryRelease"
+    },
+    {
+      "concept": "delivery.deployment",
+      "token": "Deployment"
+    },
+    {
+      "concept": "delivery.environment",
+      "token": "Environment"
+    },
+    {
+      "concept": "delivery.configuration-set",
+      "token": "ConfigurationSet"
+    },
+    {
+      "concept": "delivery.deployment-manifest",
+      "token": "DeploymentManifest"
+    },
+    {
+      "concept": "integration.api",
+      "token": "Api"
+    },
+    {
+      "concept": "integration.endpoint",
+      "token": "Endpoint"
+    },
+    {
+      "concept": "integration.operation",
+      "token": "Operation"
+    },
+    {
+      "concept": "integration.message",
+      "token": "Message"
+    },
+    {
+      "concept": "integration.event",
+      "token": "Event"
+    },
+    {
+      "concept": "integration.command",
+      "token": "Command"
+    },
+    {
+      "concept": "integration.query",
+      "token": "Query"
+    },
+    {
+      "concept": "integration.topic",
+      "token": "Topic"
+    },
+    {
+      "concept": "integration.queue",
+      "token": "Queue"
+    },
+    {
+      "concept": "integration.schema",
+      "token": "Schema"
+    },
+    {
+      "concept": "integration.payload",
+      "token": "Payload"
+    },
+    {
+      "concept": "integration.integration",
+      "token": "Integration"
+    },
+    {
+      "concept": "integration.adapter",
+      "token": "Adapter"
+    },
+    {
+      "concept": "integration.gateway",
+      "token": "Gateway"
+    },
+    {
+      "concept": "integration.connector",
+      "token": "Connector"
+    },
+    {
+      "concept": "integration.mapping",
+      "token": "Mapping"
+    },
+    {
+      "concept": "meta.agent",
+      "token": "Agent"
+    },
+    {
+      "concept": "meta.capability",
+      "token": "Capability"
+    },
+    {
+      "concept": "meta.role",
+      "token": "Role"
+    },
+    {
+      "concept": "meta.message",
+      "token": "LinguaMessage"
+    },
+    {
+      "concept": "meta.resource",
+      "token": "Resource"
+    },
+    {
+      "concept": "meta.inbox",
+      "token": "Inbox"
+    },
+    {
+      "concept": "meta.outbox",
+      "token": "Outbox"
+    },
+    {
+      "concept": "operations.service-instance",
+      "token": "ServiceInstance"
+    },
+    {
+      "concept": "operations.health-check",
+      "token": "HealthCheck"
+    },
+    {
+      "concept": "operations.metric",
+      "token": "Metric"
+    },
+    {
+      "concept": "operations.log",
+      "token": "Log"
+    },
+    {
+      "concept": "operations.trace",
+      "token": "Trace"
+    },
+    {
+      "concept": "operations.alert",
+      "token": "Alert"
+    },
+    {
+      "concept": "operations.incident",
+      "token": "Incident"
+    },
+    {
+      "concept": "operations.runbook",
+      "token": "Runbook"
+    },
+    {
+      "concept": "operations.service-level-objective",
+      "token": "ServiceLevelObjective"
+    },
+    {
+      "concept": "operations.service-level-indicator",
+      "token": "ServiceLevelIndicator"
+    },
+    {
+      "concept": "relation.contains",
+      "token": "Contains"
+    },
+    {
+      "concept": "relation.located-in",
+      "token": "LocatedIn"
+    },
+    {
+      "concept": "relation.depends-on",
+      "token": "DependsOn"
+    },
+    {
+      "concept": "relation.implements",
+      "token": "Implements"
+    },
+    {
+      "concept": "relation.satisfies",
+      "token": "Satisfies"
+    },
+    {
+      "concept": "relation.verifies",
+      "token": "Verifies"
+    },
+    {
+      "concept": "relation.tests",
+      "token": "Tests"
+    },
+    {
+      "concept": "relation.documents",
+      "token": "Documents"
+    },
+    {
+      "concept": "relation.produces",
+      "token": "Produces"
+    },
+    {
+      "concept": "relation.consumes",
+      "token": "Consumes"
+    },
+    {
+      "concept": "relation.references",
+      "token": "References"
+    },
+    {
+      "concept": "relation.derived-from",
+      "token": "DerivedFrom"
+    },
+    {
+      "concept": "relation.replaces",
+      "token": "Replaces"
+    },
+    {
+      "concept": "relation.conflicts-with",
+      "token": "ConflictsWith"
+    },
+    {
+      "concept": "relation.assigned-to",
+      "token": "AssignedTo"
+    },
+    {
+      "concept": "relation.changes",
+      "token": "Changes"
+    },
+    {
+      "concept": "relation.addresses",
+      "token": "Addresses"
+    },
+    {
+      "concept": "relation.owns",
+      "token": "Owns"
+    },
+    {
+      "concept": "relation.executes",
+      "token": "Executes"
+    },
+    {
+      "concept": "relation.blocked-by",
+      "token": "BlockedBy"
+    },
+    {
+      "concept": "relation.exposes",
+      "token": "Exposes"
+    },
+    {
+      "concept": "relation.calls",
+      "token": "Calls"
+    },
+    {
+      "concept": "relation.publishes-to",
+      "token": "PublishesTo"
+    },
+    {
+      "concept": "relation.subscribes-to",
+      "token": "SubscribesTo"
+    },
+    {
+      "concept": "relation.reads",
+      "token": "Reads"
+    },
+    {
+      "concept": "relation.writes",
+      "token": "Writes"
+    },
+    {
+      "concept": "relation.uses",
+      "token": "Uses"
+    },
+    {
+      "concept": "relation.secured-by",
+      "token": "SecuredBy"
+    },
+    {
+      "concept": "relation.governed-by",
+      "token": "GovernedBy"
+    },
+    {
+      "concept": "relation.deployed-to",
+      "token": "DeployedTo"
+    },
+    {
+      "concept": "relation.observes",
+      "token": "Observes"
+    },
+    {
+      "concept": "relation.triggers",
+      "token": "Triggers"
+    },
+    {
+      "concept": "security.identity",
+      "token": "Identity"
+    },
+    {
+      "concept": "security.principal",
+      "token": "Principal"
+    },
+    {
+      "concept": "security.credential",
+      "token": "Credential"
+    },
+    {
+      "concept": "security.claim",
+      "token": "Claim"
+    },
+    {
+      "concept": "security.role",
+      "token": "SecurityRole"
+    },
+    {
+      "concept": "security.permission",
+      "token": "Permission"
+    },
+    {
+      "concept": "security.secret",
+      "token": "Secret"
+    },
+    {
+      "concept": "security.certificate",
+      "token": "Certificate"
+    },
+    {
+      "concept": "security.authentication",
+      "token": "Authentication"
+    },
+    {
+      "concept": "security.authorization",
+      "token": "Authorization"
+    },
+    {
+      "concept": "security.security-control",
+      "token": "SecurityControl"
+    },
+    {
+      "concept": "security.threat",
+      "token": "Threat"
+    },
+    {
+      "concept": "security.vulnerability",
+      "token": "Vulnerability"
+    },
+    {
+      "concept": "security.security-finding",
+      "token": "SecurityFinding"
+    },
+    {
+      "concept": "state.draft",
+      "token": "Drafted"
+    },
+    {
+      "concept": "state.pending",
+      "token": "Pending"
+    },
+    {
+      "concept": "state.ready",
+      "token": "Ready"
+    },
+    {
+      "concept": "state.active",
+      "token": "Active"
+    },
+    {
+      "concept": "state.complete",
+      "token": "Complete"
+    },
+    {
+      "concept": "state.final",
+      "token": "Final"
+    },
+    {
+      "concept": "state.warning",
+      "token": "Warning"
+    },
+    {
+      "concept": "state.error",
+      "token": "Error"
+    },
+    {
+      "concept": "state.blocked",
+      "token": "Blocked"
+    },
+    {
+      "concept": "state.canceled",
+      "token": "Canceled"
+    },
+    {
+      "concept": "state.deprecated",
+      "token": "Deprecated"
+    },
+    {
+      "concept": "state.delta",
+      "token": "Delta"
+    },
+    {
+      "concept": "state.approved",
+      "token": "Approved"
+    },
+    {
+      "concept": "state.rejected",
+      "token": "Rejected"
+    },
+    {
+      "concept": "testing.test-case",
+      "token": "TestCase"
+    },
+    {
+      "concept": "testing.test-suite",
+      "token": "TestSuite"
+    },
+    {
+      "concept": "testing.test-project",
+      "token": "TestProject"
+    },
+    {
+      "concept": "testing.test-plan",
+      "token": "TestPlan"
+    },
+    {
+      "concept": "testing.test-result",
+      "token": "TestResult"
+    },
+    {
+      "concept": "testing.mock",
+      "token": "Mock"
+    },
+    {
+      "concept": "testing.stub",
+      "token": "Stub"
+    },
+    {
+      "concept": "testing.fixture",
+      "token": "Fixture"
+    },
+    {
+      "concept": "testing.coverage-report",
+      "token": "CoverageReport"
+    },
+    {
+      "concept": "testing.quality-gate",
+      "token": "QualityGate"
+    },
+    {
+      "concept": "work.goal",
+      "token": "Goal"
+    },
+    {
+      "concept": "work.requirement",
+      "token": "Requirement"
+    },
+    {
+      "concept": "work.business-requirement",
+      "token": "BusinessRequirement"
+    },
+    {
+      "concept": "work.functional-requirement",
+      "token": "FunctionalRequirement"
+    },
+    {
+      "concept": "work.nonfunctional-requirement",
+      "token": "NonFunctionalRequirement"
+    },
+    {
+      "concept": "work.user-story",
+      "token": "UserStory"
+    },
+    {
+      "concept": "work.use-case",
+      "token": "UseCase"
+    },
+    {
+      "concept": "work.acceptance-criteria",
+      "token": "AcceptanceCriteria"
+    },
+    {
+      "concept": "work.specification",
+      "token": "Specification"
+    },
+    {
+      "concept": "work.task",
+      "token": "Task"
+    },
+    {
+      "concept": "work.workflow",
+      "token": "Workflow"
+    },
+    {
+      "concept": "work.attempt",
+      "token": "Attempt"
+    },
+    {
+      "concept": "work.outcome",
+      "token": "Outcome"
+    },
+    {
+      "concept": "work.issue",
+      "token": "Issue"
+    },
+    {
+      "concept": "work.defect",
+      "token": "Defect"
+    },
+    {
+      "concept": "work.decision",
+      "token": "Decision"
+    },
+    {
+      "concept": "work.risk",
+      "token": "Risk"
+    },
+    {
+      "concept": "work.assumption",
+      "token": "Assumption"
+    },
+    {
+      "concept": "work.constraint",
+      "token": "Constraint"
+    }
+  ],
+  "ontology": "Ont.Software.v1",
+  "profile": "human",
+  "status": "draft"
+}

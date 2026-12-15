@@ -1,0 +1,27 @@
+{
+  "defaultLexicon": "Lex.Wire.v1",
+  "errors": "Err.v1",
+  "freezeCriteria": "docs/versioning.md#freeze-gate",
+  "grammar": "Gram.v1",
+  "id": "Lingua.v1",
+  "lexicons": [
+    "Lex.Human.v1",
+    "Lex.Wire.v1"
+  ],
+  "ontology": "Ont.Software.v1",
+  "permittedChanges": [
+    "additive concepts",
+    "additive tokens",
+    "additive grammar alternatives",
+    "example and documentation corrections"
+  ],
+  "rules": [
+    "Profiles change representation, not meaning.",
+    "Parsing resolves tokens through the active lexicon to semantic identifiers.",
+    "Serialization emits the canonical token for the selected lexicon.",
+    "Wire is the default agent-to-agent profile.",
+    "Human is a rendering for people, not a transmission format.",
+    "The original wire representation should be retained for audit history."
+  ],
+  "status": "draft"
+}

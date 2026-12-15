@@ -1,0 +1,213 @@
+{
+  "note": "MSG-08 corpus. Positive cases must be accepted; negative cases must be rejected with the recorded top-level Err.v1 code. Provenance records the source of each case. The 22-probe cross-check from the framework messaging gap review is recorded in README.md.",
+  "specPin": "vc.Lingua@0f3ea54527a14dd28450c96b92856ea57945f733",
+  "openItems": "MSG-02 remains open. Two findings are recorded mechanically here: (1) the governance cycle's acceptance state (sap=Approved) is not a state of the loaded taskLifecycle table, so cases n11 and n12 are rejected by the strict step-8 check; (2) the review-ready state has no dedicated token, so m4 uses sre=Ready, which the lifecycle table defines as the pre-work state.",
+  "positive": [
+    {
+      "id": "p01",
+      "profile": "wire",
+      "provenance": "probe A2; canonical example (MSG-04 fixed, quoted values); docs/language-guide.md",
+      "text": "Lingua.v1 @validator<<scribe#m42:Req va sp#auth [fr=\".NET\",cla=\"C#\"] -> sco"
+    },
+    {
+      "id": "p02",
+      "profile": "human",
+      "provenance": "probe A3; docs/representation-profiles.md",
+      "text": "Lingua.v1 @validator<<scribe#m42:Req Validate Specification#auth -> Complete"
+    },
+    {
+      "id": "p03",
+      "profile": "wire",
+      "provenance": "probe A4; docs/reading-lingua.md and docs/representation-profiles.md",
+      "text": "Lingua.v1 @validator<<scribe#m42:Req va sp#auth -> sco"
+    },
+    {
+      "id": "p04",
+      "profile": "wire",
+      "provenance": "MSG-04 fixed task definition (probe A5 class); docs/tasks-and-workflows.md",
+      "text": "Lingua.v1 @validator<<manager#m9:Decl wta#validate-auth := va sp#auth [fr=\".NET\",cla=\"C#\"]"
+    },
+    {
+      "id": "p05",
+      "profile": "wire",
+      "provenance": "MSG-04 fixed managed request (probe A7 class); docs/tasks-and-workflows.md",
+      "text": "Lingua.v1 @validator<<manager#m10:Req wo#auth/wta#validate-auth"
+    },
+    {
+      "id": "p06",
+      "profile": "wire",
+      "provenance": "MSG-04 fixed attempt state (probe A8 class); docs/tasks-and-workflows.md; step 8 attempt lifecycle",
+      "text": "Lingua.v1 @manager<<validator#m11:Decl wo#auth/wta#validate-auth/at#1 -> ac"
+    },
+    {
+      "id": "p07",
+      "profile": "wire",
+      "provenance": "canonical call/response cycle m1 (probe B1)",
+      "text": "Lingua.v1 @dev-a<<pm#m1:Decl wo#checkout/wta#validate-auth := va sp#auth-flow [sc=\"checkout\"] -> sco"
+    },
+    {
+      "id": "p08",
+      "profile": "wire",
+      "provenance": "canonical call/response cycle m2 (probe B2)",
+      "text": "Lingua.v1 @pm<<dev-a#m2:Ack #m1"
+    },
+    {
+      "id": "p09",
+      "profile": "wire",
+      "provenance": "canonical call/response cycle m3 (probe B3)",
+      "text": "Lingua.v1 @pm<<dev-a#m3:Decl wo#checkout/wta#validate-auth -> ac"
+    },
+    {
+      "id": "p10",
+      "profile": "wire",
+      "provenance": "canonical call/response cycle m4 (probe B4); MSG-02 open: review-ready has no token, sre=Ready is the pre-work state",
+      "text": "Lingua.v1 @reviewer<<dev-a#m4:Decl wo#checkout/wta#validate-auth -> sre"
+    },
+    {
+      "id": "p11",
+      "profile": "wire",
+      "provenance": "canonical call/response cycle m6 (probe B6)",
+      "text": "Lingua.v1 @dev-a<<pm#m6:Decl wo#checkout/wta#validate-auth -> sco"
+    },
+    {
+      "id": "p12",
+      "profile": "human",
+      "provenance": "canonical call/response cycle m1 (probe C1)",
+      "text": "Lingua.v1 @dev-a<<pm#m1:Decl Workflow#checkout/Task#validate-auth := Validate Specification#auth-flow [ScopeRule=\"checkout\"] -> Complete"
+    },
+    {
+      "id": "p13",
+      "profile": "human",
+      "provenance": "canonical call/response cycle m2 (probe C2)",
+      "text": "Lingua.v1 @pm<<dev-a#m2:Ack #m1"
+    },
+    {
+      "id": "p14",
+      "profile": "human",
+      "provenance": "canonical call/response cycle m3 (probe C3)",
+      "text": "Lingua.v1 @pm<<dev-a#m3:Decl Workflow#checkout/Task#validate-auth -> Active"
+    },
+    {
+      "id": "p15",
+      "profile": "human",
+      "provenance": "canonical call/response cycle m4 (probe C4); MSG-02 open: Ready for Review maps to Ready",
+      "text": "Lingua.v1 @reviewer<<dev-a#m4:Decl Workflow#checkout/Task#validate-auth -> Ready"
+    },
+    {
+      "id": "p16",
+      "profile": "human",
+      "provenance": "canonical call/response cycle m6 (probe C6)",
+      "text": "Lingua.v1 @dev-a<<pm#m6:Decl Workflow#checkout/Task#validate-auth -> Complete"
+    },
+    {
+      "id": "p17",
+      "profile": "wire",
+      "provenance": "MSG-10 check-9 fixture; work-domain task reference",
+      "text": "Lingua.v1 @pm<<dev-a#m7:Req wta#validate-auth"
+    },
+    {
+      "id": "p18",
+      "profile": "wire",
+      "provenance": "MSG-10 check-9 fixture; defined error code",
+      "text": "Lingua.v1 @pm<<dev-a#m8:Err sp#auth E300"
+    },
+    {
+      "id": "p19",
+      "profile": "wire",
+      "provenance": "MSG-10 check-9 fixture; VERSION literal splits from its NUMBER",
+      "text": "Lingua.v1 @pm<<dev-a#m1:Ack #m0"
+    },
+    {
+      "id": "p20",
+      "profile": "wire",
+      "provenance": "step 8 lifecycle positive; Active is a taskLifecycle state",
+      "text": "Lingua.v1 @pm<<dev-a#m3:Decl wta#validate-auth -> ac"
+    }
+  ],
+  "negative": [
+    {
+      "id": "n01",
+      "profile": "wire",
+      "provenance": "probe A1 verbatim; unquoted non-token VALUES (root cause E102 inside E100)",
+      "expectCode": "E100",
+      "text": "Lingua.v1 @validator<<scribe#m42:Req va sp#auth [fr=.NET,cla=C#] -> sco"
+    },
+    {
+      "id": "n02",
+      "profile": "wire",
+      "provenance": "undefined token defect class (probe A8 class); E300 root cause inside the DECLARATION-BODY envelope",
+      "expectCode": "E100",
+      "text": "Lingua.v1 @pm<<dev#m1:Decl Wkfl#auth -> ac"
+    },
+    {
+      "id": "n03",
+      "profile": "wire",
+      "provenance": "probe D1 verbatim; MSG-10 flipped this from accept to reject (non-work-domain path is not a task reference)",
+      "expectCode": "E100",
+      "text": "Lingua.v1 @pm<<dev-a#m7:Req rep#suite/do#readme"
+    },
+    {
+      "id": "n04",
+      "profile": "wire",
+      "provenance": "probe D2 verbatim; MSG-10 flipped this from accept to reject (undefined error code)",
+      "expectCode": "E100",
+      "text": "Lingua.v1 @pm<<dev-a#m8:Err sp#auth E999"
+    },
+    {
+      "id": "n05",
+      "profile": "wire",
+      "provenance": "malformed Agent envelope (missing @)",
+      "expectCode": "E104",
+      "text": "Lingua.v1 validator<<scribe#m42:Req va sp#auth"
+    },
+    {
+      "id": "n06",
+      "profile": "wire",
+      "provenance": "malformed version literal (Lingua.vX does not split)",
+      "expectCode": "E101",
+      "text": "Lingua.vX @pm<<dev#m1:Ack #m0"
+    },
+    {
+      "id": "n07",
+      "profile": "human",
+      "provenance": "mixed profile: wire tokens under the human profile (root cause E300)",
+      "expectCode": "E100",
+      "text": "Lingua.v1 @pm<<dev#m1:Req va sp#auth -> sco"
+    },
+    {
+      "id": "n08",
+      "profile": "wire",
+      "provenance": "trailing tokens after a complete message",
+      "expectCode": "E100",
+      "text": "Lingua.v1 @pm<<dev#m1:Ack #m0 trailing"
+    },
+    {
+      "id": "n09",
+      "profile": "wire",
+      "provenance": "step 8 lifecycle negative; Ready (sre) is taskLifecycle only, not attemptLifecycle",
+      "expectCode": "E501",
+      "text": "Lingua.v1 @pm<<dev#m1:Decl wta#x/at#1 -> sre"
+    },
+    {
+      "id": "n10",
+      "profile": "wire",
+      "provenance": "malformed error code (two digits)",
+      "expectCode": "E101",
+      "text": "Lingua.v1 @pm<<dev#m1:Err sp#auth E30"
+    },
+    {
+      "id": "n11",
+      "profile": "wire",
+      "provenance": "MSG-02 finding: canonical acceptance message m5 (sap=Approved) is rejected because Approved is not a state of the loaded taskLifecycle table",
+      "expectCode": "E501",
+      "text": "Lingua.v1 @pm<<reviewer#m5:Decl wo#checkout/wta#validate-auth -> sap"
+    },
+    {
+      "id": "n12",
+      "profile": "human",
+      "provenance": "MSG-02 finding: canonical acceptance message m5 in Human rendering (Approved) is rejected for the same reason",
+      "expectCode": "E501",
+      "text": "Lingua.v1 @pm<<reviewer#m5:Decl Workflow#checkout/Task#validate-auth -> Approved"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "groups": {
+    "addressing": [
+      {
+        "code": "E400",
+        "name": "ArtifactNotFound",
+        "text": "The reference has no match."
+      },
+      {
+        "code": "E401",
+        "name": "AmbiguousReference",
+        "text": "The reference has more than one match. Use a qualified ArtifactAddress."
+      },
+      {
+        "code": "E402",
+        "name": "InvalidContainment",
+        "text": "The containment hierarchy is not valid."
+      },
+      {
+        "code": "E403",
+        "name": "ContainmentCycle",
+        "text": "The containment change creates a cycle."
+      },
+      {
+        "code": "E404",
+        "name": "MultipleContainers",
+        "text": "The Artifact already has a canonical container."
+      },
+      {
+        "code": "E405",
+        "name": "InvalidArtifactSpace",
+        "text": "The ArtifactSpace is not valid or is not available."
+      }
+    ],
+    "agent": [
+      {
+        "code": "E600",
+        "name": "UnknownAgent",
+        "text": "The Agent address has no match."
+      },
+      {
+        "code": "E601",
+        "name": "UnsupportedAction",
+        "text": "The Agent cannot perform the requested Action."
+      },
+      {
+        "code": "E602",
+        "name": "UnsupportedArtifact",
+        "text": "The Agent cannot process the requested Artifact type."
+      },
+      {
+        "code": "E603",
+        "name": "RoutingFailure",
+        "text": "The runtime cannot route the Message to the requested Agent."
+      }
+    ],
+    "ontology": [
+      {
+        "code": "E300",
+        "name": "UnknownSymbol",
+        "text": "The active Lexicon does not define this symbol."
+      },
+      {
+        "code": "E301",
+        "name": "InvalidConceptCategory",
+        "text": "The concept is not valid in this grammar position."
+      },
+      {
+        "code": "E302",
+        "name": "DeprecatedSymbol",
+        "text": "The active policy does not permit this deprecated symbol."
+      },
+      {
+        "code": "E303",
+        "name": "InvalidRelation",
+        "text": "The relation is not valid for the source and target."
+      },
+      {
+        "code": "E304",
+        "name": "InvalidConstraint",
+        "text": "The constraint or its value is not valid."
+      }
+    ],
+    "policy": [
+      {
+        "code": "E700",
+        "name": "ConstraintViolation",
+        "text": "The required Constraint cannot be satisfied."
+      },
+      {
+        "code": "E701",
+        "name": "ActionNotAuthorized",
+        "text": "External policy does not authorize the requested Action."
+      },
+      {
+        "code": "E702",
+        "name": "ApprovalRequired",
+        "text": "External policy requires Approval."
+      },
+      {
+        "code": "E703",
+        "name": "ScopeViolation",
+        "text": "The operation is outside the authorized scope."
+      }
+    ],
+    "syntax": [
+      {
+        "code": "E100",
+        "name": "MalformedMessage",
+        "text": "The input is not a valid Lingua message."
+      },
+      {
+        "code": "E101",
+        "name": "UnexpectedToken",
+        "text": "The token is not valid in this position."
+      },
+      {
+        "code": "E102",
+        "name": "InvalidValue",
+        "text": "The value is not valid."
+      },
+      {
+        "code": "E103",
+        "name": "InvalidIdentifier",
+        "text": "The identifier is not valid."
+      },
+      {
+        "code": "E104",
+        "name": "InvalidEnvelope",
+        "text": "The Agent envelope is not valid."
+      }
+    ],
+    "version": [
+      {
+        "code": "E200",
+        "name": "UnsupportedLanguage",
+        "text": "The receiver does not support this Lingua version."
+      },
+      {
+        "code": "E201",
+        "name": "NegotiationFailed",
+        "text": "The Agents do not have a compatible requested profile."
+      },
+      {
+        "code": "E202",
+        "name": "UnsupportedOntology",
+        "text": "The receiver does not support this ontology version."
+      },
+      {
+        "code": "E203",
+        "name": "UnsupportedLexicon",
+        "text": "The receiver does not support this lexicon profile."
+      }
+    ],
+    "workflow": [
+      {
+        "code": "E500",
+        "name": "InvalidTask",
+        "text": "The Task definition is not valid."
+      },
+      {
+        "code": "E501",
+        "name": "InvalidStateTransition",
+        "text": "The Task cannot change from the current state to the requested state."
+      },
+      {
+        "code": "E502",
+        "name": "DependencyCycle",
+        "text": "The Task dependencies contain a cycle."
+      },
+      {
+        "code": "E503",
+        "name": "PrerequisiteIncomplete",
+        "text": "The Task prerequisites are not complete."
+      },
+      {
+        "code": "E504",
+        "name": "ActiveAttemptExists",
+        "text": "The Task already has an active Attempt."
+      },
+      {
+        "code": "E505",
+        "name": "InvalidAttempt",
+        "text": "The Attempt definition is not valid."
+      },
+      {
+        "code": "E506",
+        "name": "TerminalAttemptMutation",
+        "text": "A terminal Attempt cannot change state."
+      },
+      {
+        "code": "E507",
+        "name": "BlockedTask",
+        "text": "The Task is blocked."
+      }
+    ]
+  },
+  "id": "Err.v1",
+  "status": "draft"
+}
