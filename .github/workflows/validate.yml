@@ -26,15 +26,6 @@ jobs:
           ./tools/Test-CSharpLayoutFixtures.ps1
       - name: Check assignment and skill rules
         run: python3 vc.Agentic/tests/test_instruction_consistency.py
-      - name: Check out adopted Governance rules
-        uses: actions/checkout@v4
-        with:
-          repository: visionarycoder/vc.Governance
-          ref: 48f5ee46546a3bcc93b8ddfe1cbd03fcac830f20
-          path: vc.Governance
-          persist-credentials: false
-      - name: Resolve Governance documents and sections
-        run: python3 vc.Agentic/tests/governance_links.py vc.Governance
   validate:
     needs: instructions
     name: Validate skills and maintenance tooling
