@@ -15,6 +15,83 @@
     <File Path=".agents/inventory.csv" />
     <File Path=".agents/verification.md" />
   </Folder>
+  <Folder Name="/.agents/modules/">
+    <File Path=".agents/modules/README.md" />
+    <File Path=".agents/modules/catalog.json" />
+    <File Path=".agents/modules/prepare_assignment.py" />
+  </Folder>
+  <Folder Name="/.agents/modules/application-architect/">
+    <File Path=".agents/modules/application-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/ceo/">
+    <File Path=".agents/modules/ceo/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/client-application-architect/">
+    <File Path=".agents/modules/client-application-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/client-developer/">
+    <File Path=".agents/modules/client-developer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/database-architect/">
+    <File Path=".agents/modules/database-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/database-developer/">
+    <File Path=".agents/modules/database-developer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/developer/">
+    <File Path=".agents/modules/developer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/devops-architect/">
+    <File Path=".agents/modules/devops-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/devops-developer/">
+    <File Path=".agents/modules/devops-developer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/enterprise-architect/">
+    <File Path=".agents/modules/enterprise-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/governance-auditor/">
+    <File Path=".agents/modules/governance-auditor/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/ifx-application-architect/">
+    <File Path=".agents/modules/ifx-application-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/ifx-developer/">
+    <File Path=".agents/modules/ifx-developer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/independent-observer/">
+    <File Path=".agents/modules/independent-observer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/infrastructure-application-architect/">
+    <File Path=".agents/modules/infrastructure-application-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/infrastructure-developer/">
+    <File Path=".agents/modules/infrastructure-developer/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/product-owner/">
+    <File Path=".agents/modules/product-owner/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/project-manager/">
+    <File Path=".agents/modules/project-manager/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/scribe/">
+    <File Path=".agents/modules/scribe/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/security-architect/">
+    <File Path=".agents/modules/security-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/solution-architect/">
+    <File Path=".agents/modules/solution-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/supervisor/">
+    <File Path=".agents/modules/supervisor/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/test-architect/">
+    <File Path=".agents/modules/test-architect/MODULE.md" />
+  </Folder>
+  <Folder Name="/.agents/modules/test-developer/">
+    <File Path=".agents/modules/test-developer/MODULE.md" />
+  </Folder>
   <Folder Name="/.agents/shared/">
     <File Path=".agents/shared/html-artifact-standard.md" />
     <File Path=".agents/shared/workbook-artifact-standard.md" />
@@ -1496,6 +1573,7 @@
     <File Path="tests/test_lingua_validate.py" />
     <File Path="tests/test_portable_records.py" />
     <File Path="tests/test_reuse_rollout.py" />
+    <File Path="tests/test_role_modules.py" />
     <File Path="tests/test_runtime.py" />
     <File Path="tests/test_scan_duplicates.py" />
     <File Path="tests/test_skill_maintenance.py" />

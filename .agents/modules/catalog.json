@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "roles": {
+    "po": {
+      "module": "product-owner"
+    },
+    "sa": {
+      "module": "solution-architect"
+    },
+    "aa": {
+      "module": "application-architect",
+      "specialties": {
+        "database": "database-architect",
+        "infrastructure": "infrastructure-application-architect",
+        "client": "client-application-architect",
+        "ifx": "ifx-application-architect"
+      }
+    },
+    "dev": {
+      "module": "developer",
+      "specialties": {
+        "database": "database-developer",
+        "infrastructure": "infrastructure-developer",
+        "client": "client-developer",
+        "ifx": "ifx-developer"
+      }
+    },
+    "pm": {
+      "module": "project-manager"
+    },
+    "ta": {
+      "module": "test-architect"
+    },
+    "test-dev": {
+      "module": "test-developer"
+    },
+    "ea": {
+      "module": "enterprise-architect"
+    },
+    "security-architect": {
+      "module": "security-architect"
+    },
+    "devops-architect": {
+      "module": "devops-architect"
+    },
+    "devops-developer": {
+      "module": "devops-developer"
+    },
+    "ceo": {
+      "module": "ceo"
+    },
+    "scribe": {
+      "module": "scribe"
+    },
+    "governance-auditor": {
+      "module": "governance-auditor"
+    },
+    "observer": {
+      "module": "independent-observer"
+    },
+    "supervisor": {
+      "module": "supervisor"
+    }
+  }
+}

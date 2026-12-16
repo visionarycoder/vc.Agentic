@@ -20,6 +20,8 @@ For execution, install the [local operator runtime](runtime/README.md) from the 
 
 ## How to use it
 
+For an assignment that uses role-based guidance, open the selected [role module](.agents/modules/README.md) for the current assignment. Each module uses existing skills for the work and handoff.
+
 1. Point your agent harness at this repository (see [agent harnesses](#agent-harnesses)). Agents are directed to [AGENTS.md](AGENTS.md), which is the entry point.
 2. Let the agent read [skill-discovery-guide](.agents/skills/skill-discovery-guide/SKILL.md) when the right skill is unclear, then [skill-selection](.agents/skills/skill-selection/SKILL.md) to choose the smallest relevant set.
 3. Read only the skills the task needs. Each package has one `SKILL.md` and may include references, scripts, or assets.
