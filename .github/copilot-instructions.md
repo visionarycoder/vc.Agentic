@@ -1,5 +1,13 @@
+---
+title: GitHub Copilot instructions
+description: Entry point for Copilot sessions in vc.Agentic.
+document-type: index
+repository: vc.Agentic
+updated: "2026-12-16"
+---
+
 # vc.Agentic
 
-This repository is a library of reusable, agent-neutral skills, task templates, and component samples. It is not an application or an agent runtime.
+Start with [AGENTS.md](../AGENTS.md) for repository scope, assignment rules, and skill selection. Use the skill discovery and selection guides linked there to load only the skills needed for the task.
 
-Read [AGENTS.md](../AGENTS.md) first. It names the entry point: start with `.agents/skills/skill-discovery-guide/SKILL.md`, then `.agents/skills/skill-selection/SKILL.md`, and read only the skills the task needs.
+vc.Agentic provides reusable skills, task templates, and component samples. Its [operator runtime](../runtime/README.md) is a separate executable component for authorized local deployments. For governed suite work, follow the adopted assignment rules and confirm the applicable [runtime qualification](../runtime/qualification.md) before normal delivery.
