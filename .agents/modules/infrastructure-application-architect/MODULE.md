@@ -27,4 +27,4 @@ Use the [Application Architect workflow](../application-architect/MODULE.md) for
 
 ## Handoff
 
-Give the PM the approved environment design, provisioning and lifecycle constraints, affected consumers, and expected verification. Route the accepted target revision and provisioning evidence to DevOps through the [specialist handoff](../../skills/specialist-assignments/SKILL.md). Deployment uses the DevOps authorization path.
+Give the PM the approved environment design, provisioning and lifecycle constraints, affected consumers, and expected verification. Route the accepted target revision and provisioning evidence to DevOps through the project’s approved handoff. Deployment uses the DevOps authorization path.

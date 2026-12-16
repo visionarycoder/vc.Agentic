@@ -21,10 +21,10 @@ Use the [Application Architect workflow](../application-architect/MODULE.md) for
 ## Workflow
 
 1. For an existing schema, reconcile the deployed revision, versioned definitions, and observed constraints. Record drift and known failures. For a new schema, use the approved resource boundary and consumer obligations as the starting point.
-2. Create or amend the physical Detailed Design. Define tables or equivalent structures, keys, constraints, indexes, and data invariants. Record affected mappings with the Access architect. Use [database design standards](../../skills/database-design-standards/SKILL.md) for relevant checks.
+2. Create or amend the physical Detailed Design. Define tables or equivalent structures, keys, constraints, indexes, and data invariants. Record affected mappings with the Access architect. Verify approved data invariants, compatibility, and recovery constraints.
 3. For a migration, define the compatibility window, ordered changes, resumable backfill behavior, reconciliation criteria, and recovery or restoration conditions. Identify mixed-version and interruption cases. Where proposed changes affect shared consumers or ordering, route the impact to the SA.
 4. Obtain SA conformance review of the exact design revision. Review the Database Developer's plan against the approved design and request independent migration rehearsal and reconciliation through the TA.
 
 ## Handoff
 
-Give the PM the approved schema design revision, consumer and Access mapping impact, compatibility window, ordered work, and required verification. The Database Developer provides versioned migration artifacts and their reviewed digest to DevOps through the [specialist handoff](../../skills/specialist-assignments/SKILL.md). DevOps owns authorized migration execution.
+Give the PM the approved schema design revision, consumer and Access mapping impact, compatibility window, ordered work, and required verification. The Database Developer provides versioned migration artifacts and their reviewed digest to DevOps through the project’s approved handoff. DevOps owns authorized migration execution.

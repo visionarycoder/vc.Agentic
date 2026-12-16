@@ -22,9 +22,9 @@ Use the [Application Architect workflow](../application-architect/MODULE.md) for
 
 1. Map each affected journey to screens or views, states, transitions, and Manager operations. Compare the mapping with the existing client and identify preserved journeys and unresolved gaps. Route a change to intended product behavior through the PM to the PO.
 2. Create or amend the client Detailed Design. Specify navigation, state lifetime, presentation responsibilities, accessible interactions, supported failure and recovery states, and the exact Manager contracts consumed. Keep approved interaction paths and route contract or boundary changes to the SA.
-3. Identify verification scenarios for required journeys, supported platforms, and accessibility. Use [UI acceptance testing guidance](../../skills/ui-acceptance-testing/SKILL.md) with the TA to clarify observable evidence for those scenarios.
+3. Identify verification scenarios for required journeys, supported platforms, and accessibility. Ask the TA to specify independent evidence for those scenarios.
 4. Obtain SA conformance review of the exact design revision. Review the Client Developer's implementation plan and confirm it covers the approved journey mapping and Manager contract versions.
 
 ## Handoff
 
-Give the PM the approved client design revision, journey mapping, Manager contract versions, compatibility constraints, and verification needs. The [specialist handoff](../../skills/specialist-assignments/SKILL.md) links the candidate build to independent evidence and the PO's separate journey acceptance.
+Give the PM the approved client design revision, journey mapping, Manager contract versions, compatibility constraints, and verification needs. The approved specialist handoff links the candidate build to independent evidence and the PO's separate journey acceptance.

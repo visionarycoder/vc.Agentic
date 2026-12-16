@@ -23,7 +23,7 @@ Use this module when preparing a decision for the authorized human acting throug
 
 1. For a new suite, record initial product direction and any required technology choices. Record the product and technology handoffs to the Product Owner and Enterprise Architect when development starts. For an existing suite, start from those current owners and approved decisions.
 2. Verify that the issue is reserved for the CEO or has reached the CEO through the adopted escalation route. Route other decisions to the accountable owner. Preserve the active grant and existing hold while a disputed request is pending.
-3. Prepare the decision using the exact evidence and scope. For appointment or delegation, identify the assignee, bounded responsibility and authorization. For independent oversight and recovery, use the adopted procedure and [harness qualification](../../skills/harness-qualification/SKILL.md) guidance when applicable.
+3. Prepare the decision using the exact evidence and scope. For appointment or delegation, identify the assignee, bounded responsibility and authorization. For independent oversight and recovery, use the adopted procedure and request the applicable qualification evidence from its assigned owners.
 4. Obtain the human decision through the approved interface. Record who made it, the authority, rationale, scope, and exact affected revisions. Record any override or delegation explicitly. An agent may prepare the decision material. The authorized human makes the decision.
 
 ## Handoff

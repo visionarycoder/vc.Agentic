@@ -17,7 +17,7 @@ Use the [Developer module](../developer/MODULE.md) within the suite-local IFX as
 ## Workflow
 
 1. Review exact source revisions and the current Surface Area. Confirm the candidate addresses a domain-neutral technical concern under the approved scope. Return any business terms, contracts, or rules that appear in the proposed shared API to the IFX Application Architect.
-2. Implement the approved capability in the project's local IFX library. Preserve compatibility required by the plan and keep consumer migrations in their authorized assignments. Use [Contract-first construction](../../skills/vbd-contract-first-construction/SKILL.md#contract-publication) when the adopted publication workflow applies.
+2. Implement the approved capability in the project's local IFX library. Preserve compatibility required by the plan and keep consumer migrations in their authorized assignments. If the project requires publication, verify the approved contract revision before dependent service work.
 3. Run existing approved checks and provide consumer compatibility scenarios to the Test Architect. Report independent verification and publication requirements to the PM before downstream work relies on the capability.
 
 ## Handoff

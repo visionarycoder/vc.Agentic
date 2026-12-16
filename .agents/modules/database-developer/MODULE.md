@@ -16,9 +16,9 @@ Use the [Developer module](../developer/MODULE.md) within the database assignmen
 
 ## Workflow
 
-1. Compare the observed schema and migration history with the approved starting revision. Route differences or changes to physical design to the Database Architect through the PM. Use [Database design standards](../../skills/database-design-standards/SKILL.md) for the relevant database context.
+1. Compare the observed schema and migration history with the approved starting revision. Route differences or changes to physical design to the Database Architect through the PM. Check the implemented schema against the approved physical design.
 2. Implement the approved versioned migration and backfill. Follow the plan for restart after interruption, data reconciliation, and restoration. Coordinate persistence mapping with the Access Architect through the approved handoff.
-3. Prepare the candidate for independent rehearsal on the approved representative dataset. Use [VBD cutover and migration](../../skills/vbd-cutover-migration/SKILL.md) for compatibility and recovery evidence when applicable.
+3. Prepare the candidate for independent rehearsal on the approved representative dataset. Provide compatibility and recovery evidence specified by the approved plan.
 
 ## Handoff
 
