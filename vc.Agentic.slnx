@@ -1565,6 +1565,7 @@
     <File Path="templates/components/component-initialization.md" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/delivery-ports/DeliveryPorts.csproj" />
     <File Path="tests/delivery_smoke.py" />
     <File Path="tests/governance_links.py" />
     <File Path="tests/runtime_smoke.py" />

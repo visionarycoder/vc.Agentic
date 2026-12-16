@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>vc.Agentic.Tests.DeliveryPorts</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../samples/delivery/*.cs"
+             Exclude="../../samples/delivery/Program.cs;../../samples/delivery/IfxDeliveryJournal.cs;../../samples/delivery/GovernanceDeliveryPolicy.cs" />
+  </ItemGroup>
+</Project>
