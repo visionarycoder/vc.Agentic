@@ -5,7 +5,7 @@ description: "Build and exercise a single-writer delivery adapter with adopted G
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-08"
+updated: "2026-12-16"
 ---
 
 # Suite delivery adapter
@@ -19,11 +19,45 @@ python tests/delivery_smoke.py <Governance checkout>
 
 Use the same Governance revision for the binary and templates. The fixture creates a temporary SQLite database and synthetic observations, invokes separate processes, checks both validators and exercises assignment, publication dependencies, rejection, interruption and recovery. This does not qualify a live suite.
 
+## Journal and policy interfaces
+
+The delivery CLI selects the Ifx SQLite journal and the Governance policy. The
+Python host supplies the protected inputs and serializes writer operations.
+The CLR delivery code depends on two interfaces:
+
+| Interface | Contract |
+| --- | --- |
+| IDeliveryJournal | Use the exact record address, expected revision, request ID, serialized content, and SHA-256. A fenced commit verifies the PM generation and revision atomically. Replay returns the original receipt for the same request and bytes. A conflict blocks the write. Confirm publication only for the recorded receipt and readback digest. |
+| IDeliveryPolicy | Resolve the allowed transition, receipt requirements, notification recipient, readiness gate, and verified integrity manifest using the approved Governance rules. Reject a conflict before the journal write. |
+
+The interfaces preserve the command responses, receipt field order, database,
+and recovery procedure. The host still validates the active grant, dispatch
+identity, lease, and evidence before requesting an effect. A failed or
+interrupted command requires reconciliation by request ID and original digest
+before retry. Review and confirmation roles remain independent of the writer.
+
+The default adapter requires .NET 10, the adopted Ifx and Governance assemblies,
+and the SQLite dependencies declared in Delivery.csproj. The Python host
+requires its supported Python runtime. Agentic role guides use neither adapter.
+
+Run the isolated conformance fixture with the .NET 10 SDK:
+
+```text
+dotnet run --project tests/delivery-ports/DeliveryPorts.csproj --configuration Release
+```
+
+The fixture compiles the delivery core with test implementations and uses only
+in-memory records. The protected CLI always selects the installed adapters
+described above. To adopt a future implementation, build and test the two
+interfaces, verify journal migration and recovery in an isolated suite, and
+obtain a new protected configuration and the required qualification. The
+operator binds the new delivery assembly digest to the approved deployment.
+
 ## Adopt in a consuming suite
 
 Assign the authorized runtime host as the durable state operator during project initialization. Record the suite identity, the protected SQLite location, the deployment owner and the authority handoff decision. Keep the database and credentials host-local. Workers submit authenticated operations to the host. The CEO authorizes host handoff, the PM owns dispatch decisions, and the Scribe applies accepted status changes.
 
-Before enabling normal dispatch, run the full adopted qualification table against the deployed host. Record the independent Q50–Q53 observations for competing authority, interruption and retry, portable history validation, and recovery. The fixture here verifies a storage mechanism and reference adapter. The suite owns the actual qualification and readiness decision.
+Before enabling normal dispatch, run the full adopted qualification table against the deployed host. Record the independent Q50â€“Q53 observations for competing authority, interruption and retry, portable history validation, and recovery. The fixture here verifies a storage mechanism and reference adapter. The suite owns the actual qualification and readiness decision.
 
 ## Host contract
 

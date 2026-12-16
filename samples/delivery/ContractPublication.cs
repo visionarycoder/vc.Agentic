@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using vc.Ifx.Storage.Sqlite;
 
 namespace vc.Agentic.Samples.Delivery;
 
@@ -25,8 +24,8 @@ internal sealed record ContractPublication(ContractObservation Observation, Cont
                 Regex.IsMatch(artifact.Sha256, @"\A[0-9a-f]{64}\z"), "Invalid approved contract artifact.");
     }
 
-    public static RecordRevision Commit(SqliteRevisionStore journal, string fence, long generation,
-        ContractObservation observation, RecordRevision producer, Entry entry, string artifactPath)
+    public static JournalRevision Commit(IDeliveryJournal journal, string fence, long generation,
+        ContractObservation observation, JournalRevision producer, Entry entry, string artifactPath)
     {
         Require(entry.Change.Item == observation.Producer && entry.Change.Kind == "contract" &&
                 entry.Change.Target == "Completed" &&
@@ -45,8 +44,8 @@ internal sealed record ContractPublication(ContractObservation Observation, Cont
     }
 
     // Uses the exact producer revision already checked by the work dependency resolver.
-    public static (string Reference, ContractArtifact Artifact) Resolve(SqliteRevisionStore journal,
-        RecordRevision producer, Entry entry)
+    public static (string Reference, ContractArtifact Artifact) Resolve(IDeliveryJournal journal,
+        JournalRevision producer, Entry entry)
     {
         var artifact = entry.Control.ContractArtifact
             ?? throw new InvalidDataException("Missing contract publication authorization: " + entry.Change.Item);

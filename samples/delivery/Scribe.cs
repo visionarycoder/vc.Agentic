@@ -1,12 +1,10 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
-using vc.Governance;
-using vc.Ifx.Storage.Sqlite;
 
 namespace vc.Agentic.Samples.Delivery;
 
-internal sealed class Scribe(SqliteRevisionStore journal)
+internal sealed class Scribe(IDeliveryJournal journal, IDeliveryPolicy policy)
 {
     public void Initialize(string suite, string launch)
     {
@@ -40,7 +38,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return journal.ReadFence(PmFence);
     }
 
-    public RecordRevision? RecoverTransition(string suite, string launch, string requestId, string requestHash)
+    public JournalRevision? RecoverTransition(string suite, string launch, string requestId, string requestHash)
     {
         RequireSuite(suite, launch);
         Require(!string.IsNullOrWhiteSpace(requestId) && requestHash.Length == 64 &&
@@ -59,7 +57,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return generation;
     }
 
-    public RecordRevision PublishContract(ContractObservation observation, string artifactPath)
+    public JournalRevision PublishContract(ContractObservation observation, string artifactPath)
     {
         RequireSuite(observation.Suite, observation.Launch);
         long generation = ReadGeneration(observation.Generation);
@@ -70,7 +68,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return ContractPublication.Commit(journal, PmFence, generation, observation, producer, entry, artifactPath);
     }
 
-    public RecordRevision PromoteRelease(ReleasePromotionObservation observation, string artifactPath)
+    public JournalRevision PromoteRelease(ReleasePromotionObservation observation, string artifactPath)
     {
         RequireSuite(observation.Suite, observation.Launch);
         long generation = ReadGeneration(observation.Generation);
@@ -106,7 +104,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         return journal.CommitIfCurrent(PmFence, generation, address, 0, address, content);
     }
 
-    public RecordRevision Apply(Transition change, Control control, string evidence, string? suiteRoot)
+    public JournalRevision Apply(Transition change, Control control, string evidence, string? suiteRoot)
     {
         var suite = control.Suite;
         var launch = control.Launch;
@@ -143,7 +141,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
                 Require(latest?.Revision == replay.Revision && latest.Sha256 == replay.Sha256,
                     "Stale release transition receipt.");
                 CheckReleaseBinding(control, recorded.Control);
-                Evidence.Check(change, control, evidence, suiteRoot, ontologyDesign);
+                Evidence.Check(policy, change, control, evidence, suiteRoot, ontologyDesign);
                 CheckPrerequisites(change);
             }
             using var readback = checksRelease ? ReleaseArtifact.OpenVerified(control.ReleaseArtifact, releasePath) : null;
@@ -158,11 +156,11 @@ internal sealed class Scribe(SqliteRevisionStore journal)
             "Changed planning purpose.");
         Require(change.Dependencies != null && control.Receipts != null, "Missing evidence or dependencies.");
         Require(!change.Dependencies!.ContainsKey(change.Item), "A work item cannot depend on itself.");
-        string notify = WorkLifecycle.Check(from, change.Target, role, change.Kind, control.Receipts!, control.Held, ontologyDesign);
+        string notify = policy.CheckTransition(from, change.Target, role, change.Kind, control.Receipts!, control.Held, ontologyDesign);
         Require(control.Receipts!["generation"] == control.Generation, "Generation receipt mismatch.");
         if (change.Target != "Blocked")
         {
-            Evidence.Check(change, control, evidence, suiteRoot, ontologyDesign);
+            Evidence.Check(policy, change, control, evidence, suiteRoot, ontologyDesign);
             if (change.Target == "Assigned")
             {
                 Require(!string.IsNullOrWhiteSpace(control.Worker), "Missing assigned worker.");
@@ -320,7 +318,7 @@ internal sealed class Scribe(SqliteRevisionStore journal)
         Require(control.Receipts["candidate"] == approved.Receipts["candidate"], "Changed candidate.");
     }
 
-    private static Entry Parse(RecordRevision record) => JsonSerializer.Deserialize<Entry>(record.Content)
+    private static Entry Parse(JournalRevision record) => JsonSerializer.Deserialize<Entry>(record.Content)
         ?? throw new InvalidDataException("Missing work history.");
 
     private Entry ReadAssigned(string address, Entry entry)

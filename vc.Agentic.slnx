@@ -1547,6 +1547,11 @@
     <File Path="samples/delivery/Delivery.csproj" />
     <File Path="samples/delivery/Entry.cs" />
     <File Path="samples/delivery/Evidence.cs" />
+    <File Path="samples/delivery/GovernanceDeliveryPolicy.cs" />
+    <File Path="samples/delivery/IDeliveryJournal.cs" />
+    <File Path="samples/delivery/IDeliveryPolicy.cs" />
+    <File Path="samples/delivery/IfxDeliveryJournal.cs" />
+    <File Path="samples/delivery/JournalRevision.cs" />
     <File Path="samples/delivery/PortableArtifacts.cs" />
     <File Path="samples/delivery/Preservation.cs" />
     <File Path="samples/delivery/Program.cs" />
@@ -1585,6 +1590,12 @@
     <File Path="tests/test_skill_novelty.py" />
     <File Path="tests/test_solution_initialization.py" />
     <File Path="tests/work_fixture.py" />
+  </Folder>
+  <Folder Name="/tests/delivery-ports/">
+    <File Path="tests/delivery-ports/DeliveryPorts.csproj" />
+    <File Path="tests/delivery-ports/FixtureJournal.cs" />
+    <File Path="tests/delivery-ports/FixturePolicy.cs" />
+    <File Path="tests/delivery-ports/Program.cs" />
   </Folder>
   <Folder Name="/tools/">
     <File Path="tools/Generate-Book-Style-Index.ps1" />

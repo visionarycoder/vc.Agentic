@@ -4,25 +4,25 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using vc.Agentic.Samples.Delivery;
-using vc.Governance;
 using vc.Ifx.Storage.Sqlite;
 
 const int PortableProjectionApplicationId = 0x56435052;
 
 var options = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true, AllowDuplicateProperties = false };
+IDeliveryPolicy policy = new GovernanceDeliveryPolicy();
 try
 {
     if (args is ["integrity", var manifest])
     {
-        var errors = IntegrityManifestValidator.Validate(manifest);
+        var errors = policy.ValidateIntegrity(manifest);
         if (errors.Count > 0) throw new InvalidDataException(string.Join(Environment.NewLine, errors));
         Console.WriteLine("Checked LSI structure.");
         return 0;
     }
     if (args is ["gate", var stage, var scope, var delivery])
     {
-        ProjectDeliveryValidator.Validate(stage, scope, delivery);
+        policy.ValidateDelivery(stage, scope, delivery, null);
         Console.WriteLine($"Checked {stage} structure.");
         return 0;
     }
@@ -57,7 +57,7 @@ try
                     marker.CommandText = "PRAGMA application_id = " + PortableProjectionApplicationId.ToString(CultureInfo.InvariantCulture);
                     marker.ExecuteNonQuery();
                 }
-                var store = new SqliteRevisionStore(projection);
+                IDeliveryJournal store = new IfxDeliveryJournal(new SqliteRevisionStore(projection));
                 store.Initialize();
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 var streamHeads = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -111,8 +111,8 @@ try
             && args[0] is not ("read" or "history"))
             throw new InvalidDataException("Restored portable projection is read-only.");
     }
-    var journal = new SqliteRevisionStore(db);
-    var scribe = new Scribe(journal);
+    IDeliveryJournal journal = new IfxDeliveryJournal(new SqliteRevisionStore(db));
+    var scribe = new Scribe(journal, policy);
     switch (args)
     {
         case ["init", _, var suite, var launch]:
