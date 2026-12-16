@@ -27,7 +27,7 @@ The CLR delivery code depends on two interfaces:
 
 | Interface | Contract |
 | --- | --- |
-| IDeliveryJournal | Use the exact record address, expected revision, request ID, serialized content, and SHA-256. A fenced commit verifies the PM generation and revision atomically. Replay returns the original receipt for the same request and bytes. A conflict blocks the write. Confirm publication only for the recorded receipt and readback digest. |
+| IDeliveryJournal | Use the exact record address, expected revision, request ID, serialized content, and SHA-256. A fenced commit verifies the PM generation and revision atomically. Replay returns the original receipt for the same request and bytes. A conflict blocks the write. A legacy acknowledgement confirms the next pending request and carries no portable publication proof. Verified confirmation binds the receipt to the destination revision and matching readback digest. |
 | IDeliveryPolicy | Resolve the allowed transition, receipt requirements, notification recipient, readiness gate, and verified integrity manifest using the approved Governance rules. Reject a conflict before the journal write. |
 
 The interfaces preserve the command responses, receipt field order, database,
