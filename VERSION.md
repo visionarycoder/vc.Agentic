@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "0.3.0"
+version: "0.3.1"
 updated: "2026-12-15"
 ---
 
 # VERSION
 
-0.3.0
+0.3.1
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.3.1 | 2026-12-15 | Updated `tools/lingua_validate` for the MSG-02 resolution: re-pinned the vendored spec to vc.Lingua a204820 (InReview state; extended taskLifecycle). Corpus update: the acceptance cases (former n11/n12) are now positive cases p21/p22; review-cycle cases p23-p27 added; the review-ready workaround uses rev/InReview. 37 cases, all pass. |
 | 0.3.0 | 2026-12-15 | Added `tools/lingua_validate`, the deterministic reference validator for Lingua v1 messages (MSG-08): vendored pinned spec package with hash verification, Err.v1 error codes, lifecycle step-8 checks, a 32-case corpus, and unit tests. The corpus records the MSG-02 state-vocabulary finding: the acceptance state is absent from the workflow lifecycle table. |
 | 0.2.1 | 2026-12-13 | Added four versioned Agent Lexicons for private Scribe work notifications and documented how agents read, write, and adopt them alongside existing records. |
 | 0.2.0 | 2026-12-12 | Stated the stand-alone governance framework principle in the purity enforcement tooling and removed finance-domain content: generalized the HTML and workbook artifact standards, deleted the credit-instrument section and its dead reference, and replaced the machine-specific example path. Added `tools/check_purity.py` with a documented allowlist and denylist, wired into `skills.py check` and CI. |

@@ -955,6 +955,10 @@
       "token": "Rejected"
     },
     {
+      "concept": "state.inreview",
+      "token": "InReview"
+    },
+    {
       "concept": "testing.test-case",
       "token": "TestCase"
     },

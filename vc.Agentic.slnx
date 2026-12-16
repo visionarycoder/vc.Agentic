@@ -57,6 +57,9 @@
   <Folder Name="/.agents/modules/ifx-developer/">
     <File Path=".agents/modules/ifx-developer/MODULE.md" />
   </Folder>
+  <Folder Name="/.agents/modules/independent-observer/">
+    <File Path=".agents/modules/independent-observer/MODULE.md" />
+  </Folder>
   <Folder Name="/.agents/modules/infrastructure-application-architect/">
     <File Path=".agents/modules/infrastructure-application-architect/MODULE.md" />
   </Folder>

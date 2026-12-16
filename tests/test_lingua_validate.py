@@ -32,7 +32,7 @@ class CorpusTest(unittest.TestCase):
                         "Corpus failures: "
                         + json.dumps([c["id"] for c in report["cases"]
                                       if not c["passed"]]))
-        self.assertEqual(report["total"], 32)
+        self.assertEqual(report["total"], 37)
         self.assertEqual(report["failed"], 0)
 
     def test_corpus_is_deterministic(self):
@@ -71,15 +71,32 @@ class MessageTest(unittest.TestCase):
         self.assertFalse(report["ok"])
         self.assertEqual(report["errors"][0]["code"], "E501")
 
-    def test_msg02_finding_acceptance_state_rejected(self):
-        # MSG-02 remains open: the governance acceptance state (Approved)
-        # is not a state of the loaded taskLifecycle table. The strict
-        # step-8 check rejects the canonical acceptance message.
+    def test_msg02_resolution_acceptance_state_accepted(self):
+        # MSG-02 resolved (vc.Lingua a204820): the acceptance state
+        # (Approved, sap) is now a state of the loaded taskLifecycle
+        # table. The strict step-8 check accepts the canonical
+        # acceptance message. This test was test_msg02_finding_
+        # acceptance_state_rejected while the gap was open.
         report = validate.validate_message(
             "Lingua.v1 @pm<<reviewer#m5:Decl wo#checkout/"
             "wta#validate-auth -> sap", "wire", self.spec)
-        self.assertFalse(report["ok"])
-        self.assertEqual(report["errors"][0]["code"], "E501")
+        self.assertTrue(report["ok"])
+
+    def test_msg02_review_state_accepted(self):
+        # The review state (InReview, rev) is a state of the loaded
+        # taskLifecycle table since the MSG-02 resolution.
+        report = validate.validate_message(
+            "Lingua.v1 @dev-a<<reviewer#m12:Decl wo#checkout/"
+            "wta#validate-auth -> rev", "wire", self.spec)
+        self.assertTrue(report["ok"])
+
+    def test_msg02_rejected_state_accepted(self):
+        # The rejection state (Rejected, rej) is a state of the loaded
+        # taskLifecycle table since the MSG-02 resolution.
+        report = validate.validate_message(
+            "Lingua.v1 @reviewer<<dev-a#m13:Decl wo#checkout/"
+            "wta#validate-auth -> rej", "wire", self.spec)
+        self.assertTrue(report["ok"])
 
     def test_no_context_records_warning(self):
         report = validate.validate_message(

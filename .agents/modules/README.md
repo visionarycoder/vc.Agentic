@@ -45,6 +45,7 @@ Projects opt in by referencing a module in an assignment or project instructions
 - [CEO](ceo/MODULE.md)
 - [Scribe](scribe/MODULE.md)
 - [Governance Auditor](governance-auditor/MODULE.md)
+- [Independent Observer](independent-observer/MODULE.md)
 - [Supervisor](supervisor/MODULE.md)
 
 ### Component specialists
