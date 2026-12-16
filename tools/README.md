@@ -5,14 +5,19 @@ description: "Maintain consistent skill metadata, navigation, and package struct
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
 
 # Skill maintenance
 
 ## Instruction consistency
 
-Run `python tests/test_instruction_consistency.py` for every change. Run `python tests/governance_links.py <Governance-checkout>` to check the target documents and headings against the adopted repository. CI uses the Governance commit pinned in [validate.yml](../.github/workflows/validate.yml). Update that pin deliberately when adopting new rules. Neither check requires building the sample adapter.
+Run `python tests/test_instruction_consistency.py` for every change. Agentic CI
+checks its own assignments, roles, and skill catalog.
+[Framework coordinated compatibility](https://github.com/visionarycoder/vc.Framework/blob/main/docs/smoke-testing.md#coordinated-compatibility)
+checks Governance links at the selected revisions. Run
+`python tests/governance_links.py <Governance-checkout>` to verify those links
+locally.
 
 Use Python 3.10 or later. These tools use the standard library and do not execute
 bundled skill helpers, contact cloud services, or change third-party license text.
