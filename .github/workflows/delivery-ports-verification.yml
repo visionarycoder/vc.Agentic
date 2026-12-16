@@ -1,0 +1,48 @@
+name: Delivery ports runtime verification
+
+on:
+  push:
+    branches: [codex/12-managed-delivery-ports]
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: visionarycoder/vc.Governance
+          ref: af4835243d89a468c661974c34260e9a386918e3
+          path: upstream/governance
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: visionarycoder/vc.Ifx
+          ref: dfd745826fdb50d0517a3e0303e6d6746451577e
+          path: upstream/ifx
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: 8.0.x
+          global-json-file: upstream/ifx/global.json
+      - name: Build the approved dependencies and exercise the protected host
+        shell: bash
+        run: |
+          git -C upstream/governance rev-parse HEAD
+          git -C upstream/ifx rev-parse HEAD
+          git rev-parse HEAD
+          governance="$PWD/upstream/governance"
+          ifx="$PWD/upstream/ifx"
+          validator="$governance/tools/governance-validator/bin/Release/net8.0/GovernanceValidator.dll"
+          mkdir -p "$ifx/.nupkgs"
+          dotnet build "$governance/tools/governance-validator/GovernanceValidator.csproj" -c Release -m:1 -warnaserror
+          (cd "$ifx" && pwsh -NoProfile -File scripts/Invoke-FrameworkTests.ps1 -BuildOnly -Project src/Ifx/Ifx.csproj -Configuration Release -WarningsAsErrors)
+          dotnet build samples/delivery/Delivery.csproj -c Release -m:1 "-p:IfxAssembly=$ifx/src/Ifx/bin/Release/net10.0/Ifx.dll" "-p:GovernanceAssembly=$validator"
+          python tests/delivery_smoke.py "$governance"
+          python tests/runtime_smoke.py "$governance" "$validator" "$PWD/samples/delivery/bin/Release/net10.0/Delivery.dll"
