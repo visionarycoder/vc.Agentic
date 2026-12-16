@@ -16,7 +16,7 @@ Resolve the PM assignment, DevOps Architect-approved plan, pipeline and artifact
 
 ## Workflow
 
-1. Inspect the current triggers, template revisions, runner bindings, identities, and approval controls. Use [DevOps pipeline harness](../../skills/devops-pipeline-harness/SKILL.md) for the adopted provider, and [Authoring GitHub workflows](../../skills/authoring-github-workflows/SKILL.md) for GitHub work.
+1. Inspect the current triggers, template revisions, runner bindings, identities, and approval controls. Use the adopted provider configuration and the approved pipeline design. For GitHub work, use [Authoring GitHub workflows](../../skills/authoring-github-workflows/SKILL.md).
 2. Apply approved pipeline changes and verify them on an authorized non-production target or through the provider's validation procedure. Exercise artifact selection, digests, required approval behavior, and failure handling. Keep credentials in the approved secret store.
 3. Before an authorized deployment or migration, verify the accepted infrastructure target, approved artifact and migration digests, and required independent evidence. Follow the release plan. Route observed target drift to the Infrastructure Architect and report uncertain effects before any retry.
 

@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -86,6 +87,40 @@ class RoleModuleTests(unittest.TestCase):
         self.assertIn(b"Module `test-architect`", passed.stdout)
         self.assertEqual(failed.returncode, 2)
         self.assertEqual(failed.stdout, b"")
+
+
+    def test_standalone_developer_and_verification_handoff(self):
+        roles = (("dev", "developer"), ("ta", "test-architect"))
+        assignment = b"Work item W1; base R0; preserve the public contract."
+        handoff = b"Work item W2; verify candidate R1; assess preserved contract behavior."
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            standalone = project / ".agents" / "modules"
+            standalone.mkdir(parents=True)
+            for filename in ("catalog.json", "prepare_assignment.py"):
+                shutil.copyfile(MODULES / filename, standalone / filename)
+            for _, module in roles:
+                shutil.copytree(MODULES / module, standalone / module)
+            for skill in ("vbd-coding", "prepare-task-handoff", "test-strategy-design"):
+                path = ROOT / ".agents" / "skills" / skill
+                shutil.copytree(path, project / ".agents" / "skills" / skill)
+
+            for (role, module), text in zip(roles, (assignment, handoff)):
+                with self.subTest(role=role):
+                    source = project / "instructions.txt"
+                    source.write_bytes(text)
+                    run = subprocess.run(
+                        [sys.executable, str(standalone / "prepare_assignment.py"), str(source),
+                         "--role", role, "--module", module],
+                        cwd=project,
+                        capture_output=True,
+                    )
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertIn(f"Module `{module}`".encode(), run.stdout)
+                    self.assertTrue(run.stdout.endswith(text))
+            self.assertTrue((project / ".agents" / "skills" / "vbd-coding" / "SKILL.md").is_file())
+            self.assertFalse((project / "runtime").exists())
+            self.assertFalse((project / "framework-lock.json").exists())
 
 
 if __name__ == "__main__":

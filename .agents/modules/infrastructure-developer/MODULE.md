@@ -18,7 +18,7 @@ Use the [Developer module](../developer/MODULE.md) within the infrastructure ass
 
 1. Compare the current infrastructure definition and observed resources with the approved baseline. Report conflicting resource identities, unmanaged changes, and uncertain effects through the PM before applying affected work.
 2. Implement the assigned infrastructure as code. Validate the proposed changes including isolation, capacity, permissions, and configuration. Obtain the current authorized operation before applying any plan to a managed target.
-3. Verify observed topology, identity bindings, and drift after application. For an approved reset or retirement, use [Specialist assignments](../../skills/specialist-assignments/SKILL.md) and record the required cleanup, retention, and access-withdrawal evidence.
+3. Verify observed topology, identity bindings, and drift after application. For an approved reset or retirement, follow the approved reset or retirement procedure and record the required cleanup, retention, and access-withdrawal evidence.
 
 ## Handoff
 
