@@ -53,7 +53,7 @@ The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), whi
 
 ## Version
 
-Current development version is **0.3.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current development version is **0.3.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 

@@ -1,7 +1,7 @@
 {
-  "note": "MSG-08 corpus. Positive cases must be accepted; negative cases must be rejected with the recorded top-level Err.v1 code. Provenance records the source of each case. The 22-probe cross-check from the framework messaging gap review is recorded in README.md.",
-  "specPin": "vc.Lingua@0f3ea54527a14dd28450c96b92856ea57945f733",
-  "openItems": "MSG-02 remains open. Two findings are recorded mechanically here: (1) the governance cycle's acceptance state (sap=Approved) is not a state of the loaded taskLifecycle table, so cases n11 and n12 are rejected by the strict step-8 check; (2) the review-ready state has no dedicated token, so m4 uses sre=Ready, which the lifecycle table defines as the pre-work state.",
+  "note": "MSG-08 corpus. Positive cases must be accepted; negative cases must be rejected with the recorded top-level Err.v1 code. Provenance records the source of each case. The 22-probe cross-check from the framework messaging gap review is reproduced in tools/lingua_validate/README.md. MSG-02 resolution (vc.Lingua a204820, v0.5.0): the InReview state exists (rev/InReview) and the taskLifecycle table carries InReview, Approved, and Rejected. The former MSG-02 finding cases n11 and n12 are now positive cases p21 and p22. The m4 review-ready workaround (sre/Ready) was replaced by rev/InReview in p10 and p15; p23 keeps sre coverage as the pre-work state.",
+  "specPin": "vc.Lingua@a2048202e7978543052f0b67074a290a15dd743e",
+  "openItems": "MSG-02 resolved 2026-12-15 (vc.Lingua a204820, v0.5.0): review states are now dedicated tokens (rev/InReview, sap/Approved, rej/Rejected) and the taskLifecycle table carries them. Cases p21-p27 cover the review cycle. The dictionary open term 'surface' (vc.Lingua docs/locked-terms.md) is unrelated to MSG-02 and remains open.",
   "positive": [
     {
       "id": "p01",
@@ -60,8 +60,8 @@
     {
       "id": "p10",
       "profile": "wire",
-      "provenance": "canonical call/response cycle m4 (probe B4); MSG-02 open: review-ready has no token, sre=Ready is the pre-work state",
-      "text": "Lingua.v1 @reviewer<<dev-a#m4:Decl wo#checkout/wta#validate-auth -> sre"
+      "provenance": "canonical call/response cycle m4 (probe B4); review-ready is InReview (rev) since the MSG-02 resolution",
+      "text": "Lingua.v1 @reviewer<<dev-a#m4:Decl wo#checkout/wta#validate-auth -> rev"
     },
     {
       "id": "p11",
@@ -90,8 +90,8 @@
     {
       "id": "p15",
       "profile": "human",
-      "provenance": "canonical call/response cycle m4 (probe C4); MSG-02 open: Ready for Review maps to Ready",
-      "text": "Lingua.v1 @reviewer<<dev-a#m4:Decl Workflow#checkout/Task#validate-auth -> Ready"
+      "provenance": "canonical call/response cycle m4 (probe C4); review-ready is InReview since the MSG-02 resolution",
+      "text": "Lingua.v1 @reviewer<<dev-a#m4:Decl Workflow#checkout/Task#validate-auth -> InReview"
     },
     {
       "id": "p16",
@@ -122,6 +122,48 @@
       "profile": "wire",
       "provenance": "step 8 lifecycle positive; Active is a taskLifecycle state",
       "text": "Lingua.v1 @pm<<dev-a#m3:Decl wta#validate-auth -> ac"
+    },
+    {
+      "id": "p21",
+      "profile": "wire",
+      "provenance": "canonical acceptance message m5; was the MSG-02 finding case n11 (rejected while Approved was absent from the lifecycle table); accepted since vc.Lingua a204820",
+      "text": "Lingua.v1 @pm<<reviewer#m5:Decl wo#checkout/wta#validate-auth -> sap"
+    },
+    {
+      "id": "p22",
+      "profile": "human",
+      "provenance": "canonical acceptance message m5 in Human rendering; was the MSG-02 finding case n12; accepted since vc.Lingua a204820",
+      "text": "Lingua.v1 @pm<<reviewer#m5:Decl Workflow#checkout/Task#validate-auth -> Approved"
+    },
+    {
+      "id": "p23",
+      "profile": "wire",
+      "provenance": "sre remains the pre-work task state (regression coverage after the m4 workaround was replaced)",
+      "text": "Lingua.v1 @pm<<dev-a#m6:Decl wo#checkout/wta#validate-auth -> sre"
+    },
+    {
+      "id": "p24",
+      "profile": "wire",
+      "provenance": "MSG-02 review cycle: submit for review (Active -> InReview)",
+      "text": "Lingua.v1 @dev-a<<reviewer#m12:Decl wo#checkout/wta#validate-auth -> rev"
+    },
+    {
+      "id": "p25",
+      "profile": "wire",
+      "provenance": "MSG-02 review cycle: reject (InReview -> Rejected)",
+      "text": "Lingua.v1 @reviewer<<dev-a#m13:Decl wo#checkout/wta#validate-auth -> rej"
+    },
+    {
+      "id": "p26",
+      "profile": "human",
+      "provenance": "MSG-02 review cycle: submit for review in Human rendering",
+      "text": "Lingua.v1 @dev-a<<reviewer#m12:Decl Workflow#checkout/Task#validate-auth -> InReview"
+    },
+    {
+      "id": "p27",
+      "profile": "human",
+      "provenance": "MSG-02 review cycle: reject in Human rendering",
+      "text": "Lingua.v1 @reviewer<<dev-a#m13:Decl Workflow#checkout/Task#validate-auth -> Rejected"
     }
   ],
   "negative": [
@@ -194,20 +236,6 @@
       "provenance": "malformed error code (two digits)",
       "expectCode": "E101",
       "text": "Lingua.v1 @pm<<dev#m1:Err sp#auth E30"
-    },
-    {
-      "id": "n11",
-      "profile": "wire",
-      "provenance": "MSG-02 finding: canonical acceptance message m5 (sap=Approved) is rejected because Approved is not a state of the loaded taskLifecycle table",
-      "expectCode": "E501",
-      "text": "Lingua.v1 @pm<<reviewer#m5:Decl wo#checkout/wta#validate-auth -> sap"
-    },
-    {
-      "id": "n12",
-      "profile": "human",
-      "provenance": "MSG-02 finding: canonical acceptance message m5 in Human rendering (Approved) is rejected for the same reason",
-      "expectCode": "E501",
-      "text": "Lingua.v1 @pm<<reviewer#m5:Decl Workflow#checkout/Task#validate-auth -> Approved"
     }
   ]
 }

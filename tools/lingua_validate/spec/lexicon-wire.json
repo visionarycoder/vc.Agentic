@@ -955,6 +955,10 @@
       "token": "rej"
     },
     {
+      "concept": "state.inreview",
+      "token": "rev"
+    },
+    {
       "concept": "testing.test-case",
       "token": "tte"
     },
