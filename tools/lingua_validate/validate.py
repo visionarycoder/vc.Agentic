@@ -51,6 +51,9 @@ import argparse
 import hashlib
 import json
 import os
+from pathlib import Path
+import runpy
+import subprocess
 import sys
 
 import gram
@@ -178,20 +181,20 @@ def validate_message(text, profile_name, spec, context_resolver=None):
     return {"ok": not errors, "errors": errors, "warnings": warnings}
 
 
-def run_corpus(spec, corpus_path=DEFAULT_CORPUS):
+def run_corpus(spec, corpus_path=DEFAULT_CORPUS, validator=validate_message):
     """Run the bundled corpus. Return a deterministic report dict."""
     with open(corpus_path, encoding="utf-8") as h:
         corpus = json.load(h)
     cases = []
     for case in corpus.get("positive", []):
-        report = validate_message(case["text"], case["profile"], spec)
+        report = validator(case["text"], case["profile"], spec)
         passed = report["ok"]
         cases.append({"id": case["id"], "profile": case["profile"],
                       "expect": "accept", "passed": passed,
                       "provenance": case.get("provenance", ""),
                       "errors": report["errors"]})
     for case in corpus.get("negative", []):
-        report = validate_message(case["text"], case["profile"], spec)
+        report = validator(case["text"], case["profile"], spec)
         actual_code = report["errors"][0]["code"] if report["errors"] else None
         passed = not report["ok"]
         if passed and case.get("expectCode") is not None:
@@ -218,6 +221,40 @@ def _dump(obj):
     return json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
 
 
+class ExportAdapter:
+    """Load the conformance implementation from an exact trusted checkout."""
+
+    def __init__(self, checkout, revision, spec_dir, manifest_digest):
+        checkout = Path(checkout).resolve()
+        current = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout).decode("ascii").strip()
+        if current != revision:
+            raise SpecIntegrityError("Lingua checkout revision differs from the selected revision")
+        tool_paths = ["tools/validate_message.py", "tools/lingua_grammar.py"]
+        if subprocess.run(["git", "diff", "--quiet", revision, "--", *tool_paths], cwd=checkout).returncode:
+            raise SpecIntegrityError("Lingua validator files differ from the selected revision")
+        manifest = Path(spec_dir) / "export-manifest.json"
+        if hashlib.sha256(manifest.read_bytes()).hexdigest() != manifest_digest:
+            raise SpecIntegrityError("Lingua export manifest digest mismatch")
+        sys.path.insert(0, str(checkout / "tools"))
+        try:
+            api = runpy.run_path(str(checkout / tool_paths[0]))
+            try:
+                self.spec = api["Specification"](spec_dir)
+            except api["yaml"].YAMLError as error:
+                raise SpecIntegrityError("invalid Lingua specification data") from error
+        finally:
+            sys.path.pop(0)
+        if self.spec.revision != revision:
+            raise SpecIntegrityError("Lingua checkout and export revisions differ")
+        self.validator = api["validate_message"]
+
+    def report_pin(self):
+        return {"repository": "vc.Lingua", "commit": self.spec.revision}
+
+    def validate(self, message, profile, _spec):
+        return self.validator(message, profile, self.spec)
+
+
 def main(argv):
     parser = argparse.ArgumentParser(
         prog="lingua_validate",
@@ -233,24 +270,35 @@ def main(argv):
                         help="Run the corpus (default: the bundled corpus).")
     parser.add_argument("--spec", default=DEFAULT_SPEC,
                         help="Path to the pinned spec package.")
+    parser.add_argument("--lingua-checkout", help="trusted Lingua checkout for the selected export")
+    parser.add_argument("--lingua-revision", help="exact adopted Lingua commit")
+    parser.add_argument("--manifest-sha256", help="approved SHA-256 of export-manifest.json")
     args = parser.parse_args(argv[1:])
+    selected = (args.lingua_checkout, args.lingua_revision, args.manifest_sha256)
+    if any(selected) and (not all(selected) or args.spec == DEFAULT_SPEC):
+        parser.error("Select --lingua-checkout, --lingua-revision, --manifest-sha256 and --spec together.")
 
     if args.message is None and args.input is None and args.corpus is None:
         parser.error("Provide --message, --input, or --corpus.")
 
+    validator = validate_message
     try:
-        spec = Spec(args.spec)
-    except SpecIntegrityError as e:
+        if args.lingua_checkout:
+            spec = ExportAdapter(args.lingua_checkout, args.lingua_revision, args.spec, args.manifest_sha256)
+            validator = spec.validate
+        else:
+            spec = Spec(args.spec)
+    except (SpecIntegrityError, OSError, KeyError, ValueError, ImportError, subprocess.CalledProcessError) as e:
         print("Spec integrity error: " + str(e), file=sys.stderr)
         return 2
 
     if args.corpus is not None:
-        report = run_corpus(spec, args.corpus)
+        report = run_corpus(spec, args.corpus, validator)
         sys.stdout.write(_dump(report))
         return 0 if report["ok"] else 1
 
     if args.message is not None:
-        report = validate_message(args.message, args.profile, spec)
+        report = validator(args.message, args.profile, spec)
         sys.stdout.write(_dump(report))
         return 0 if report["ok"] else 1
 
@@ -261,7 +309,7 @@ def main(argv):
             line = line.strip()
             if not line:
                 continue
-            report = validate_message(line, args.profile, spec)
+            report = validator(line, args.profile, spec)
             sys.stdout.write(json.dumps(report, sort_keys=True,
                                         ensure_ascii=True) + "\n")
             if not report["ok"]:

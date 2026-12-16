@@ -1504,6 +1504,7 @@
     <File Path="runtime/files.py" />
     <File Path="runtime/host.py" />
     <File Path="runtime/inspection.py" />
+    <File Path="runtime/lingua_notifications.py" />
     <File Path="runtime/migrations.py" />
     <File Path="runtime/ontology_changes.py" />
     <File Path="runtime/ontology_continuation.py" />
@@ -1573,6 +1574,7 @@
     <File Path="tests/test_harness_recovery.py" />
     <File Path="tests/test_inspection.py" />
     <File Path="tests/test_instruction_consistency.py" />
+    <File Path="tests/test_lingua_notifications.py" />
     <File Path="tests/test_lingua_validate.py" />
     <File Path="tests/test_portable_records.py" />
     <File Path="tests/test_reuse_rollout.py" />
