@@ -10,6 +10,7 @@ internal sealed class FixtureJournal : IDeliveryJournal
     private readonly Dictionary<string, List<JournalRevision>> records = new();
     private readonly Dictionary<string, JournalRevision> receipts = new();
     private readonly Dictionary<string, long> fences = new();
+    private readonly HashSet<string> acknowledged = new();
     private readonly Dictionary<string, string> publications = new();
 
     public void Initialize() { }
@@ -59,18 +60,26 @@ internal sealed class FixtureJournal : IDeliveryJournal
     }
 
     public JournalRevision? NextPublication() =>
-        receipts.Values.FirstOrDefault(record => !publications.ContainsKey(record.RequestId));
+        receipts.Values.FirstOrDefault(record => !acknowledged.Contains(record.RequestId));
 
-    public void ConfirmPublication(string requestId) => ConfirmPublication(requestId, "", GetReceipt(requestId).Sha256);
+    public void ConfirmPublication(string requestId) => Acknowledge(requestId);
 
     public void ConfirmPublication(string requestId, string destinationRevision, string contentSha256)
     {
         if (GetReceipt(requestId).Sha256 != contentSha256 ||
             (publications.TryGetValue(requestId, out var saved) && saved != destinationRevision))
             throw new InvalidDataException("Publication proof mismatch.");
+        Acknowledge(requestId);
         publications[requestId] = destinationRevision;
     }
 
     public string? ReadPublicationRevision(string requestId) => publications.GetValueOrDefault(requestId);
     private JournalRevision GetReceipt(string requestId) => Receipt(requestId) ?? throw new InvalidDataException("Missing receipt.");
+
+    private void Acknowledge(string requestId)
+    {
+        if (!acknowledged.Contains(requestId) && NextPublication()?.RequestId != requestId)
+            throw new InvalidDataException("Confirm the oldest pending receipt first.");
+        acknowledged.Add(requestId);
+    }
 }
