@@ -21,7 +21,9 @@ def entry_text(root: Path = ROOT) -> str:
 
 if __name__ == '__main__':
     text = entry_text()
-    if '--gemini' in sys.argv[1:]:
+    if "--copilot" in sys.argv[1:]:
+        print(json.dumps({'additionalContext': text}))
+    elif '--gemini' in sys.argv[1:]:
         print(json.dumps({'hookSpecificOutput': {'additionalContext': text}}))
     else:
         print(text)
