@@ -21,6 +21,23 @@ A role module guides the work and handoffs for one assigned role. An aspect prov
 
 Projects opt in by referencing a module in an assignment or project instructions. The adopted delivery lifecycle and readiness checks apply to new and existing projects. Existing skill entry points and their discovery path also work directly. A module cannot grant authority, replace an approval, or authorize a runtime action.
 
+## Prepare an assignment message
+
+Use the [machine-readable catalog](catalog.json) with the role and specialty from the project's approved assignment or grant. The preparer selects guidance and cannot establish the role or specialty. Run it from the pinned Agentic checkout, before approval of the exact assignment message.
+
+~~~text
+python .agents/modules/prepare_assignment.py instructions.txt --module auto --role dev
+python .agents/modules/prepare_assignment.py instructions.txt --module database-developer --role dev --specialty database
+~~~
+
+Capture standard output as UTF-8 bytes. Use the complete output as the assignment message for manual delivery or the managed runtime. Preserve its exact line endings and final newline when setting the approved `messageSha256` or serializing the message into a dispatch request. The message includes module IDs, the SHA-256 of each guide, and the guide text. A specialty includes its base role guide. The original assignment instructions follow the guidance. Changing the prepared message requires the ordinary assignment reconciliation and approval procedure.
+
+The `--module auto` option selects the guide from the supplied role and specialty. An explicit module ID must match that selection. An unknown role or specialty stops preparation when a module is selected. Omit `--module` to copy the original message bytes through unchanged. Use the same approval and dispatch paths in both cases.
+
+## Existing-project pilot
+
+Use the project's current work item, authority records, pull request workflow, and verification checks. Record the base revision, approved outcome, existing contract and affected consumers, behaviors to preserve, known check failures, and required evidence. Start with a contained change and record the accepted candidate and independent evidence. For a follow-on public contract change, start from that accepted revision. Request the appropriate design decision, identify affected consumers and compatibility checks, and sequence them against the approved contract publication. Apply the project's adopted readiness and lifecycle rules throughout.
+
 ## Catalog
 
 ### Core delivery

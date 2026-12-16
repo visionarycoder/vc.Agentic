@@ -17,6 +17,8 @@
   </Folder>
   <Folder Name="/.agents/modules/">
     <File Path=".agents/modules/README.md" />
+    <File Path=".agents/modules/catalog.json" />
+    <File Path=".agents/modules/prepare_assignment.py" />
   </Folder>
   <Folder Name="/.agents/modules/application-architect/">
     <File Path=".agents/modules/application-architect/MODULE.md" />
