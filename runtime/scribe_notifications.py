@@ -12,7 +12,7 @@ def lexicon(name):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def record_notification(state, receipt):
+def record_notification(state, receipt, encoder=None):
     request_id = receipt["RequestId"]
     notifications = state.get("agentNotifications", {})
     if request_id in notifications:
@@ -32,14 +32,18 @@ def record_notification(state, receipt):
     elif kind == "integration":
         name = "application"
 
-    term = lexicon(name).get(change["Target"])
-    if term is None and name != "core":
-        name = "core"
+    if encoder is None:
         term = lexicon(name).get(change["Target"])
-    if term is not None:
+        if term is None and name != "core":
+            name = "core"
+            term = lexicon(name).get(change["Target"])
+        message = f"{name}/1 {term['symbol']}" if term is not None else None
+    else:
+        message = encoder(change, recipient)
+    if message is not None:
         state.setdefault("agentNotifications", {})[request_id] = dict(
             address=receipt["Address"], revision=receipt["Revision"], sha256=receipt["Sha256"],
-            to=recipient, message=f"{name}/1 {term['symbol']}")
+            to=recipient, message=message)
 
 
 def read_notification(state, actor, payload):

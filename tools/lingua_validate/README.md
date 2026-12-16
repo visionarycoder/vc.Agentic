@@ -40,6 +40,16 @@ Exit codes: `0` when the message is valid (or the corpus fully matches),
 
 `--input` reads one message per line and prints one JSON result per line.
 
+## Select the Lingua validator
+
+Retain the existing command for the historical pinned specification. To validate new messages through Lingua, export the selected specification and use its exact source checkout. Install PyYAML in the environment that runs the selected validator.
+
+```text
+python tools/lingua_validate --lingua-checkout <checkout> --lingua-revision <commit> --manifest-sha256 <digest> --spec <export-directory> --profile wire --input messages.txt
+```
+
+Use the approved SHA-256 of the Lingua `export-manifest.json`. Agentic checks that the checkout and export match the selected revision. The Lingua implementation verifies the exported assets. The command retains its message, file, and corpus modes and exit code conventions. The old vendored JSON files serve the historical command path.
+
 ## Validation steps
 
 The tool implements vc.Lingua `docs/semantic-validation.md`:

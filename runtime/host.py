@@ -492,6 +492,10 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
                 "delivery", home, suite, grant, actor, {"command": "advance"}, state, pulses, intake=directory))
 
         def journal():
+            encoder = None
+            if action == "advance" and "notifications" in grant:
+                from lingua_notifications import prepare_encoder
+                encoder = prepare_encoder(grant["notifications"])
             inputs = {k: v for k, v in p.items() if k != "command"}
             if intake is not None:
                 response = deliver(home, suite, grant, action, inputs, intake=intake)
@@ -499,7 +503,7 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
                 response = deliver(home, suite, grant, action, inputs)
             if action == "advance":
                 from scribe_notifications import record_notification
-                record_notification(state, response["result"])
+                record_notification(state, response["result"], encoder)
             return response
         if action in ("read", "history", "next", "publication-revision", "generation", "recover-transition"):
             return journal()

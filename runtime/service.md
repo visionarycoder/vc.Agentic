@@ -39,6 +39,14 @@ The following fragment shows distinct actor bindings. Replace each placeholder w
 
 Run `vc framework provision --suite PATH` with the CEO credential. This creates the immutable grant and initializes stopped host state. Repeating the same launch preserves existing state. On a conflict use the [controlled rebind procedure](README.md#recovery-and-upgrades). The PM registers the resulting ownership mapping and the two intake records through the Scribe. Complete [independent qualification](qualification.md) before CEO start.
 
+## Select notification encoding
+
+The protected launch may specify `"notifications": {"mode": "plain"}` to store a plain-language notification. An existing grant with no notification setting retains its legacy output and reads its existing notifications.
+
+To select Lingua, set `mode` to `lingua` and provide the exact protected export path in `spec`, the adopted Lingua commit in `revision`, the approved export manifest digest in `manifestSha256`, and the approved `aliases` for Scribe and recipients. Each alias maps a registered actor address to a unique Lingua agent identifier. Install PyYAML in the selected runtime environment.
+
+The host verifies the export manifest and Software Wire lexicon before an advance. It renders committed Task state facts for In Progress, Ready for Review, Accepted, Completed, and Blocked. Earlier lifecycle activity and recipients without a usable alias use plain-language notifications. The host keeps committed journal content and existing notification bytes intact. Changing the setting requires the normal grant and qualification procedure.
+
 ## Scheduling
 
 After start, run each of these commands in a separate supervised process with only that principal's `VC_RUNTIME_TOKEN`. Keep provider credentials in the protected PM dispatch context. Route exit failures and supervisor alerts to the CEO outside the worker environment.
