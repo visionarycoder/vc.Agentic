@@ -1473,6 +1473,9 @@
   <Folder Name="/.github/">
     <File Path=".github/copilot-instructions.md" />
   </Folder>
+  <Folder Name="/.github/hooks/">
+    <File Path=".github/hooks/entry.json" />
+  </Folder>
   <Folder Name="/.github/workflows/">
     <File Path=".github/workflows/validate.yml" />
   </Folder>

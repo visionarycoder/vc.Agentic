@@ -46,16 +46,16 @@ When the adopted Governance revision defines specialist handoffs, use [specialis
 | --- | --- |
 | Codex | [AGENTS.md](AGENTS.md) (read natively) and a `SessionStart` hook in [.codex/hooks.json](.codex/hooks.json); Codex asks you to review and trust the hook on first use |
 | Claude Code | [CLAUDE.md](CLAUDE.md) (imports `AGENTS.md`) and a `SessionStart` hook in [.claude/settings.json](.claude/settings.json) |
-| GitHub Copilot | [.github/copilot-instructions.md](.github/copilot-instructions.md); Copilot CLI also reads `CLAUDE.md` and the Claude hook |
+| GitHub Copilot | [.github/copilot-instructions.md](.github/copilot-instructions.md); [Copilot sessionStart hook](.github/hooks/entry.json) |
 | Gemini CLI | [GEMINI.md](GEMINI.md) (imports `AGENTS.md`) and a `SessionStart` hook in [.gemini/settings.json](.gemini/settings.json) |
 | OpenCode | [AGENTS.md](AGENTS.md), loaded natively by OpenCode |
 | Cursor | [.cursor/rules/vc-agentic.mdc](.cursor/rules/vc-agentic.mdc) |
 
-The Codex and Claude hooks run [tools/agent_entry.py](tools/agent_entry.py), which prints the "Start here" section of `AGENTS.md`. The Gemini hook calls the same entry point in JSON-output mode. OpenCode loads `AGENTS.md` natively. The session hooks need Python on the path.
+The startup hooks run [tools/agent_entry.py](tools/agent_entry.py), which prints the "Start here" section of `AGENTS.md`. Gemini CLI and GitHub Copilot consume the JSON output of the same entry point. OpenCode loads `AGENTS.md` natively. The session hooks need Python on the path.
 
 ## Version
 
-Current development version is **0.3.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current development version is **0.4.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 
