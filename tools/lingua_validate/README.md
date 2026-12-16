@@ -70,7 +70,7 @@ The spec package in `spec/` is a vendored, pinned copy of the Lingua v1
 specification package:
 
 - Repository: vc.Lingua
-- Commit: `0f3ea54527a14dd28450c96b92856ea57945f733`
+- Commit: `a2048202e7978543052f0b67074a290a15dd743e`
 - Pinned date: 2026-12-15
 
 `spec/PIN.json` records the SHA-256 of every source file and every
@@ -80,16 +80,18 @@ are JSON (standard library only, per the vc.Agentic tools convention);
 `spec/GRAMMAR.ebnf` is a verbatim copy of the grammar for reference.
 
 `gram.py` is ported from the vc.Lingua reference parser
-(`tests/gram_reference.py`) at the same commit. Both implementations
-follow the same lexical analysis contract and must agree on acceptance
-for any input.
+(`tests/gram_reference.py`) at commit `0f3ea54`; the grammar is unchanged
+in `a204820` (MSG-02 adds concepts, lexicon tokens, and lifecycle states,
+not grammar productions). Both implementations follow the same lexical
+analysis contract and must agree on acceptance for any input.
 
 ## Corpus and cross-check
 
-`corpus.json` holds 32 cases: 20 positive (every fixed documented
-example plus the canonical call-and-response cycle plus fixture cases)
-and 12 negative (every probe-rejected form plus undefined-symbol,
-malformed-envelope, mixed-profile, and lifecycle cases).
+`corpus.json` holds 37 cases: 27 positive (every fixed documented
+example plus the canonical call-and-response cycle plus the MSG-02
+review-cycle cases) and 10 negative (every probe-rejected form plus
+undefined-symbol, malformed-envelope, mixed-profile, and lifecycle
+cases).
 
 The 22-probe cross-check from the framework messaging gap review
 reproduces as follows:
@@ -99,10 +101,13 @@ reproduces as follows:
 - 2 probe forms (D1, D2) flipped from accept to reject per the MSG-10
   grammar amendment. The flip is the proof that the amendment works:
   cases n03 and n04.
-- 2 probe forms (B5, C5, the canonical acceptance message) parse but are
-  now rejected by the strict step-8 check, because the loaded workflow
-  table has no Approved state. This is the MSG-02 state-vocabulary gap,
-  recorded as cases n11 and n12.
+- 2 probe forms (B5, C5, the canonical acceptance message) parsed but
+  were rejected by the strict step-8 check at the original pin, because
+  the loaded workflow table had no Approved state. This was the MSG-02
+  state-vocabulary gap (cases n11 and n12). MSG-02 resolved the gap
+  (vc.Lingua a204820): the acceptance message is now accepted
+  (cases p21 and p22), and the review cycle is covered by cases p23 to
+  p27.
 - 4 probe forms (A5–A8) were documentation fragment lines. MSG-04
   replaced them with complete messages (cases p04, p05, p06, p12); the
   undefined-symbol defect class is retained as case n02.
@@ -114,6 +119,7 @@ reproduces as follows:
   acceptance decision is correct; the top-level code reflects the
   alternative that failed first.
 - Steps 5–7 are not evaluated without an artifact context.
-- MSG-02 remains open: the review and acceptance states have no dedicated
-  tokens, and the acceptance state is absent from the workflow lifecycle
-  table.
+- MSG-02 was resolved 2026-12-15 (vc.Lingua a204820, v0.5.0): the review
+  states are dedicated tokens (rev/InReview, sap/Approved, rej/Rejected)
+  and the taskLifecycle table carries them. The acceptance message is
+  accepted (cases p21, p22).
