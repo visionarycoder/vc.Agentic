@@ -5,7 +5,7 @@ description: "Derive the host grant from approved roles and schedule each servic
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-05"
+updated: "2026-12-29"
 ---
 
 # Provisioning and continuous dispatch
@@ -41,6 +41,8 @@ Run `vc framework provision --suite PATH` with the CEO credential. This creates 
 
 ## Select notification encoding
 
+This selection controls task notifications only. For a suite adopting [code reuse orchestration](code-reuse.md), keep requests, decisions and effect receipts on the authenticated protocol. A notification cannot reserve behavior, authorize a write or publish a generation.
+
 The protected launch may specify `"notifications": {"mode": "plain"}` to store a plain-language notification. An existing grant with no notification setting retains its legacy output and reads its existing notifications.
 
 To select Lingua, set `mode` to `lingua` and provide the exact protected export path in `spec`, the adopted Lingua commit in `revision`, the approved export manifest digest in `manifestSha256`, and the approved `aliases` for Scribe and recipients. Each alias maps a registered actor address to a unique Lingua agent identifier. Install PyYAML in the selected runtime environment.
@@ -48,6 +50,8 @@ To select Lingua, set `mode` to `lingua` and provide the exact protected export 
 The host verifies the export manifest and Software Wire lexicon before an advance. It renders committed Task state facts for In Progress, Ready for Review, Accepted, Completed, and Blocked. Earlier lifecycle activity and recipients without a usable alias use plain-language notifications. The host keeps committed journal content and existing notification bytes intact. Changing the setting requires the normal grant and qualification procedure.
 
 ## Scheduling
+
+The proposed [index maintenance procedure](index-maintenance.md) assigns change observation, staging, independent reconciliation and recovery to protected principals. Apply its readiness checks before dispatching affected implementation under the duplicate prevention policy.
 
 After start, run each of these commands in a separate supervised process with only that principal's `VC_RUNTIME_TOKEN`. Keep provider credentials in the protected PM dispatch context. Route exit failures and supervisor alerts to the CEO outside the worker environment.
 

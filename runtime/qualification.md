@@ -1,10 +1,12 @@
 ---
 title: Runtime qualification and release decisions
 status: active
-updated: 2026-12-08
+updated: 2026-12-29
 ---
 
 # Runtime qualification and release decisions
+
+For Governance 0.9.0 require the full Q01 through Q68 table. Include the [code reuse qualification cases](code-reuse-qualification.md) for Q55 through Q68. Later revisions require the entire adopted table. A checker minimum or successful preflight cannot establish that the host supports every action, harness mode, write restriction and recovery path.
 
 The protected operator sets `VC_RUNTIME_HOME` and supplies the caller's `VC_RUNTIME_TOKEN`. Keep the installation and evidence outside the application checkout. Restrict changes to the authorized host, including changes to the validator, its dependencies and the operator's PATH. Authenticate every exported decision independently. File hashes detect changed records but cannot authenticate an observer.
 
