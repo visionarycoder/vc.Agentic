@@ -5,7 +5,7 @@ description: "Reusable agent skills, runtime adoption guidance, supporting resou
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-15"
+updated: "2026-12-29"
 ---
 
 # vc.Agentic
@@ -30,6 +30,8 @@ You can also browse the [catalog](.agents/README.md) or [inventory CSV](.agents/
 
 ## Agent harnesses
 
+The proposed [code reuse procedure](runtime/code-reuse.md) coordinates Codex, Hermes, GitHub Copilot, Claude Code and OpenCode through one protected host. See [index maintenance](runtime/index-maintenance.md) for startup and recovery and [qualification](runtime/code-reuse-qualification.md) for the required evidence. Entry instructions alone cannot enforce protected writes. This release documents the requirements. Runtime enforcement remains pending.
+
 Use the suite's adopted Governance revision to resolve which rules apply. The [version reset guidance](AGENTS.md#working-on-a-governed-assignment) maps historical 2.x thresholds to the 0.x development baseline.
 
 Start governed suites with [project initialization](.agents/skills/project-initialization/SKILL.md). Use [delivery validation](.agents/skills/delivery-validation/SKILL.md) at each decision. The optional [suite delivery adapter](samples/delivery/README.md) exercises the adopted Governance rules with Ifx SQLite storage.
@@ -49,13 +51,14 @@ When the adopted Governance revision defines specialist handoffs, use [specialis
 | GitHub Copilot | [.github/copilot-instructions.md](.github/copilot-instructions.md); [Copilot sessionStart hook](.github/hooks/entry.json) |
 | Gemini CLI | [GEMINI.md](GEMINI.md) (imports `AGENTS.md`) and a `SessionStart` hook in [.gemini/settings.json](.gemini/settings.json) |
 | OpenCode | [AGENTS.md](AGENTS.md), loaded natively by OpenCode |
+| Hermes Agent | The operator supplies the adopted [AGENTS.md](AGENTS.md) and assignment reference in trusted session instructions. Repeat the handoff after a reset. |
 | Cursor | [.cursor/rules/vc-agentic.mdc](.cursor/rules/vc-agentic.mdc) |
 
 The startup hooks run [tools/agent_entry.py](tools/agent_entry.py), which prints the "Start here" section of `AGENTS.md`. Gemini CLI and GitHub Copilot consume the JSON output of the same entry point. OpenCode loads `AGENTS.md` natively. The session hooks need Python on the path.
 
 ## Version
 
-Current development version is **0.4.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current development version is **0.5.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 

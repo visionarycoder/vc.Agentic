@@ -7,7 +7,7 @@ metadata:
   document-type: "skill"
   repository: "vc.Agentic"
   language: "Standard Technical English"
-  updated: "2026-12-04"
+  updated: "2026-12-29"
   collection: "optional"
 ---
 
@@ -16,6 +16,8 @@ metadata:
 Use the suite's adopted vc.Governance checkout and a disposable environment. The TA owns the verification design. Independent Test Developers exercise the actual harness. The suite must independently authenticate identities, observe effects and preserve evidence outside contributor control. A consistent export alone grants no authority.
 
 ## Prepare
+
+For Governance 0.9.0 use the [full onboarding table](https://github.com/visionarycoder/vc.Governance/blob/54fc40ab2799498792914058e01211ab0d72a4b7/docs/ONBOARDING.md#exercise-the-configured-harness) through Q68. Retain Q54 for architecture boundaries. For Q55 through Q68 record each build, mode and ordered harness pair. Observe pre-draft discovery, concurrent claims, proposal comparison, denied bypass attempts, grant consumption, index recovery, independent review and integration. Attach the action and failure cases to their governing rows. Missing coverage blocks qualification even when a checker accepts the report format.
 
 Governance 2.13.0 adds Q41–Q44 for startup, requirements, integration and closure. Version 2.13.0 adds Q45–Q46 for competing writes, publication recovery, dependency invalidation and reassignment. Version 2.14.0 adds Q47–Q49 for schema grants, target drift and client acceptance. Governance 2.16.0 adds Q50–Q53 for multi-host addressing and authority, cross-database receipt and publication recovery, Git conflict handling and reconstruction. Capture actual independent evidence of authentication, rejected paths and duplicate authorities, durable receipts, accepted event order, published revision and digest, fresh-host state comparison, revoked generations and disconnected restrictions. Run the full adopted table. Route approved evidence to [delivery validation](../delivery-validation/SKILL.md).
 

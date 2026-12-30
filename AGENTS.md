@@ -5,12 +5,14 @@ description: "Maintain reusable skills within repository ownership and task auth
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-15"
+updated: "2026-12-29"
 ---
 
 # Agent instructions
 
 ## Start here
+
+For a suite that adopts Governance 0.9.0 duplicate prevention, follow [code reuse orchestration](runtime/code-reuse.md) before drafting or changing code. Search for the behavior and reserve the approved scope. Keep proposals isolated. Only a [qualified host](runtime/code-reuse-qualification.md) may apply the checked result. If required controls are unavailable, hold affected implementation and notify the PM.
 
 vc.Agentic is a library of reusable, agent-neutral skills (`.agents/skills/<name>/SKILL.md`), task templates, and illustrative component samples. The [operator runtime](runtime/README.md) is a separate executable component for authorized local deployments. Skills guide work; they do not grant authority.
 

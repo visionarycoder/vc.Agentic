@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-13"
+updated: "2026-12-29"
 ---
 
 # Local agent runtime
@@ -107,6 +107,8 @@ Record the exact `design` and aggregate `approval` references in the protected d
 
 ## Governed construction
 
+For suites adopting Governance 0.9.0 duplicate prevention, see [code reuse orchestration](code-reuse.md), [index maintenance](index-maintenance.md) and [required qualification](code-reuse-qualification.md). These specifications describe additional controls. The commands below alone cannot qualify the host for that policy. Hold affected implementation until the operator provides evidence for the complete deployed configuration.
+
 Use the registered Surface Area path from the protected grant's `surfaceArea` field. The default is `surface.md`. Each responsible component AA records `review-increment` with the increment ID, Surface Area path and exact digest after inspecting current implementations and reusable capabilities. The PM calls `start-increment` with that ID after the current reviews are complete. The construction gate requires planned readiness. Host startup at readiness continues to serve discovery and planning.
 
 Stage approved plan bytes in protected `construction/<sha256>.json`. Name the work `item`, exact `plan` reference, `increment`, registered `component`, `worker` and journal `kind`. Specify `surface`, the reviewed checkout `inputs` as path-to-digest mappings, the five plan `answers`, and the reuse `decision`, suitable capability references and `rationale` under `reuse`. Each `paths` entry specifies `op` as create, replace or delete and the expected starting `sha256`. Supply null for creation. List production work in `verifies` for independent test edits. Use dedicated test, source and infrastructure scopes, including each output a generator may change. Map role aliases to the same underlying principal in the protected `principals` mapping.
@@ -187,6 +189,8 @@ The PO submits approval through `propose` with `ontologyChange` set to the reque
 Bind affected work to exact ontology entry references and hashes in the approved assignment inputs. The host holds affected executions and their recorded dependents after confirming a changed entry. Reconcile the journal and supply fresh matching inputs and evidence before retry. Unrelated ready work can continue with its unchanged entry pins. Design and implementation still require a shared current delivery baseline and decision that cover the published ontology.
 
 ## Independent duplicate analysis
+
+Retain the independent scan where required. Its exact block comparison cannot establish pre-draft discovery, method-level coverage, reservation ownership or authorization of a proposed write. See the [independent verification requirements](code-reuse.md#resolution-and-independent-verification).
 
 The scan receipt binds the installed Python executable, packaged runtime Python modules, and qualification helpers. After an upgrade, run the duplicate analyzer again before using the scan for acceptance or increment closure.
 

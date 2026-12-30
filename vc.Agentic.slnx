@@ -1495,6 +1495,8 @@
     <File Path="runtime/assignments.py" />
     <File Path="runtime/authority.py" />
     <File Path="runtime/clone_review.py" />
+    <File Path="runtime/code-reuse-qualification.md" />
+    <File Path="runtime/code-reuse.md" />
     <File Path="runtime/construction.py" />
     <File Path="runtime/debt.py" />
     <File Path="runtime/delivery.py" />
@@ -1503,6 +1505,7 @@
     <File Path="runtime/exercise.py" />
     <File Path="runtime/files.py" />
     <File Path="runtime/host.py" />
+    <File Path="runtime/index-maintenance.md" />
     <File Path="runtime/inspection.py" />
     <File Path="runtime/lingua_notifications.py" />
     <File Path="runtime/migrations.py" />
