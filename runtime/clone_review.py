@@ -8,7 +8,7 @@ from construction import hash_value, named, principal
 from files import revision, target
 from host import digest, encode, require
 from provenance import candidate, independent
-from scan_duplicates import source_lines
+from text_blocks import source_lines
 
 
 COVERAGE = {"production", "tests", "infrastructure", "generated"}

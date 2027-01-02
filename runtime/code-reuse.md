@@ -5,7 +5,7 @@ description: "Proposed assignment, reservation, admission and verification proce
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-29"
+updated: "2027-01-01"
 ---
 
 # Code reuse orchestration
@@ -22,6 +22,12 @@ An agent must discover existing behavior before it drafts a method. Only a quali
 | [Protected host](README.md#governed-construction) and [service roles](service.md#scheduling) | Agentic coordinates identities, assignments, decisions, effects and recovery. Framework distributes the compatible set. |
 
 **AR-01.** Resolve the exact revisions and digests from the suite's adopted release. Verify the full contract table and protocol alongside the grammar, error catalog and Wire mappings. The [bundled validator pin](../tools/lingua_validate/spec/PIN.json) predates these actions. The existing [line scanner](scan_duplicates.py) detects exact multiline matches. Neither that scanner nor a successful notification proves semantic coverage or write isolation. A deployment missing any required operation, independent observation or enforcement must deny managed implementation. Keep authorized planning, isolated qualification and diagnosis available. No fallback to prompt-only checks, plain text approval or the old write route is permitted.
+
+### Current comparison boundary
+
+The [scanner](scan_duplicates.py) selects the source inventory and emits version 1 findings. The [text comparison library](text_blocks.py) operates only on supplied inputs. It returns repeated blocks and original line ranges. The [review workflow](clone_review.py) validates the report against the candidate and the independent assignment. The protected host retains decision authority. A matching block can justify review. An empty report grants no write permission.
+
+Keep the analyzer fingerprint current when the library changes. Recompute affected scan evidence even when the report format stays the same. The four-line comparison remains an exact-text diagnostic. It does not implement the proposed intent search or reservation protocol.
 
 ## Join or resume a session
 
