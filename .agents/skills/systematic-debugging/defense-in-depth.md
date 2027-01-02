@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Defense-in-Depth Validation"
+description: "Defense-in-Depth Validation for the systematic-debugging skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Defense-in-Depth Validation
 
 ## Overview

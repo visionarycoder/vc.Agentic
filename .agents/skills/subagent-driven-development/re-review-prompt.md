@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Scoped Re-Review Prompt Template"
+description: "Scoped Re-Review Prompt Template for the subagent-driven-development skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Scoped Re-Review Prompt Template
 
 Use this template when dispatching a re-review after a fix round. The

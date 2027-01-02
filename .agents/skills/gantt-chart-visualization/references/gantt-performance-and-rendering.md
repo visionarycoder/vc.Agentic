@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gantt Performance And Rendering"
+description: "Gantt Performance And Rendering for the gantt-chart-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gantt Performance And Rendering
 
 ## What Problem This Solves

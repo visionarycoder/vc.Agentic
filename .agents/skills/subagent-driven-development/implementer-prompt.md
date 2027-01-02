@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Implementer Subagent Prompt Template"
+description: "Implementer Subagent Prompt Template for the subagent-driven-development skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Implementer Subagent Prompt Template
 
 Use this template when dispatching an implementer subagent.

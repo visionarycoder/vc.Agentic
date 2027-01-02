@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Unit Decomposition Artifact"
+description: "Unit Decomposition Artifact for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Unit Decomposition Artifact
 
 This reference defines `units/<unit>/unit_decomposition.yaml`, the split-candidate artifact for design.

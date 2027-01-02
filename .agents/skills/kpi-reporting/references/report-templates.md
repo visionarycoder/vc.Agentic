@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Report Templates"
+description: "Report Templates for the kpi-reporting skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Report Templates
 
 Use this reference after the output format is selected. These are starting patterns, not mandatory layouts.

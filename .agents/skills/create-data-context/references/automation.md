@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Data Analytics Automations"
+description: "Data Analytics Automations for the create-data-context skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Data Analytics Automations
 
 Use this reference when Data Analytics is setting up, checking, repairing, or offering recurring Data Analytics automations. Keep this file as the runtime owner for automation setup.

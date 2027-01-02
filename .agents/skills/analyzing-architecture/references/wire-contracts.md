@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "wire_contracts.yaml — External Interface Contracts"
+description: "wire_contracts.yaml — External Interface Contracts for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # wire_contracts.yaml — External Interface Contracts
 
 Records outward-facing contracts: REST/SOAP/GraphQL/gRPC endpoints, message queues, SQL/data interfaces, and cross-language semantic traps. Implementation agents use this to preserve exact API shapes and catch semantic divergence.

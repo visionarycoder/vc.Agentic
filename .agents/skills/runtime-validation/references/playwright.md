@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Playwright E2E Testing"
+description: "Playwright E2E Testing for the runtime-validation skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Playwright E2E Testing
 
 Use when the migrated app has a browser-rendered UI that users interact with.

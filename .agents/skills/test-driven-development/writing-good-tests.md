@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Writing Good Tests"
+description: "Writing Good Tests for the test-driven-development skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Writing Good Tests
 
 **Load this reference when:** writing or changing tests, adding mocks, or

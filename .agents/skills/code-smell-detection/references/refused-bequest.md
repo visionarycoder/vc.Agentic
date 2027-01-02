@@ -1,8 +1,8 @@
 ---
-title: Refused Bequest Smell Reference
+title: "Refused Bequest Smell"
 doc_type: reference
 status: active
-last_updated: 2026-09-21
+last_updated: "2027-01-02"
 parent_skill: code-smell-detection
 ---
 

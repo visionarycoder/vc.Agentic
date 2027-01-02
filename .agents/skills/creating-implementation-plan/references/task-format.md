@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Task Format Reference"
+description: "Task Format Reference for the creating-implementation-plan skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Task Format Reference
 
 ## Checklist Format (REQUIRED)

@@ -1,8 +1,8 @@
 ---
-title: VBD Relationship Policy
+title: "VBD relationship policy"
 doc_type: reference
 status: active
-last_updated: 2026-12-04
+last_updated: "2027-01-02"
 ---
 
 # VBD relationship policy

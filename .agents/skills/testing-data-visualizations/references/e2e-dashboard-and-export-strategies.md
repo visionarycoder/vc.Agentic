@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "E2E Dashboard and Export Strategies"
+description: "E2E Dashboard and Export Strategies for the testing-data-visualizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # E2E Dashboard and Export Strategies
 
 ## What Problem This Solves

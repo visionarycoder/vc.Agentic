@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Weekly Polling Automation"
+description: "Weekly Polling Automation for the create-data-context skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Weekly Polling Automation
 
 Use this reference when the user wants the generated semantic-layer skill to stay current by polling the given sources every week.

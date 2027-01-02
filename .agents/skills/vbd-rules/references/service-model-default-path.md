@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "VBD ServiceModel Default Path"
+description: "VBD ServiceModel Default Path for the vbd-rules skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # VBD ServiceModel Default Path
 
 Use this reference with [../SKILL.md](../SKILL.md) when building or reviewing manager, engine, or access vault work.

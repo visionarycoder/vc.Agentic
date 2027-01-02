@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "behavior.yaml — Per-Unit Behavior Contract"
+description: "behavior.yaml — Per-Unit Behavior Contract for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # behavior.yaml — Per-Unit Behavior Contract
 
 The heavyweight per-unit artifact. Records all externally observable behavior: side effects, conditional branches, error paths, and concurrency semantics. Implementation agents use this as the primary fidelity contract — every `must_preserve: true` item must appear in the target.

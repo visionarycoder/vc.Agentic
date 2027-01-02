@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "REST Assured / TestRestTemplate E2E Testing"
+description: "REST Assured / TestRestTemplate E2E Testing for the runtime-validation skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # REST Assured / TestRestTemplate E2E Testing
 
 Use when the migrated app is API-driven with no meaningful browser UI, or for the API layer of a mixed app.

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "JavaScript Debugging Tips"
+description: "JavaScript Debugging Tips for the debug-live skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # JavaScript Debugging Tips
 
 🟨 **JAVASCRIPT-SPECIFIC GUIDANCE:**

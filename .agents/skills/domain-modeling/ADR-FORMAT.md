@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "ADR Format"
+description: "ADR Format for the domain-modeling skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # ADR Format
 
 ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.

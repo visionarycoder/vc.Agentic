@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Map or Not"
+description: "Map or Not for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Map or Not
 
 ## What Problem This Solves

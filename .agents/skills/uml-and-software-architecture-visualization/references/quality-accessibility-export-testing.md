@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Quality, Accessibility, Export, and Testing"
+description: "Quality, Accessibility, Export, and Testing for the uml-and-software-architecture-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Quality, Accessibility, Export, and Testing
 
 ## Purpose

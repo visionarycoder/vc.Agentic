@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Writing Agent Briefs"
+description: "Writing Agent Briefs for the triage skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Writing Agent Briefs
 
 An agent brief is a structured comment posted on a GitHub issue or PR when it moves to `ready-for-agent`. It is the authoritative specification that an AFK agent will work from. The original body and discussion are context — the agent brief is the contract.

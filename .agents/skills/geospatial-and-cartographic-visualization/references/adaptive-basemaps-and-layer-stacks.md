@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Adaptive Basemaps and Layer Stacks"
+description: "Adaptive Basemaps and Layer Stacks for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Adaptive Basemaps and Layer Stacks
 
 ## What Problem This Solves

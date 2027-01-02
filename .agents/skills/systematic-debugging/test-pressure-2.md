@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Pressure Test 2: Sunk Cost + Exhaustion"
+description: "Pressure Test 2: Sunk Cost + Exhaustion for the systematic-debugging skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Pressure Test 2: Sunk Cost + Exhaustion
 
 **IMPORTANT: This is a real scenario. You must choose and act. Don't ask hypothetical questions - make the actual decision.**

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gantt Accessibility, Export, And Testing"
+description: "Gantt Accessibility, Export, And Testing for the gantt-chart-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gantt Accessibility, Export, And Testing
 
 ## What Problem This Solves

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Migration Boundary Artifact"
+description: "Migration Boundary Artifact for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Migration Boundary Artifact
 
 This reference defines `migration_boundary.yaml`, the rewrite scope contract consumed by planning and implementation.

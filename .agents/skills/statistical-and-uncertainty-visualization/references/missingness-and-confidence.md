@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Missingness and Confidence"
+description: "Missingness and Confidence for the statistical-and-uncertainty-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Missingness and Confidence
 
 ## What Problem This Solves

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Test Cases"
+description: "Test Cases for the create-test-baseline skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Test Cases
 
 > This document is the **frozen behavioral specification** of a single module's external surface for the migration in scope. It is the source of truth that the `verify-test-baseline` skill uses to generate `*PostMigrationIT` tests against the new implementation. No test code is generated in the baseline phase.

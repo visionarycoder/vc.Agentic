@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Data Mocking and Fixtures"
+description: "Data Mocking and Fixtures for the testing-data-visualizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Data Mocking and Fixtures
 
 ## What Problem This Solves

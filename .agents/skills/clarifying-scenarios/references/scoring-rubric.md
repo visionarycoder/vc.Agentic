@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Clarification Gate — Scoring Rubric v1"
+description: "Clarification Gate — Scoring Rubric v1 for the clarifying-scenarios skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Clarification Gate — Scoring Rubric v1
 
 ## Purpose

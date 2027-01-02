@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Choropleths, Symbols, and Flows"
+description: "Choropleths, Symbols, and Flows for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Choropleths, Symbols, and Flows
 
 ## What Problem This Solves

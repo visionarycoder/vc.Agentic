@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Skill authoring best practices"
+description: "Skill authoring best practices for the skill-behavior-testing skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Skill authoring best practices
 
 > Learn how to write effective Skills that agents can discover and use successfully.

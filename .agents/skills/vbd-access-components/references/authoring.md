@@ -1,11 +1,11 @@
 ---
 metadata-version: "1.0.0"
-title: "Vbd Access Authoring"
+title: "VBD Access Authoring"
 description: "Detailed patterns within the canonical component skill."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-04"
+updated: "2027-01-02"
 ---
 
 # VBD Access Authoring

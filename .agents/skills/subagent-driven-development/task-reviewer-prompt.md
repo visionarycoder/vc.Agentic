@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Task Reviewer Prompt Template"
+description: "Task Reviewer Prompt Template for the subagent-driven-development skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Task Reviewer Prompt Template
 
 Use this template when dispatching a task reviewer subagent. The reviewer

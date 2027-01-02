@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "deck.gl and D3 Geo Stack Selection"
+description: "deck.gl and D3 Geo Stack Selection for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # deck.gl and D3 Geo Stack Selection
 
 ## What Problem This Solves

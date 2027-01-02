@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Source Intake"
+description: "Source Intake for the create-data-context skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Source Intake
 
 Use this reference to gather enough information to build a source-backed semantic-layer skill without turning intake into a long questionnaire.

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Triage Result Contract"
+description: "Triage Result Contract for the triage-finding skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Triage Result Contract
 
 Use this contract for `$triage-finding` first-pass output. The skill performs static, inline triage of supplied findings. It does not use a queue or deep triage mode.

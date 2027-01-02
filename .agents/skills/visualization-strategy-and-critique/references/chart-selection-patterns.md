@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Chart Selection Patterns"
+description: "Chart Selection Patterns for the visualization-strategy-and-critique skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Chart Selection Patterns
 
 ## What Problem This Solves

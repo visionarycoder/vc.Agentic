@@ -1,8 +1,8 @@
 ---
-title: Duplicated Code Smell Reference
+title: "Duplicated Code Smell"
 doc_type: reference
 status: active
-last_updated: 2026-12-03
+last_updated: "2027-01-02"
 parent_skill: code-smell-detection
 ---
 

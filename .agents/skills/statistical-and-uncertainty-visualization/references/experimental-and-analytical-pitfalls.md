@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Experimental and Analytical Pitfalls"
+description: "Experimental and Analytical Pitfalls for the statistical-and-uncertainty-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Experimental and Analytical Pitfalls
 
 ## What Problem This Solves

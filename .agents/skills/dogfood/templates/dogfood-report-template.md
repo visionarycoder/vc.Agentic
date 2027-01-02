@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Dogfood QA Report"
+description: "Dogfood QA Report for the dogfood skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Dogfood QA Report
 
 **Target:** {target_url}

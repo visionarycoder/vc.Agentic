@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Avoiding Brittle Over-Testing"
+description: "Avoiding Brittle Over-Testing for the testing-data-visualizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Avoiding Brittle Over-Testing
 
 ## What Problem This Solves

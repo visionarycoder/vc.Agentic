@@ -1,12 +1,14 @@
 ---
 metadata-version: "1.0.0"
-title: "code-review"
+title: "Code review scope"
 description: "Preserve scoped source guidance for code-review."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-11-08"
+updated: "2027-01-02"
 ---
+
+# Code review scope
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 

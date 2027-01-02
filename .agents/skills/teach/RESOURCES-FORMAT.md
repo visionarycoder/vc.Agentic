@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "RESOURCES.md Format"
+description: "RESOURCES.md Format for the teach skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # RESOURCES.md Format
 
 `RESOURCES.md` is the curated set of trusted sources for this topic. Knowledge for explainers should be drawn from here, not from parametric guesses. Wisdom comes from the communities listed here.

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "UI Prototype"
+description: "UI Prototype for the prototype skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # UI Prototype
 
 Generate **several radically different UI variations** on a single route, switchable from a floating bottom bar. The user flips between variants in the browser, picks one (or steals bits from each), then throws the rest away.

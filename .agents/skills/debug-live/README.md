@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "DebugMCP Skill"
+description: "DebugMCP Skill for the debug-live skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # DebugMCP Skill
 
 This folder is a self-contained **Agent Skill** that teaches an AI agent how to use the

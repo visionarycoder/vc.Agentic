@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Codex Desktop Standard Scan"
+description: "Codex Desktop Standard Scan for the security-scan skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Codex Desktop Standard Scan
 
 Read this reference only after the host explicitly identifies itself as the Codex desktop app. Listed tools alone do not establish a desktop host.

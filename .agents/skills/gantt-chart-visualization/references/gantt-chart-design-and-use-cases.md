@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gantt Chart Design And Use Cases"
+description: "Gantt Chart Design And Use Cases for the gantt-chart-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gantt Chart Design And Use Cases
 
 ## What Problem This Solves

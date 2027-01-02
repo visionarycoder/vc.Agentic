@@ -1,3 +1,15 @@
+---
+metadata-version: "1.0.0"
+title: "Technology stack analysis"
+description: "Technology stack analysis for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
+# Technology stack analysis
+
 Analyze build files (pom.xml, build.gradle, package.json, Cargo.toml, go.mod, etc.) and source code. Focus on:
 - Current frameworks and versions (whatever is present)
 - All dependencies with versions

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Architecture Index Artifact"
+description: "Architecture Index Artifact for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Architecture Index Artifact
 
 This reference is loaded from `SKILL.md` when producing the top-level architecture/index artifact for implementation agents.

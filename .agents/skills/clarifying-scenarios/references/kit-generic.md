@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Generic Clarification Kit — v1"
+description: "Generic Clarification Kit — v1 for the clarifying-scenarios skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Generic Clarification Kit — v1
 
 Applied to **all** brownfield and greenfield tasks regardless of scope (frontend / backend / fullstack).

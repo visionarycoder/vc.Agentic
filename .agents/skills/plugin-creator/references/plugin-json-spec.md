@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Plugin JSON sample spec"
+description: "Plugin JSON sample spec for the plugin-creator skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Plugin JSON sample spec
 
 ```json

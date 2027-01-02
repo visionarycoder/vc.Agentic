@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "GitHub Draft Security Advisories"
+description: "GitHub Draft Security Advisories for the track-findings skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # GitHub Draft Security Advisories
 
 Read this reference only for the `github-advisory` destination.

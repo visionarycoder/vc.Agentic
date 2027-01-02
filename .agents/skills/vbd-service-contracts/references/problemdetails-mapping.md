@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "ProblemDetails Exception Mapping Reference"
+description: "ProblemDetails Exception Mapping Reference for the vbd-service-contracts skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # ProblemDetails Exception Mapping Reference
 
 Comprehensive patterns for mapping .NET exceptions to RFC 9457 ProblemDetails.

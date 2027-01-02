@@ -1,3 +1,15 @@
+---
+metadata-version: "1.0.0"
+title: "Data model analysis"
+description: "Data model analysis for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
+# Data model analysis
+
 Analyze entity/model classes, DB config, and ORM mappings. Focus on:
 - All entity classes with field inventory
 - Relationships (one-to-many, many-to-many, etc.)

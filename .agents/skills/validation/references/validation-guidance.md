@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Validation Guidance"
+description: "Validation Guidance for the validation skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Validation Guidance
 
 Use this guidance when validating candidate security findings.

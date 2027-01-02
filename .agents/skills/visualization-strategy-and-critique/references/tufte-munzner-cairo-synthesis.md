@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Tufte, Munzner, and Cairo Synthesis"
+description: "Tufte, Munzner, and Cairo Synthesis for the visualization-strategy-and-critique skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Tufte, Munzner, and Cairo Synthesis
 
 ## What Problem This Solves

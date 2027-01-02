@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Agent Customization Migration Techniques"
+description: "Agent Customization Migration Techniques for the migrate-customizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Agent Customization Migration Techniques
 
 Use these techniques together with the source inventory and target folders supplied by VS Code. Harness-reported destinations take precedence over examples in general documentation.

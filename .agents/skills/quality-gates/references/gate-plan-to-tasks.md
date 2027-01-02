@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gate: plan-to-tasks — Checklist"
+description: "Gate: plan-to-tasks — Checklist for the quality-gates skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gate: plan-to-tasks — Checklist
 
 **Load**: plan.md

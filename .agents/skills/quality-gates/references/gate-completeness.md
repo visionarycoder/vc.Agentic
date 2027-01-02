@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gate: completeness — Final Validation"
+description: "Gate: completeness — Final Validation for the quality-gates skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gate: completeness — Final Validation
 
 **Load**: constitution, feature spec, plan.md, implementation files, all 3 checkpoints (spec-to-plan.yaml, plan-to-tasks.yaml, tasks-to-impl.yaml)

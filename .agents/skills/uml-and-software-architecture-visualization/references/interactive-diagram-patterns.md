@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Interactive Diagram Patterns"
+description: "Interactive Diagram Patterns for the uml-and-software-architecture-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Interactive Diagram Patterns
 
 ## Purpose

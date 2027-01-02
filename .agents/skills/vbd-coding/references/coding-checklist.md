@@ -1,8 +1,8 @@
 ---
-title: VBD Coding Checklist
+title: "Coding checklist"
 doc_type: reference
 status: active
-last_updated: 2026-10-09
+last_updated: "2027-01-02"
 ---
 
 # Coding checklist

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Source, Method, and Coordinate Ledger"
+description: "Source, Method, and Coordinate Ledger for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Source, Method, and Coordinate Ledger
 
 ## What Problem This Solves

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "C/C++ Debugging Tips"
+description: "C/C++ Debugging Tips for the debug-live skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # C/C++ Debugging Tips
 
 **C/C++-SPECIFIC GUIDANCE:**

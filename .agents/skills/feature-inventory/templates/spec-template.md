@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Feature specification"
+description: "Feature specification for the feature-inventory skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Feature Specification: [FEATURE NAME]
 
 > Governed by: `./constitution.md`

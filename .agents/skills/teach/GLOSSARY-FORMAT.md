@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "GLOSSARY.md Format"
+description: "GLOSSARY.md Format for the teach skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # GLOSSARY.md Format
 
 `GLOSSARY.md` is the canonical language for this teaching workspace. All explainers, exercises, and learning records should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.

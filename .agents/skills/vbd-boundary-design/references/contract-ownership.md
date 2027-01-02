@@ -1,8 +1,8 @@
 ---
-title: VBD Contract Ownership
+title: "VBD contract ownership"
 doc_type: reference
 status: active
-last_updated: 2026-12-07
+last_updated: "2027-01-02"
 ---
 
 # VBD contract ownership

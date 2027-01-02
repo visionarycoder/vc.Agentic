@@ -1,3 +1,15 @@
+---
+metadata-version: "1.0.0"
+title: "Spring Boot scaffolding"
+description: "Spring Boot scaffolding for the framework-migration-guidelines skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
+# Spring Boot scaffolding
+
 > Scoped source reference, not a second discoverable skill. Canonical guidance: spring-boot-scaffolding (`../../spring-boot-scaffolding/CONTEXT.md`, external skill not bundled).
 
 ## Overview

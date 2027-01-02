@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Creation Log: Systematic Debugging Skill"
+description: "Creation Log: Systematic Debugging Skill for the systematic-debugging skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Creation Log: Systematic Debugging Skill
 
 Reference example of extracting, structuring, and bulletproofing a critical skill.

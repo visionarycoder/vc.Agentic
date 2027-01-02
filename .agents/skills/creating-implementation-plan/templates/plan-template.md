@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Feature implementation plan"
+description: "Feature implementation plan for the creating-implementation-plan skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Implementation Plan: [FEATURE]
 
 **Date**: [DATE] | **Spec**: [reference]

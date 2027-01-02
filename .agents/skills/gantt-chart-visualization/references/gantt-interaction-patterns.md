@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gantt Interaction Patterns"
+description: "Gantt Interaction Patterns for the gantt-chart-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gantt Interaction Patterns
 
 ## What Problem This Solves

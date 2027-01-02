@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Manual Extraction (L1 fallback for unsupported languages)"
+description: "Manual Extraction (L1 fallback for unsupported languages) for the project-decomposition skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Manual Extraction (L1 fallback for unsupported languages)
 
 Load this only when the L1 invocation (`scripts/decompose.py`) reports `Unsupported language`. Supported languages: C#, Java, Python, JavaScript/TypeScript.
