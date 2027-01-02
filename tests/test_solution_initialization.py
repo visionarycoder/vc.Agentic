@@ -8,6 +8,36 @@ from pathlib import Path
 
 @unittest.skipUnless(shutil.which("pwsh"), "requires PowerShell 7")
 class SolutionInitialization(unittest.TestCase):
+    def test_client_layout(self):
+        script = (Path(__file__).resolve().parents[1] / ".agents/skills"
+                  / "vbd-solution-initialization/scripts/Initialize-Solution.ps1")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            solution = root / "Example.slnx"
+            valid = "src/client/desktop/maui/Client.Desktop.Maui.csproj"
+            folder = "/src/client/desktop/maui/"
+            for path, group, ok in [
+                (valid, folder, True),
+                ("src/client/web/blazor/Client.Web.Blazor.csproj", "/src/client/web/blazor/", True),
+                (valid, "/src/client/desktop/", False),
+                (valid.replace("/maui/", "/wpf/"), folder, False),
+                (valid.replace("/maui/", "/"), "/src/client/desktop/", False),
+                (valid.replace("desktop/maui", "desktop.maui"), "/src/client/desktop.maui/", False),
+            ]:
+                with self.subTest(path=path, group=group):
+                    project = root / path
+                    project.parent.mkdir(parents=True, exist_ok=True)
+                    project.write_text("<Project />")
+                    xml = (f'<Solution><Folder Name="{group}">'
+                           f'<Project Path="{path}"/></Folder></Solution>')
+                    solution.write_text(xml)
+                    result = subprocess.run(["pwsh", "-NoProfile", "-File", str(script),
+                        "-SuiteName", "Example", "-RootPath", str(root),
+                        "-CheckClientProject", path], capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    self.assertEqual(solution.read_text(), xml)
+                    self.assertFalse((root / "docs").exists())
+
     def test_reconcile(self):
         script = (Path(__file__).resolve().parents[1] / ".agents/skills"
                   / "vbd-solution-initialization/scripts/Initialize-Solution.ps1")

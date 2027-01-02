@@ -2,9 +2,13 @@
 title: Project Topology
 doc_type: reference
 status: active
-last_updated: 2026-12-03
+last_updated: 2027-01-01
 ---
 # Project Topology
+
+## Client placement
+
+For new .NET clients, follow the adopted [client layout and registration check](../../vbd-solution-initialization/SKILL.md#add-a-net-client). Keep the client type and technology in separate directories. Use the approved product name for the executable.
 
 ## Illustrative physical layout
 
