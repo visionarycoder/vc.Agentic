@@ -1525,6 +1525,7 @@
     <File Path="runtime/scribe_notifications.py" />
     <File Path="runtime/service.md" />
     <File Path="runtime/service.py" />
+    <File Path="runtime/text_blocks.py" />
     <File Path="runtime/verify_candidate.py" />
   </Folder>
   <Folder Name="/samples/components/">

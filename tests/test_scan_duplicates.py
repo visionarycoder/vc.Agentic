@@ -1,5 +1,6 @@
 """Check deterministic source locations and overlapping clone windows."""
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -9,6 +10,21 @@ import unittest
 
 
 SCANNER = Path(__file__).resolve().parents[1] / "runtime/scan_duplicates.py"
+
+
+class TextBlockTests(unittest.TestCase):
+    def test_comparison_runs_without_host_or_checkout(self):
+        # A standalone import must not load any of the Agentic runtime.
+        import runpy
+        lib = runpy.run_path(str(SCANNER.with_name("text_blocks.py")))
+        decode, compare = lib["source_lines"], lib["repeated_blocks"]
+        inputs = {"b": decode("first\n\nsecond".encode("utf-16")),
+                  "a": decode(b" first\r\nsecond")}
+        expected = [(("first", "second"), (("a", 1, 2), ("b", 1, 3)))]
+        self.assertEqual(list(compare(inputs, 2)), expected)
+        self.assertEqual(list(compare(inputs, 3)), [])
+        with self.assertRaises(ValueError):
+            list(compare(inputs, 0))
 
 
 class DuplicateScanTests(unittest.TestCase):
@@ -37,6 +53,8 @@ class DuplicateScanTests(unittest.TestCase):
         self.assertTrue(report["complete"])
         self.assertEqual(report["scannedFiles"], 2)
         self.assertEqual(list(report["skippedFiles"]), ["infra/image.bin"])
+        canonical = json.dumps(body.decode().splitlines(), separators=(",", ":")).encode()
+        self.assertEqual(list(report["findings"]), [hashlib.sha256(canonical).hexdigest()])
         self.assertEqual(list(report["findings"].values()), [[
             dict(path="src/Orders/Generated.cs", line=2, endLine=6),
             dict(path="tests/Shipping/Verification.cs", line=3, endLine=7)
