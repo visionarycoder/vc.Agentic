@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Plan Document Reviewer Prompt Template"
+description: "Plan Document Reviewer Prompt Template for the writing-plans skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Plan Document Reviewer Prompt Template
 
 Use this template when dispatching a plan document reviewer subagent.

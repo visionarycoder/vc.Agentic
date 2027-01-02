@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "MISSION.md Format"
+description: "MISSION.md Format for the teach skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # MISSION.md Format
 
 `MISSION.md` lives at the workspace root. It captures the _reason_ the user is learning this topic. Every teaching decision — what to teach next, which resources to surface, which exercises to design — should trace back to this document.

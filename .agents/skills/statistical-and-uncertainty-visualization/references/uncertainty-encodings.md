@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Uncertainty Encodings"
+description: "Uncertainty Encodings for the statistical-and-uncertainty-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Uncertainty Encodings
 
 ## What Problem This Solves

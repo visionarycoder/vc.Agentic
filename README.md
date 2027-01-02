@@ -5,7 +5,7 @@ description: "Reusable agent skills, runtime adoption guidance, supporting resou
 document-type: "index"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-29"
+updated: "2027-01-02"
 ---
 
 # vc.Agentic
@@ -17,6 +17,8 @@ vc.Agentic is a reusable library of agent skills, supporting references, scripts
 The library is technology-neutral by design: it keeps process, quality, and decision guidance and leaves product- and framework-specific how-to to the model and the project. Main areas are planning and execution workflow, debugging and verification, testing and test quality, code review and refactoring, security scanning and hardening, volatility-based decomposition (VBD), documentation and writing, data analysis and visualization, and skill authoring and maintenance. Its maintenance tools validate skill packaging and keep the catalogs, inventory, and solution aligned with the library.
 
 For execution, install the [local operator runtime](runtime/README.md) from the pinned Framework bundle. Use [provisioning and continuous service roles](runtime/service.md) to bind the approved launch and schedule assignments. The host records decisions and audit holds. A ready decision permits explicitly granted planning work. Implementation still requires planned evidence. Read the [provider limits](runtime/providers.md) and [qualification procedure](runtime/qualification.md) before activation. Skills supply guidance and grant no authority.
+
+[Table of contents](docs/toc.md) · [Documentation index](docs/index.md) · [Skill catalog](.agents/README.md)
 
 ## How to use it
 
@@ -58,7 +60,7 @@ The startup hooks run [tools/agent_entry.py](tools/agent_entry.py), which prints
 
 ## Version
 
-Current development version is **0.5.0**. See [VERSION.md](VERSION.md) for versioning rules and change history.
+Current development version is **0.5.1**. See [VERSION.md](VERSION.md) for versioning rules and change history.
 
 ## Skills
 

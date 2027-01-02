@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Native Inline Visualizations"
+description: "Native Inline Visualizations for the visualize-data skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Native Inline Visualizations
 
 Use this reference only after the active workflow has already selected an inline, chat-visible visual in ChatGPT web Work Mode. It changes the renderer for that inline result; it does not choose inline delivery.

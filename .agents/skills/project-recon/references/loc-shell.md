@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "LOC Counting — Shell Templates"
+description: "LOC Counting — Shell Templates for the project-recon skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # LOC Counting — Shell Templates
 
 Zero-dependency templates that consume `language-extensions.yaml` +

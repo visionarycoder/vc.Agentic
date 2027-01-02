@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "cross_unit_state.yaml — Implicit Shared-State Flows"
+description: "cross_unit_state.yaml — Implicit Shared-State Flows for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # cross_unit_state.yaml — Implicit Shared-State Flows
 
 Records implicit state passing between units: session attributes, ThreadLocal, SSO tokens, request-scoped data, static/singleton state, framework-managed context. These are invisible contracts that break silently when one side is migrated.

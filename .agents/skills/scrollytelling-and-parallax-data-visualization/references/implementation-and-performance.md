@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Implementation and Performance"
+description: "Implementation and Performance for the scrollytelling-and-parallax-data-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Implementation and Performance
 
 ## What Problem This Solves

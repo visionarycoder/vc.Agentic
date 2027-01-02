@@ -1,9 +1,9 @@
 ---
-title: vbd-dto-authoring Reference Material
+title: "Extended Reference Material"
 description: Detailed examples, patterns, and extended guidance.
 doc_type: reference
 status: active
-last_updated: 2026-08-22
+last_updated: "2027-01-02"
 target_audience: ai
 parent_skill: vbd-dto-authoring
 ---

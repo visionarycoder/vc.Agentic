@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Skill mechanics"
+description: "Skill mechanics for the writing-for-agents skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Skill mechanics
 
 The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill — frontmatter, the invocation choice, and router skills. Everything else about writing it is the universal reference in `SKILL.md`.

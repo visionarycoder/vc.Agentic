@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Test Level Selection"
+description: "Test Level Selection for the testing-data-visualizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Test Level Selection
 
 ## What Problem This Solves

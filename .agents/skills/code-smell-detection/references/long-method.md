@@ -1,8 +1,8 @@
 ---
-title: Long Method Smell Reference
+title: "Long Method Smell"
 doc_type: reference
 status: active
-last_updated: 2026-12-03
+last_updated: "2027-01-02"
 parent_skill: code-smell-detection
 ---
 

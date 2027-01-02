@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Issue tracker: GitLab"
+description: "Issue tracker: GitLab for the setup-matt-pocock-skills skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Issue tracker: GitLab
 
 Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations.

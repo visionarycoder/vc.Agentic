@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Phase boundaries"
+description: "Phase boundaries for the ask-matt skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Phase boundaries
 
 A **phase** is a chunk of work inside a session — the grilling, the implementation, the QA. The definition is fuzzy on purpose: a phase ends when you think *"ok, we're done with that"*.

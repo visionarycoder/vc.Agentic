@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Accessibility, Testing, And Review"
+description: "Accessibility, Testing, And Review for the scrollytelling-and-parallax-data-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Accessibility, Testing, And Review
 
 ## What Problem This Solves

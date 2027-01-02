@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Scenario Clarification — Field Catalog (Agent-Internal Reference)"
+description: "Scenario Clarification — Field Catalog (Agent-Internal Reference) for the clarifying-scenarios skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Scenario Clarification — Field Catalog (Agent-Internal Reference)
 
 > ⚠️ **Agent-only reference. DO NOT print this template to the user.**

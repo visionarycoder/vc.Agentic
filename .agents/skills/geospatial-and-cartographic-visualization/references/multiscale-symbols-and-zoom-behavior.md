@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Multiscale Symbols and Zoom Behavior"
+description: "Multiscale Symbols and Zoom Behavior for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Multiscale Symbols and Zoom Behavior
 
 ## What Problem This Solves

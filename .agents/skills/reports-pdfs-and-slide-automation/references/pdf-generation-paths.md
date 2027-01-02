@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "PDF Generation Paths"
+description: "PDF Generation Paths for the reports-pdfs-and-slide-automation skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # PDF Generation Paths
 
 ## What Problem This Solves

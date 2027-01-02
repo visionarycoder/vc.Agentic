@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Issue tracker: Local Markdown"
+description: "Issue tracker: Local Markdown for the setup-matt-pocock-skills skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Issue tracker: Local Markdown
 
 Issues and specs for this repo live as markdown files in `.scratch/`.

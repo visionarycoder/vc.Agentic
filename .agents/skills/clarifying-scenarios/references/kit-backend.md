@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Backend Clarification Kit — v1 (skeleton)"
+description: "Backend Clarification Kit — v1 (skeleton) for the clarifying-scenarios skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Backend Clarification Kit — v1 (skeleton)
 
 Each field is evaluated during the Clarification Gate when backend code is in scope.

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Out-of-Scope Knowledge Base"
+description: "Out-of-Scope Knowledge Base for the triage skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Out-of-Scope Knowledge Base
 
 The `.out-of-scope/` directory in a repo stores persistent records of rejected feature requests. It serves two purposes:

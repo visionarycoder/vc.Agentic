@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Semantic Layer Skill Template"
+description: "Semantic Layer Skill Template for the create-data-context skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Semantic Layer Skill Template
 
 Use this reference when drafting the generated semantic-layer skill. The target skill should be small enough to load quickly and should route detailed data knowledge into references.

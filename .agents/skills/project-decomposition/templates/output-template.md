@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Project Topology: Output Template"
+description: "Project Topology: Output Template for the project-decomposition skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Project Topology: Output Template
 
 The project topology is a shared infrastructure artifact consumed by all downstream tasks. It tells them how to split work without re-discovering project structure.

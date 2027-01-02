@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Consuming the Fan-out Guide"
+description: "Consuming the Fan-out Guide for the project-decomposition skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Consuming the Fan-out Guide
 
 How to use a project topology when splitting work into tasks (DAG construction) or organizing output artifacts.

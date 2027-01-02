@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Learning record"
+description: "Learning record for the sharing-learnings skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # <Slug Title In Title Case>
 
 One-sentence description that future agents scan to decide relevance. Keep it under ~140 characters.

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Struts 2 to Spring Boot 3.x Migration Guideline"
+description: "Struts 2 to Spring Boot 3.x Migration Guideline for the framework-migration-guidelines skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 > Scoped supporting procedure for framework-migration-guidelines (`../CONTEXT.md`, external skill not bundled). This is reference data, not another discoverable skill.
 
 # Struts 2 to Spring Boot 3.x Migration Guideline

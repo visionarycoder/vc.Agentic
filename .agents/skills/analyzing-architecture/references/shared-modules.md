@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "shared_modules.yaml — Cross-Unit Shared Code Registry"
+description: "shared_modules.yaml — Cross-Unit Shared Code Registry for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # shared_modules.yaml — Cross-Unit Shared Code Registry
 
 Records source files/modules used by ≥2 units. Prevents duplication, god-class field drift, and hallucinated fields during migration.

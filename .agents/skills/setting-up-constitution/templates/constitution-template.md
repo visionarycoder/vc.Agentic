@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Project constitution"
+description: "Project constitution for the setting-up-constitution skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # [PROJECT_NAME] Constitution
 <!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
 

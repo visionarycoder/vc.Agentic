@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Imagegen Interface Concept Briefing Guidance"
+description: "Imagegen Interface Concept Briefing Guidance for the frontend-app-builder skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Imagegen Interface Concept Briefing Guidance
 
 Use this reference with the installed @imagegen skill when Frontend App Builder needs an overall visual concept. This is guidance, not a prompt template. Write a natural design-director brief tailored to the task.

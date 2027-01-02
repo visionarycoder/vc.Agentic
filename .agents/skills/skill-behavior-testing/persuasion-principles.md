@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Persuasion Principles for Skill Design"
+description: "Persuasion Principles for Skill Design for the skill-behavior-testing skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Persuasion Principles for Skill Design
 
 ## Overview

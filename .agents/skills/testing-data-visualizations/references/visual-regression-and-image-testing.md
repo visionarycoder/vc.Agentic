@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Visual Regression and Image Testing"
+description: "Visual Regression and Image Testing for the testing-data-visualizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Visual Regression and Image Testing
 
 ## What Problem This Solves

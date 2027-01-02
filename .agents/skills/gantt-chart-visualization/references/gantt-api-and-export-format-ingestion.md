@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Gantt API And Export Format Ingestion"
+description: "Gantt API And Export Format Ingestion for the gantt-chart-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Gantt API And Export Format Ingestion
 
 ## What Problem This Solves

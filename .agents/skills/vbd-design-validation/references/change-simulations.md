@@ -1,8 +1,8 @@
 ---
-title: VBD Change Simulations
+title: "VBD change simulations"
 doc_type: reference
 status: active
-last_updated: 2026-09-28
+last_updated: "2027-01-02"
 ---
 
 # VBD change simulations

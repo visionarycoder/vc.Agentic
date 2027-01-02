@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Testing CLAUDE.md Skills Documentation"
+description: "Testing CLAUDE.md Skills Documentation for the skill-behavior-testing skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Testing CLAUDE.md Skills Documentation
 
 Testing different documentation variants to find what actually makes agents discover and use skills under pressure.

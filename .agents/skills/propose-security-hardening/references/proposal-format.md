@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Security Hardening Proposal Format"
+description: "Security Hardening Proposal Format for the propose-security-hardening skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Security Hardening Proposal Format
 
 Use this format for a derived hardening analysis based on vulnerability disclosures, supplied findings, incident or assessment documents, source evidence, a completed Codex Security scan, or a mixture of these. The analysis is a design product, not part of its source evidence and not proof that any finding has been remediated.

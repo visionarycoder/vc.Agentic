@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "VBD Service Model Reference"
+description: "VBD Service Model Reference for the vbd-service-contracts skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # VBD Service Model Reference
 
 Use this reference with [../SKILL.md](../SKILL.md) when building VBD components around a shared service model.

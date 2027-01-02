@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Slippy Map and Product Stack Selection"
+description: "Slippy Map and Product Stack Selection for the geospatial-and-cartographic-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Slippy Map and Product Stack Selection
 
 ## What Problem This Solves

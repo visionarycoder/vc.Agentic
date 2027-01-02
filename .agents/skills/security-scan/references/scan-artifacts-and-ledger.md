@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Scan Artifacts And Ledger"
+description: "Scan Artifacts And Ledger for the security-scan skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Scan Artifacts And Ledger
 
 Use this reference only for diff scans that need auditable candidate coverage or a changed-file review worklist. Standard and Deep scans do not use this reference.

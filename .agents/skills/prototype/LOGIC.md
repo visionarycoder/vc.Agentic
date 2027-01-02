@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Logic Prototype"
+description: "Logic Prototype for the prototype skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Logic Prototype
 
 A single, self-contained HTML file — a **shareable demo** — that lets anyone drive a state model by clicking buttons. Use this when the question is about **business logic, state transitions, or data shape** — the kind of thing that looks reasonable on paper but only feels wrong once you push it through real cases.

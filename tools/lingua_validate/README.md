@@ -1,11 +1,11 @@
 ---
 metadata-version: "1.0.0"
-title: "Lingua reference validator"
+title: "Lingua reference validator (MSG-08)"
 description: "Deterministic reference validator for Lingua v1 messages against a pinned specification package."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-15"
+updated: "2027-01-02"
 ---
 
 # Lingua reference validator (MSG-08)

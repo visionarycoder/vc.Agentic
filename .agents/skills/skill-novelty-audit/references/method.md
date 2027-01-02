@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Novelty method reference"
+description: "Novelty method reference for the skill-novelty-audit skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Novelty method reference
 
 ## Item types

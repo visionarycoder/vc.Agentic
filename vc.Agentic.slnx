@@ -1482,6 +1482,10 @@
   <Folder Name="/.vscode/">
     <File Path=".vscode/settings.json" />
   </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/index.md" />
+    <File Path="docs/toc.md" />
+  </Folder>
   <Folder Name="/lexicons/">
     <File Path="lexicons/README.md" />
     <File Path="lexicons/application-v1.json" />

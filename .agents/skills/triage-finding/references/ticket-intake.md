@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Jira and Linear Ticket Intake"
+description: "Jira and Linear Ticket Intake for the triage-finding skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Jira and Linear Ticket Intake
 
 Use this reference whenever `$triage-finding` imports Jira or Linear issues. Retrieve the requested ticket content before normalization. Never infer inaccessible ticket content from an identifier, title fragment, or repository code.

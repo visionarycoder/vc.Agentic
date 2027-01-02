@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Testing Skills With Subagents"
+description: "Testing Skills With Subagents for the skill-behavior-testing skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Testing Skills With Subagents
 
 **Load this reference when:** creating or editing skills, before deployment, to verify they work under pressure and resist rationalization.

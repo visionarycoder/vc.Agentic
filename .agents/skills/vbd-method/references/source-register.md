@@ -1,8 +1,8 @@
 ---
-title: VBD Source Register and Rule Matrix
+title: "VBD source register and rule matrix"
 doc_type: reference
 status: active
-last_updated: 2026-09-28
+last_updated: "2027-01-02"
 ---
 
 # VBD source register and rule matrix

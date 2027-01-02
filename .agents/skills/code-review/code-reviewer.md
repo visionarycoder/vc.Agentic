@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Code Reviewer Prompt Template"
+description: "Code Reviewer Prompt Template for the code-review skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Code Reviewer Prompt Template
 
 Use this template when dispatching a code reviewer subagent.

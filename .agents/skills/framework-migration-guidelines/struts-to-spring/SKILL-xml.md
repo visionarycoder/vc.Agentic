@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Struts to Spring Boot - XML Configuration Migration Skills"
+description: "Struts to Spring Boot - XML Configuration Migration Skills for the framework-migration-guidelines skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Struts to Spring Boot - XML Configuration Migration Skills
 
 Skills for migrating struts.xml and web.xml configurations.

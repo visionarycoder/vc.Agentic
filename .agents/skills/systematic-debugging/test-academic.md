@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Academic Test: Systematic Debugging Skill"
+description: "Academic Test: Systematic Debugging Skill for the systematic-debugging skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Academic Test: Systematic Debugging Skill
 
 You have access to the systematic debugging skill at .agents/skills/debugging/systematic-debugging

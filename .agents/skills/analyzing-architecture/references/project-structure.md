@@ -1,3 +1,15 @@
+---
+metadata-version: "1.0.0"
+title: "Project structure analysis"
+description: "Project structure analysis for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
+# Project structure analysis
+
 Analyze the codebase at the project root. Focus on:
 - Top-level module/package breakdown
 - Layer architecture (use whatever layers exist — e.g. controller/service/repository/model, or components/pages/hooks, etc.)

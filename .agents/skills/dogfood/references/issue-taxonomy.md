@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Issue Taxonomy"
+description: "Issue Taxonomy for the dogfood skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Issue Taxonomy
 
 Use this taxonomy to classify issues found during dogfood QA testing.

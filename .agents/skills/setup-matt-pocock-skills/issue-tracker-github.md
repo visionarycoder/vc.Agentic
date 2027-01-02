@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Issue tracker: GitHub"
+description: "Issue tracker: GitHub for the setup-matt-pocock-skills skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Issue tracker: GitHub
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.

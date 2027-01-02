@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "UML Diagram Types and Selection"
+description: "UML Diagram Types and Selection for the uml-and-software-architecture-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # UML Diagram Types and Selection
 
 ## Purpose

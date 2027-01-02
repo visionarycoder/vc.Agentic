@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Data Analytics Automation Config"
+description: "Data Analytics Automation Config for the create-data-context skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Data Analytics Automation Config
 
 Plugin authors edit this file when adding, removing, renaming, or clarifying default Data Analytics automations. Keep setup mechanics, thread creation, pinning, readback, duplicate cleanup, failure handling, and automation tool usage in `../references/automation.md`.

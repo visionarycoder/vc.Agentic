@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Seams Artifact"
+description: "Seams Artifact for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Seams Artifact
 
 This reference defines `seams.yaml`, the partial-migration cut-point and bridge-design contract.

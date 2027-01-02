@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "GitHub REST Intake"
+description: "GitHub REST Intake for the triage-finding skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # GitHub REST Intake
 
 Use this reference when `$triage-finding` is invoked with a GitHub repository instead of pasted finding data.

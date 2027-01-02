@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Struts to Spring Boot - Configuration Skills"
+description: "Struts to Spring Boot - Configuration Skills for the framework-migration-guidelines skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Struts to Spring Boot - Configuration Skills
 
 Skills for project configuration and setup during Struts to Spring Boot migration.

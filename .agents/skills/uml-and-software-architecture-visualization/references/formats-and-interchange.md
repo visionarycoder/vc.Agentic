@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Formats and Interchange"
+description: "Formats and Interchange for the uml-and-software-architecture-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Formats and Interchange
 
 ## Purpose

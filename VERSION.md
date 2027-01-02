@@ -4,13 +4,13 @@ description: "Version and change history of the vc.Agentic skill library."
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-version: "0.5.0"
-updated: "2026-12-29"
+version: "0.5.1"
+updated: "2027-01-02"
 ---
 
 # VERSION
 
-0.5.0
+0.5.1
 
 This is the version of the **vc.Agentic** repository: the agent skill library, its templates and samples, and the maintenance tooling. It is the value shown in the [README](README.md).
 
@@ -26,6 +26,7 @@ This is the version of the **vc.Agentic** repository: the agent skill library, i
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.5.1 | 2027-01-02 | Indexed the role modules, skill packages and references. Added a task-based table of contents, aligned document metadata and repaired links to the teaching formats. |
 | 0.5.0 | 2026-12-29 | Added the Hermes session handoff and defined cross-harness code reuse, index maintenance, protected write and qualification requirements. Runtime behavior is unchanged. |
 | 0.4.0 | 2026-12-15 | Added GitHub Copilot startup support and aligned the Claude Code and Gemini CLI launchers with repository discovery. |
 | 0.3.1 | 2026-12-15 | Updated `tools/lingua_validate` for the MSG-02 resolution: re-pinned the vendored spec to vc.Lingua a204820 (InReview state; extended taskLifecycle). Corpus update: the acceptance cases (former n11/n12) are now positive cases p21/p22; review-cycle cases p23-p27 added; the review-ready workaround uses rev/InReview. 37 cases, all pass. |

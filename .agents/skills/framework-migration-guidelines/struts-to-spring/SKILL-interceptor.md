@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Struts to Spring Boot - Interceptor & Validation Skills"
+description: "Struts to Spring Boot - Interceptor & Validation Skills for the framework-migration-guidelines skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Struts to Spring Boot - Interceptor & Validation Skills
 
 Skills for converting Struts interceptors and validation logic.

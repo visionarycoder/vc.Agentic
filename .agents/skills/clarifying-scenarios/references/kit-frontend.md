@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Frontend Clarification Kit — v1"
+description: "Frontend Clarification Kit — v1 for the clarifying-scenarios skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Frontend Clarification Kit — v1
 
 Each field below is evaluated during the Clarification Gate to determine whether the user prompt provides sufficient context for a frontend rewrite or migration.

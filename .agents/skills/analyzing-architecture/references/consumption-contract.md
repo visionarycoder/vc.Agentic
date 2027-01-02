@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Consumption Contract — How Downstream Agents Read Architecture Artifacts"
+description: "Consumption Contract — How Downstream Agents Read Architecture Artifacts for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Consumption Contract — How Downstream Agents Read Architecture Artifacts
 
 This reference defines how implementation/design/review agents consume the artifacts produced by `analyzing-architecture`. The architect produces; downstream reads by following this contract.

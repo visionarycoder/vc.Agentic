@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Infra Decision Table"
+description: "Infra Decision Table for the create-test-baseline skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Infra Decision Table
 
 > This document is part of the **frozen baseline bundle**. It records, for every external dependency the migrated application talks to, whether the post-migration tests will exercise it as a **real** provisioned resource, a **testcontainer**-backed emulator/dependency, or a **mock** at the SDK / HTTP boundary. The decision is made once here and reused as-is by the `verify-test-baseline` skill.

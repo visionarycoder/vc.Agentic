@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Jira Issues"
+description: "Jira Issues for the track-findings skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Jira Issues
 
 Use this reference only when the destination is `jira`.

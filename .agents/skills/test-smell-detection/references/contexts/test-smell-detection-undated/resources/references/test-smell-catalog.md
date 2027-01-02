@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Test Smell Catalog"
+description: "Test Smell Catalog for the test-smell-detection skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Test Smell Catalog
 
 Extended catalog of test smells based on academic research. This reference provides deeper background on smells beyond those covered in the core skill, including research origins, prevalence data, and real-world examples from open-source projects.

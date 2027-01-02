@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "bindings.yaml — Per-Unit Framework Wiring & Runtime Config"
+description: "bindings.yaml — Per-Unit Framework Wiring & Runtime Config for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # bindings.yaml — Per-Unit Framework Wiring & Runtime Config
 
 Records framework-specific wiring (annotations, XML config, DI registrations, route declarations) and externalized runtime configuration that must appear in the target. Per-unit file: `units/<unit_name>/bindings.yaml`.

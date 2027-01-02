@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Distribution and Summary Choices"
+description: "Distribution and Summary Choices for the statistical-and-uncertainty-visualization skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Distribution and Summary Choices
 
 ## What Problem This Solves

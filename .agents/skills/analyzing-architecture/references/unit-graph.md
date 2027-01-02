@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "unit_graph.yaml — Global Unit Index"
+description: "unit_graph.yaml — Global Unit Index for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # unit_graph.yaml — Global Unit Index
 
 The spine of all architecture artifacts. Every per-unit artifact set and every global-artifact filter key derives from this file.

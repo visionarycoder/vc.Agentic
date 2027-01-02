@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Unit and Component Tests"
+description: "Unit and Component Tests for the testing-data-visualizations skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Unit and Component Tests
 
 ## What Problem This Solves

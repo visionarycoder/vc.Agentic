@@ -3,10 +3,10 @@ title: GitHub Copilot instructions
 description: Entry point for Copilot sessions in vc.Agentic.
 document-type: index
 repository: vc.Agentic
-updated: "2026-12-16"
+updated: "2027-01-02"
 ---
 
-# vc.Agentic
+# GitHub Copilot instructions
 
 Start with [AGENTS.md](../AGENTS.md) for repository scope, assignment rules, and skill selection. Use the skill discovery and selection guides linked there to load only the skills needed for the task.
 

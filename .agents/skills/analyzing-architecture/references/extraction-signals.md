@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Extraction Signals"
+description: "Extraction Signals for the analyzing-architecture skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Extraction Signals
 
 Use this reference as a signal checklist while producing the structured architecture artifacts. Do not produce prose inventory reports.

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Testcontainers E2E Testing"
+description: "Testcontainers E2E Testing for the runtime-validation skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Testcontainers E2E Testing
 
 Use for message-driven or infrastructure-heavy migrations where real containers are needed.

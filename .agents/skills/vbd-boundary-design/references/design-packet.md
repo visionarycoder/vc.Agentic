@@ -1,8 +1,8 @@
 ---
-title: VBD Design Packet
+title: "VBD design packet"
 doc_type: reference
 status: active
-last_updated: 2026-09-28
+last_updated: "2027-01-02"
 ---
 
 # VBD design packet

@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Connector Playbook"
+description: "Connector Playbook for the create-data-context skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Connector Playbook
 
 Use this reference to choose connectors and callable tools, handle missing source access, and keep evidence collection safe.

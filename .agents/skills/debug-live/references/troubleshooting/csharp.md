@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "C# Debugging Tips"
+description: "C# Debugging Tips for the debug-live skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # C# Debugging Tips
 
 ## Overview

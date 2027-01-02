@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Migration Summary Report Template"
+description: "Migration Summary Report Template for the quality-gates skill."
+document-type: "template"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Migration Summary Report Template
 
 Write to `FEATURE_DIR/migration-summary.md`:

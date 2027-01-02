@@ -1,3 +1,13 @@
+---
+metadata-version: "1.0.0"
+title: "Grouping (L2)"
+description: "Grouping (L2) for the project-decomposition skill."
+document-type: "reference"
+repository: "vc.Agentic"
+language: "Standard Technical English"
+updated: "2027-01-02"
+---
+
 # Grouping (L2)
 
 How the LLM groups modules using L1 (decompose.py) output. The script extracts data; **you decide how to group it.**
