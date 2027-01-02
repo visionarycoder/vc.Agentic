@@ -1,7 +1,7 @@
 ---
 title: Runtime qualification and release decisions
 status: active
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 # Runtime qualification and release decisions
@@ -25,7 +25,7 @@ The protected operator sets `VC_RUNTIME_HOME` and supplies the caller's `VC_RUNT
 
 Use lowercase SHA-256 of exact file bytes. The host checks live evidence and invokes the Governance delivery validator before guarded actions. A planned decision also covers readiness. The delivery record binds the approved scope digest. Changes require fresh decisions, and changes to the harness, adopted baseline or enforcement configuration require fresh qualification.
 
-Apply the qualification rules introduced in Governance 2.18.4 and retained in the 0.x development baseline. Exercise exact assignment confirmation, owner resolution of material clarifications, and rejection of dispatch, start and document writes against missing or superseded journal work. Verify readback of published contract bytes and rejection of stale contract proofs before service work proceeds. The `design` prerequisite uses the current PM readiness or planned decision, the approved outcome domains, and the suite's live ontology files. For each `ontologies` item in `delivery.json`, put the protected, Scribe-confirmed proposal ID in `publication`. The host verifies the path, authenticated PO proposal and confirmed publication digest in its own runtime record. The validator reads the artifact and checks its bytes, domain coverage and version. The `planned` check also verifies the outcome plans' entry revisions and digests.
+Apply the qualification rules introduced in Governance 2.18.4 and retained in the 0.x development baseline. Exercise exact assignment confirmation, owner resolution of material clarifications, and rejection of dispatch, work-item start and document writes against missing or superseded journal work. Verify readback of published contract bytes and rejection of stale contract proofs before service work proceeds. The `design` prerequisite uses the current PM readiness or planned decision, the approved outcome domains, and the suite's live ontology files. For each `ontologies` item in `delivery.json`, put the protected, Scribe-confirmed proposal ID in `publication`. The host verifies the path, authenticated PO proposal and confirmed publication digest in its own runtime record. The validator reads the artifact and checks its bytes, domain coverage and version. The `planned` check also verifies the outcome plans' entry revisions and digests.
 
 ## Deployed inspection
 
@@ -47,7 +47,7 @@ Any grant, runtime or baseline change requires reconciliation and a fresh qualif
 
 ## Development readiness
 
-On the protected development host, run `python runtime/host.py readiness --suite SUITE` as the CEO, PM or auditor. This read-only check verifies the same evidence as startup and reports the decision digest, state and generation. A missing or stale approval, expired grant or hold blocks the check. Preserve the result with the protected decision record. A successful check permits the approved planning scope once started. Implementation still requires `planned`.
+On the protected development host, run `python runtime/host.py readiness --suite SUITE` as the CEO, PM or auditor. This read-only check verifies the current development qualification and PM decision. It reports the decision digest, state and generation. A missing or stale approval, expired grant or hold blocks the check. Preserve the result with the protected decision record. The CEO can start, resume or restart the host before qualification completes. On a running host, a successful readiness check permits work within the approved planning scope. Implementation still requires `planned`.
 
 The host under review is the development harness. Application installation, release authorization and end-user acceptance require their own evidence. They cannot substitute for development controls, and development readiness grants none of them.
 

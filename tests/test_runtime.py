@@ -167,7 +167,7 @@ class RuntimeTests(unittest.TestCase):
         self.verify = gate.start()
         self.addCleanup(gate.stop)
         self.call("start")
-        self.assertEqual(self.verify.call_args.args[3], "ready")
+        self.verify.assert_not_called()
         self.journal = {}
         reader = patch("assignments.resolve", side_effect=self.resolve_assignment)
         reader.start()
@@ -268,12 +268,25 @@ class RuntimeTests(unittest.TestCase):
         self.call("release", "auditor")
         self.call("resume")
         self.call("stop")
-        with patch("qualify.verify", side_effect=ValueError("unapproved")), self.assertRaises(ValueError):
-            self.call("start")
-        self.assertEqual(self.call("status")["state"], "stopped")
         fixture.write(self.home / "grant.json", dict(self.grant, launch="launch@2"))
         with self.assertRaises(ValueError):
             self.call("start")
+
+    def test_host_lifecycle_runs_before_development_qualification(self):
+        self.assign("discovery", "po", "Find terms")
+        self.call("stop")
+
+        with patch("qualify.verify", side_effect=ValueError("unapproved")) as verify:
+            self.assertEqual(self.call("start")["state"], "running")
+            self.call("pause")
+            self.assertEqual(self.call("resume")["state"], "running")
+            self.assertEqual(self.call("restart")["state"], "running")
+            verify.assert_not_called()
+
+            with self.assertRaisesRegex(ValueError, "unapproved"):
+                self.call("readiness")
+            with self.assertRaisesRegex(ValueError, "unapproved"):
+                self.call("send", "pm", id="discovery", to="agent/po", message="Find terms")
 
     def test_activation_deadline_survives_restart_and_fences_claim(self):
         self.assign("waiting", "po", "task")
