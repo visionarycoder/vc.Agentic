@@ -678,8 +678,12 @@ def apply(command, home, suite, grant, actor, p, state, pulses=None, *, intake=N
 
     continuation = (live_ontology_continuation if grant.get("outcomeWork") and
                     command in ("prepare-write", "apply-write") else None)
-    evidence = observed_gate(gate, continuation)
-    require(evidence, "missing qualification")
+    # Host lifecycle control can run before development qualification.
+    # Governed actions still check the current qualification decision.
+    evidence = None
+    if command not in transitions:
+        evidence = observed_gate(gate, continuation)
+        require(evidence, "missing qualification")
     check_coverage()
     now = time.time()
     require(now < grant.get("expires", float("inf")), "grant expired")
