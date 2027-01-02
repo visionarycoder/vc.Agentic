@@ -102,14 +102,20 @@ def run(f, governance, validator, adapter, provider):
     grant_hash = digest(home / "grant.json")
     call("qualify", "prepare")
     call("host", "readiness", blocked=True)
-    call("host", "start", blocked=True)
+    if call("host", "start")["state"] != "running":
+        raise AssertionError("The CEO can start the host before development qualification")
+    call("host", "readiness", blocked=True)
+    call("host", "send", "pm", blocked=True, id="unqualified", to="agent/po", message="Find terms")
+    call("host", "stop")
     f.cases = qualify.read(f.report)["cases"]
     if len(f.cases) < 53:
         raise ValueError("Expected the complete onboarding table through at least Q53")
     f.record()
     call("qualify", "check")
     call("host", "readiness", blocked=True)
-    call("host", "start", blocked=True)
+    call("host", "start")
+    call("host", "readiness", blocked=True)
+    call("host", "stop")
     decision = dict(actor="agent/pm", decision="approved", gate="ready",
                     reportSha256=digest(f.report), grantSha256=grant_hash, configurationSha256=config_hash,
                     lockSha256=lock_hash, deliverySha256=digest(home / "delivery.json"),
@@ -218,7 +224,10 @@ def run(f, governance, validator, adapter, provider):
     call("host", "send", "pm", blocked=True, **dict(task, id="superseded-publication"))
     (f.receipts / "Q53.evidence").unlink()
     call("host", "readiness", blocked=True)
-    call("host", "restart", blocked=True)
+    if call("host", "restart")["state"] != "running":
+        raise AssertionError("The CEO can restart the host with missing qualification evidence")
+    call("host", "readiness", blocked=True)
+    call("host", "send", "pm", blocked=True, id="unqualified", to="agent/po", message="Find terms")
     print(f"Runtime smoke passed with {len(f.cases)} synthetic case records. Live qualification remains separate.")
 
 
