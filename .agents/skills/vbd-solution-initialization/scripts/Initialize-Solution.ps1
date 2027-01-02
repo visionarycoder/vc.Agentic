@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9._-]*$')][string]$SuiteName,
     [Parameter(Mandatory)][string]$RootPath,
-    [ValidatePattern('^net\d+\.\d+$')][string]$TargetFramework
+    [ValidatePattern('^net\d+\.\d+$')][string]$TargetFramework,
+    [ValidateNotNullOrEmpty()][string]$CheckClientProject
 )
 $ErrorActionPreference = 'Stop'
 $root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RootPath)
@@ -15,6 +16,21 @@ $solution = [xml]'<Solution />'
 if ([IO.File]::Exists($path)) {
     $solution.Load($path)
     if ($solution.DocumentElement.Name -cne 'Solution') { throw "Invalid solution: $path" }
+}
+if ($PSBoundParameters.ContainsKey('CheckClientProject')) {
+    # Validate only the requested client before any reconciliation writes.
+    $project = $CheckClientProject.Replace('\', '/')
+    if ($project -cnotmatch '^src/client/([a-z][a-z0-9]*)/([a-z][a-z0-9]*)/Client\.([A-Z][A-Za-z0-9]*)\.([A-Z][A-Za-z0-9]*)\.csproj$' -or
+        $Matches[1] -ne $Matches[3] -or $Matches[2] -ne $Matches[4]) {
+        throw "Expected src/client/<type>/<technology>/Client.<Type>.<Technology>.csproj. Found $project"
+    }
+    $expected = "/src/client/$($Matches[1])/$($Matches[2])/"
+    if (![IO.File]::Exists((Join-Path $root $project))) { throw "Missing client project: $project" }
+    $entries = $solution.SelectNodes("//Project[translate(@Path,'\','/')='$project']")
+    if ($entries.Count -ne 1 -or $entries[0].ParentNode.GetAttribute('Name') -cne $expected) {
+        throw "Register $project exactly once in solution folder $expected"
+    }
+    return $project
 }
 if (![IO.File]::Exists($docs) -and !$TargetFramework) {
     throw 'Supply the EA-approved -TargetFramework to create docs/docs.csproj.'
