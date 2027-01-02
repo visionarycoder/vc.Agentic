@@ -5,7 +5,7 @@ description: "Derive the host grant from approved roles and schedule each servic
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-29"
+updated: "2027-01-01"
 ---
 
 # Provisioning and continuous dispatch
@@ -37,7 +37,7 @@ The following fragment shows distinct actor bindings. Replace each placeholder w
 }
 ~~~
 
-Run `vc framework provision --suite PATH` with the CEO credential. This creates the immutable grant and initializes stopped host state. Repeating the same launch preserves existing state. On a conflict use the [controlled rebind procedure](README.md#recovery-and-upgrades). The PM registers the resulting ownership mapping and the two intake records through the Scribe. Complete [independent qualification](qualification.md) before CEO start.
+Run `vc framework provision --suite PATH` with the CEO credential. This creates the immutable grant and initializes stopped host state. Repeating the same launch preserves existing state. On a conflict use the [controlled rebind procedure](README.md#recovery-and-upgrades). The PM registers the resulting ownership mapping and the two intake records through the Scribe. The CEO can start the host for supervision while qualification is pending. Complete [independent qualification](qualification.md) and confirm readiness before dispatching work.
 
 ## Select notification encoding
 

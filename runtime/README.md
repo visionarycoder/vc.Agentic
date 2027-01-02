@@ -5,7 +5,7 @@ description: "Deploy the protected host, route requests and recover local execut
 document-type: "reference"
 repository: "vc.Agentic"
 language: "Standard Technical English"
-updated: "2026-12-29"
+updated: "2027-01-01"
 ---
 
 # Local agent runtime
@@ -19,8 +19,8 @@ Resolve the runtime rules against the suite's adopted Governance revision. See t
 1. Use the CEO launch grant and the [project initialization procedure](../.agents/skills/project-initialization/SKILL.md). Install the locked Agentic tree and Python 3.10 or later outside worker control. Build the [delivery adapter](../samples/delivery/README.md) and Governance validator from the approved baseline. Protect executables, dependencies, environment and operator inputs.
 2. Configure one absolute `VC_RUNTIME_HOME` per suite on the authorized host, outside all working trees. Set owner-only access (0700 on POSIX or an equivalent Windows ACL). Bind all worktrees to one protected canonical checkout. Never initialize a competing home from a clone. Keep its databases, tokens and qualification exports out of Git. Enforce exclusive OS access to the publication target during Scribe writes.
 3. Use [launch provisioning](service.md#launch) to generate the protected `grant.json` or supply the example below with every placeholder replaced. Use independent high-entropy credentials. Each operator value is lowercase SHA-256 of the corresponding UTF-8 token. Pass one original token as `VC_RUNTIME_TOKEN` through the trusted caller. Workers must have no access to this account or its files. An operator-controlled gateway must authenticate remote callers before mapping them to these credentials.
-4. Invoke `python runtime/host.py init --suite <canonical-checkout>` as CEO. The suite ID must match framework.json. Repeat the same request safely after interruption. Register the durable intake pair and activate the Ifx writer through the Scribe as described below. Complete [qualification](qualification.md) before starting.
-5. Run `python runtime/host.py start --suite <canonical-checkout>`. Submit command data with `--input <protected-request.json>`. A successful call prints JSON and exits zero. Treat any failure as requiring reconciliation before retry.
+4. Invoke `python runtime/host.py init --suite <canonical-checkout>` as CEO. The suite ID must match framework.json. Repeat the same request safely after interruption. Register the durable intake pair and activate the Ifx writer through the Scribe as described below.
+5. Run `python runtime/host.py start --suite <canonical-checkout>` as CEO. The CEO can start, resume, or restart the host before development qualification is complete. Complete [qualification](qualification.md) and confirm current readiness before dispatching work. Submit command data with `--input <protected-request.json>`. A successful call prints JSON and exits zero. Treat any failure as requiring reconciliation before retry.
 
 ~~~json
 {
@@ -109,7 +109,7 @@ Record the exact `design` and aggregate `approval` references in the protected d
 
 For suites adopting Governance 0.9.0 duplicate prevention, see [code reuse orchestration](code-reuse.md), [index maintenance](index-maintenance.md) and [required qualification](code-reuse-qualification.md). These specifications describe additional controls. The commands below alone cannot qualify the host for that policy. Hold affected implementation until the operator provides evidence for the complete deployed configuration.
 
-Use the registered Surface Area path from the protected grant's `surfaceArea` field. The default is `surface.md`. Each responsible component AA records `review-increment` with the increment ID, Surface Area path and exact digest after inspecting current implementations and reusable capabilities. The PM calls `start-increment` with that ID after the current reviews are complete. The construction gate requires planned readiness. Host startup at readiness continues to serve discovery and planning.
+Use the registered Surface Area path from the protected grant's `surfaceArea` field. The default is `surface.md`. Each responsible component AA records `review-increment` with the increment ID, Surface Area path and exact digest after inspecting current implementations and reusable capabilities. The PM calls `start-increment` with that ID after the current reviews are complete. The construction gate requires planned readiness. The ready gate permits eligible discovery and planning on a running host.
 
 Stage approved plan bytes in protected `construction/<sha256>.json`. Name the work `item`, exact `plan` reference, `increment`, registered `component`, `worker` and journal `kind`. Specify `surface`, the reviewed checkout `inputs` as path-to-digest mappings, the five plan `answers`, and the reuse `decision`, suitable capability references and `rationale` under `reuse`. Each `paths` entry specifies `op` as create, replace or delete and the expected starting `sha256`. Supply null for creation. List production work in `verifies` for independent test edits. Use dedicated test, source and infrastructure scopes, including each output a generator may change. Map role aliases to the same underlying principal in the protected `principals` mapping.
 
